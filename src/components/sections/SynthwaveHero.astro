@@ -1,0 +1,58 @@
+---
+import Badge from "@/components/ui/Badge.astro";
+import Button from "@/components/ui/Button.astro";
+import { useTranslations } from "@/i18n/utils";
+import type { Lang } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const switchHref = lang === "es" ? "/en/" : "/";
+---
+
+<section class="relative isolate overflow-hidden border-b border-border">
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(90,169,255,0.18),transparent_60%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="absolute inset-x-0 bottom-0 h-2/3 overflow-hidden" aria-hidden="true">
+    <div class="synth-grid absolute inset-0"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-5xl px-6 pb-32 pt-16 sm:pt-24">
+    <div class="flex items-center justify-between gap-4">
+      <p class="font-display text-[0.625rem] uppercase tracking-[0.2em] text-primary sm:text-xs">
+        {t("site.name")}
+      </p>
+      <a
+        href={switchHref}
+        class="font-mono text-sm text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+      >
+        {t("nav.langSwitch")}
+      </a>
+    </div>
+
+    <div class="mt-16 max-w-2xl space-y-6">
+      <Badge>{t("home.hero.eyebrow")}</Badge>
+
+      <h1 class="font-display text-2xl leading-relaxed text-text sm:text-4xl">
+        {t("home.hero.title")}
+      </h1>
+
+      <p class="text-lg text-muted">{t("home.hero.lead")}</p>
+
+      <div class="flex flex-wrap gap-3">
+        <Button href="#design-system">{t("home.hero.ctaDesign")}</Button>
+        <Button href={switchHref} variant="secondary">
+          {t("nav.langSwitch")}
+        </Button>
+      </div>
+
+      <p class="font-mono text-xs text-muted">{t("home.hero.footnote")}</p>
+    </div>
+  </div>
+</section>

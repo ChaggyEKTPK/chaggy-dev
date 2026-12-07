@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: check, test y build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Requiere package-lock.json commiteado.
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos y plantillas
+        run: npm run check
+
+      - name: Ejecutar tests
+        run: npm test
+
+      - name: Compilar el sitio
+        run: npm run build

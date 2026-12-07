@@ -1,0 +1,23 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import DesignSystemShowcase from "@/components/sections/DesignSystemShowcase.astro";
+import SynthwaveHero from "@/components/sections/SynthwaveHero.astro";
+import { useTranslations } from "@/i18n/utils";
+import type { Lang } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={t("home.meta.title")}
+  description={t("home.meta.description")}
+  lang={lang}
+>
+  <SynthwaveHero lang={lang} />
+  <DesignSystemShowcase lang={lang} />
+</BaseLayout>

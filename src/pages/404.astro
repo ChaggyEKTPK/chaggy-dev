@@ -1,0 +1,28 @@
+---
+import Button from "@/components/ui/Button.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getLangFromUrl, getLocalizedPath, useTranslations } from "@/i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const homeHref = getLocalizedPath("/", lang);
+---
+
+<BaseLayout
+  title={t("404.metaTitle")}
+  description={t("404.metaDescription")}
+  lang={lang}
+  noindex
+>
+  <div class="flex min-h-[80vh] flex-col items-center justify-center gap-6 px-6 text-center">
+    <p class="font-mono text-xs uppercase tracking-[0.3em] text-danger">404</p>
+
+    <h1 class="font-display text-2xl text-danger sm:text-4xl">
+      {t("404.title")}
+    </h1>
+
+    <p class="max-w-md text-muted">{t("404.lead")}</p>
+
+    <Button href={homeHref}>{t("404.cta")}</Button>
+  </div>
+</BaseLayout>
