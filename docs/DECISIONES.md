@@ -147,3 +147,82 @@ versiones. Vite emite los `.woff2` en el build.
 
 **Alternativa descartada:** Google Fonts por CDN. Añade dependencia externa,
 privacidad y latencia.
+
+## 14. Slugs traducidos con mapa de rutas
+
+**Decisión:** `/sobre-mi` ↔ `/en/about` y `/cv` ↔ `/en/cv`, centralizados en
+`src/lib/routes.ts`. `BaseLayout` y el selector de idioma usan ese mapa para
+canonical, hreflang y el cambio de idioma.
+
+**Motivo:** Cada idioma tiene una URL natural, sin prefijos artificiales. El mapa
+evita que el hreflang apunte a una ruta inexistente cuando los slugs no coinciden.
+
+**Sitemap:** el `i18n` de `@astrojs/sitemap` empareja por prefijo (`/about` ↔
+`/en/about`), así que no descubre `/sobre-mi` ↔ `/en/about`. El `serialize()` de
+`astro.config.mjs` declara esos pares explícitamente; es la única duplicación del
+mapa y está comentada en ambos archivos.
+
+**Alternativa descartada:** Usar la misma ruta en ambos idiomas (`/about` y
+`/en/about`). Es más simple, pero deja el sitio en español con slugs en inglés.
+
+## 15. Contenido personal en `profile.ts`
+
+**Decisión:** Identidad, bios, enlaces, habilidades, proyectos, certificaciones,
+formación e idiomas viven en `src/data/profile.ts`. Las páginas solo consumen
+ese objeto.
+
+**Motivo:** Una sola fuente de verdad evita que el CV, la home y `/sobre-mi`
+muestren versiones distintas del mismo dato.
+
+**Alternativa descartada:** Hardcodear los textos en cada página. Se
+desincroniza en cuanto cambia una fecha o un enlace.
+
+## 16. CV en HTML claro y PDF manual
+
+**Decisión:** `/cv` y `/en/cv` renderizan una hoja A4 clara con estilos de
+impresión. El PDF se genera con el botón de imprimir del navegador y se guarda
+en `public/cv/`.
+
+**Motivo:** El HTML es accesible, indexable y fácil de mantener. No añade un
+navegador headless ni una librería de PDF al proyecto. El enlace de descarga se
+activa solo cuando el archivo existe.
+
+**Alternativa descartada:** Playwright headless o `@react-pdf/renderer`. Añaden
+peso y duplican el layout para un CV de una página.
+
+## 17. Capturas de certificados opcionales
+
+**Decisión:** Las capturas PNG se guardan en `src/assets/certificates/` y se
+descubren con `import.meta.glob`. Si faltan, la tarjeta muestra nombre, fecha y
+enlace de verificación.
+
+**Motivo:** freeCodeCamp renderiza el certificado como HTML y no publica un PNG
+con URL directa. El glob evita imágenes rotas y permite añadir las capturas sin
+tocar código.
+
+**Alternativa descartada:** Enlazar una URL de imagen inventada o renderizar un
+`iframe` de freeCodeCamp. La primera rompe; la segunda depende de terceros.
+
+## 18. CV sin foto ni teléfono
+
+**Decisión:** El CV no incluye foto ni teléfono; sí email, GitHub y LinkedIn.
+
+**Motivo:** Algunos ATS descartan fotos y el teléfono no aporta nada frente al
+email en una primera toma de contacto. Diego lo confirmó tras la propuesta
+inicial con foto.
+
+**Alternativa descartada:** Foto pequeña y teléfono. Se descartó por privacidad y
+compatibilidad con filtros automáticos.
+
+## 19. La home deja de mostrar el sistema de diseño
+
+**Decisión:** La sección `STAGE 01` desaparece de la home junto con su componente
+(`DesignSystemShowcase`) y sus claves de traducción. Los componentes `Button`,
+`Card`, `Badge` y `SectionTitle` siguen en `src/components/ui/` porque los usan
+las páginas nuevas.
+
+**Motivo:** Era una demostración de Fase 0, no contenido del portafolio. La home
+ahora prioriza bio, proyectos, habilidades y certificaciones.
+
+**Alternativa descartada:** Publicar `/design-system` como página abierta. No
+aporta nada a un visitante que busca el perfil de Diego.

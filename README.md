@@ -3,10 +3,11 @@
 Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES/EN)
 construido con Astro, React y Tailwind CSS 4.
 
-> **Estado: Fase 0 completada.** La base técnica, el sistema de diseño, la
-> internacionalización, los tests, el CI y esta documentación están listos.
-> **El sitio no se despliega hasta tener el contenido personal** (ver
+> **Estado: Fase 1 en curso.** El contenido personal (bio, proyectos,
+> certificaciones y CV imprimible) ya está publicado. Faltan el PDF del CV y las
+> capturas de los certificados, que aporta Diego (ver
 > [Pendientes de contenido](#pendientes-de-contenido)).
+> **El sitio no se despliega hasta cerrar esos pendientes y aprobar el contenido.**
 
 ## Stack
 
@@ -45,6 +46,11 @@ Versiones realmente instaladas en `package-lock.json`:
 | `npm test` | Ejecuta Vitest una vez |
 | `npm run api:types` | Regenera los tipos desde el OpenAPI de Postula |
 
+El PDF del CV no se genera en el build: se abre `/cv`, se usa el botón
+«Imprimir o guardar como PDF» y se guarda como
+`public/cv/diego-aguilar-cv.pdf`. El enlace de descarga aparece solo cuando el
+archivo existe.
+
 Verificación completa antes de cerrar una fase:
 
 ```sh
@@ -60,17 +66,21 @@ npm run check && npm test && npm run build
 │   ├── DECISIONES.md            # Decisiones cerradas y alternativas descartadas
 │   ├── FASES.md                 # Plan de 5 fases con criterios de aceptación
 │   └── POSTULA-API.md           # Contrato real de la API y flujo de la demo
-├── public/                      # Favicons y estáticos
+├── public/                      # Favicons, estáticos y PDF del CV
 ├── src/
+│   ├── assets/certificates/     # Capturas de certificados (opcionales)
 │   ├── components/
-│   │   ├── pages/               # Componentes de página completos (HomePage)
-│   │   ├── sections/            # Secciones reutilizables (hero, sistema de diseño)
+│   │   ├── cards/               # ProjectCard y CertificationCard
+│   │   ├── layout/              # Header y Footer
+│   │   ├── pages/               # HomePage, AboutPage y CvPage
+│   │   ├── sections/            # Hero, proyectos, habilidades, contacto
 │   │   └── ui/                  # Button, Card, Badge, SectionTitle
+│   ├── data/profile.ts          # Fuente única del contenido personal
 │   ├── features/postula/        # types.ts generado desde OpenAPI
 │   ├── i18n/                    # Diccionario ES/EN y helpers de rutas
 │   ├── layouts/                 # BaseLayout con head, hreflang y skip-link
-│   ├── lib/                     # Helpers puros (format.ts)
-│   ├── pages/                   # Rutas finas: index, en/index, 404
+│   ├── lib/                     # format.ts y routes.ts
+│   ├── pages/                   # Rutas finas: index, sobre-mi, cv, 404
 │   └── styles/global.css        # Tailwind 4 + tokens @theme
 ├── test/                        # Tests de Vitest + setup de jest-dom
 ├── astro.config.mjs             # site, i18n, integraciones y Vite
@@ -85,15 +95,28 @@ npm run check && npm test && npm run build
 - `prefixDefaultLocale: false` en `astro.config.mjs`.
 - Las rutas son finas y delegan en componentes compartidos: `src/pages/index.astro`
   y `src/pages/en/index.astro` solo renderizan `HomePage` con su `lang`.
+- Los slugs traducidos viven en `src/lib/routes.ts`: `/sobre-mi` ↔ `/en/about` y
+  `/cv` ↔ `/en/cv`. `BaseLayout` y el selector de idioma usan ese mapa para
+  canonical, hreflang y el cambio de idioma.
 - `BaseLayout` genera canonical, `hreflang` es/en/x-default y metadatos OG.
 - El 404 es bilingüe según la URL solicitada y lleva `noindex`.
+
+## Contenido
+
+Todo el contenido personal está en `src/data/profile.ts`: identidad, enlaces,
+bios, habilidades, proyectos, certificaciones, formación e idiomas. Las páginas
+no hardcodean datos; si cambia un dato, se cambia una sola vez.
+
+Las capturas de certificados son opcionales: `CertificationsSection` las
+descubre con `import.meta.glob` y, si no existen, muestra la tarjeta con nombre,
+fecha y enlace de verificación.
 
 ## Estado por fases
 
 | Fase | Estado | Alcance |
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
-| 1 — Contenido personal | ⏳ Pendiente | Bio, CV, certificados, estudios y enlaces |
+| 1 — Contenido personal | 🟡 En curso | Bio, proyectos, certificaciones y CV; faltan PDF y capturas |
 | 2 — Caso de estudio | ⏳ Pendiente | Página de Postula con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |
@@ -102,21 +125,25 @@ Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES
 
 ## Pendientes de contenido
 
-Nada de esto se inventa en el código. Es la lista exacta que falta para poder
-publicar:
+El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 
-- [ ] CV (PDF y versión enlazable).
-- [ ] Certificados.
-- [ ] Estudios.
-- [ ] Bio corta.
-- [ ] Bio larga.
-- [ ] Email público.
-- [ ] GitHub.
-- [ ] LinkedIn.
-- [ ] Nombre a mostrar.
-- [ ] Titular profesional.
+- [x] Nombre a mostrar y nombre completo.
+- [x] Titular profesional.
+- [x] Bio corta y bio larga (ES/EN).
+- [x] Email público, GitHub y LinkedIn.
+- [x] Proyectos reales con descripción y stack.
+- [x] Certificaciones de freeCodeCamp y AWS Essentials en curso.
+- [x] Formación (FullstackOpen) e idiomas.
 
-Mientras esta lista no esté resuelta, el sitio muestra solo la base técnica y
+Faltan dos assets y una revisión:
+
+- [ ] PDF del CV generado desde `/cv` y guardado en
+      `public/cv/diego-aguilar-cv.pdf`.
+- [ ] Capturas PNG de los cuatro certificados en `src/assets/certificates/`
+      (nombres en el README de esa carpeta).
+- [ ] Revisión de la traducción al inglés; el texto actual es un borrador.
+
+Mientras falten el PDF o las capturas, el sitio funciona sin imágenes rotas y
 **no se despliega**.
 
 ## API de Postula

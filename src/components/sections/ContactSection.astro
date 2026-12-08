@@ -1,0 +1,40 @@
+---
+import Button from "@/components/ui/Button.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section
+  id="contacto"
+  aria-labelledby="contacto-title"
+  class="mx-auto max-w-5xl px-6 py-16"
+>
+  <SectionTitle
+    id="contacto-title"
+    eyebrow={t("home.contact.eyebrow")}
+    title={t("home.contact.title")}
+  />
+
+  <p class="mt-4 max-w-2xl text-muted">{t("home.contact.lead")}</p>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <Button href={`mailto:${profile.email}`}>
+      {t("home.contact.email")}
+    </Button>
+    <Button href={profile.links.github} variant="secondary">
+      {t("home.contact.github")}
+    </Button>
+    <Button href={profile.links.linkedin} variant="secondary">
+      {t("home.contact.linkedin")}
+    </Button>
+  </div>
+</section>

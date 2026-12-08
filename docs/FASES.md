@@ -27,19 +27,27 @@ despliegue.
 **Fuera de alcance (a propósito):** bio, CV, certificados, estudios, caso de
 estudio, demo y despliegue.
 
-## Fase 1 — Contenido personal ⏳
+## Fase 1 — Contenido personal 🟡
 
 **Alcance:** sustituir los textos provisionales por contenido verificado y
 publicable.
 
 **Criterios de aceptación:**
 
-- [ ] Los diez pendientes del README resueltos y aprobados por Diego.
-- [ ] Home con titular, bio corta y enlaces (email, GitHub, LinkedIn).
-- [ ] Página de CV descargable y página de estudios/certificados.
-- [ ] Metadatos ES/EN actualizados con el nombre a mostrar.
-- [ ] Ningún dato inventado ni marcadores pendientes visibles.
-- [ ] Verificación completa en verde y revisión de accesibilidad.
+- [x] Contenido personal verificado: nombre, titular, bios, email, GitHub,
+      LinkedIn, estudios y certificaciones.
+- [x] Home con titular, bio corta y enlaces (email, GitHub, LinkedIn).
+- [x] Página de CV imprimible y página de estudios/certificados.
+- [x] Metadatos ES/EN actualizados con el nombre a mostrar.
+- [x] Ningún dato inventado ni marcadores pendientes visibles.
+- [x] Verificación completa en verde y revisión de accesibilidad.
+- [ ] PDF del CV generado desde `/cv` y guardado en `public/cv/`.
+- [ ] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
+- [ ] Revisión de la traducción al inglés (el texto actual es un borrador).
+
+**Pendiente para cerrar:** los tres puntos anteriores los aporta Diego. La
+página funciona sin ellos: las tarjetas muestran nombre, fecha y enlace, y el
+botón de impresión genera el PDF sin depender de un archivo previo.
 
 ## Fase 2 — Caso de estudio de Postula ⏳
 

@@ -1,0 +1,66 @@
+---
+import { profile } from "@/data/profile";
+import { useTranslations } from "@/i18n/utils";
+import type { Lang } from "@/i18n/ui";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border">
+  <div
+    class="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-end sm:justify-between"
+  >
+    <div class="space-y-2">
+      <p class="font-mono text-xs text-muted">
+        © {year} {profile.displayName}. {t("footer.rights")}
+      </p>
+      <p class="max-w-md text-sm text-muted">{profile.headline[lang]}</p>
+    </div>
+
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
+      <li>
+        <a
+          href={routes.cv[lang]}
+          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        >
+          {t("nav.cv")}
+        </a>
+      </li>
+      <li>
+        <a
+          href={`mailto:${profile.email}`}
+          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        >
+          {t("home.contact.email")}
+        </a>
+      </li>
+      <li>
+        <a
+          href={profile.links.github}
+          target="_blank"
+          rel="noreferrer"
+          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        >
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a
+          href={profile.links.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        >
+          LinkedIn
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

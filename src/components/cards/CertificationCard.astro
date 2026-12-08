@@ -1,0 +1,79 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+import Badge from "@/components/ui/Badge.astro";
+import type { Certification } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import { formatDate } from "@/lib/format";
+
+interface Props {
+  certification: Certification;
+  lang: Lang;
+  image?: ImageMetadata;
+}
+
+const { certification, lang, image } = Astro.props;
+const t = useTranslations(lang);
+const dateLabel = certification.date
+  ? formatDate(certification.date, lang, {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+  : null;
+---
+
+<article
+  class="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface"
+>
+  {
+    image && certification.url && (
+      <a
+        href={certification.url}
+        target="_blank"
+        rel="noreferrer"
+        class="block border-b border-border bg-white p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+      >
+        <Image
+          src={image}
+          alt={`${certification.name} — ${certification.issuer}`}
+          width={720}
+          format="png"
+          class="h-auto w-full"
+        />
+      </a>
+    )
+  }
+
+  <div class="flex flex-1 flex-col p-6">
+    <div class="flex items-start justify-between gap-3">
+      <h3 class="font-sans text-base font-semibold text-text">
+        {certification.name}
+      </h3>
+      {
+        certification.status === "in-progress" && (
+          <Badge>{t("cert.inProgress")}</Badge>
+        )
+      }
+    </div>
+
+    <p class="mt-2 font-mono text-xs text-muted">
+      {certification.issuer}{dateLabel ? ` · ${dateLabel}` : ""}
+    </p>
+
+    {
+      certification.url && (
+        <a
+          href={certification.url}
+          target="_blank"
+          rel="noreferrer"
+          class="mt-auto pt-4 font-mono text-sm text-primary underline-offset-4 transition-colors hover:text-cyan hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+        >
+          {t("cert.verify")} <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+</article>

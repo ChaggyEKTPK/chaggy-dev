@@ -1,9 +1,14 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import DesignSystemShowcase from "@/components/sections/DesignSystemShowcase.astro";
+import AboutPreview from "@/components/sections/AboutPreview.astro";
+import CertificationsSection from "@/components/sections/CertificationsSection.astro";
+import ContactSection from "@/components/sections/ContactSection.astro";
+import FeaturedProjects from "@/components/sections/FeaturedProjects.astro";
+import SkillsSection from "@/components/sections/SkillsSection.astro";
 import SynthwaveHero from "@/components/sections/SynthwaveHero.astro";
 import { useTranslations } from "@/i18n/utils";
 import type { Lang } from "@/i18n/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routes } from "@/lib/routes";
 
 interface Props {
   lang: Lang;
@@ -17,7 +22,12 @@ const t = useTranslations(lang);
   title={t("home.meta.title")}
   description={t("home.meta.description")}
   lang={lang}
+  alternatePaths={routes.home}
 >
   <SynthwaveHero lang={lang} />
-  <DesignSystemShowcase lang={lang} />
+  <AboutPreview lang={lang} />
+  <FeaturedProjects lang={lang} />
+  <SkillsSection lang={lang} />
+  <CertificationsSection lang={lang} limit={4} showCta />
+  <ContactSection lang={lang} />
 </BaseLayout>

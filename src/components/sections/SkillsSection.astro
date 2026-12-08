@@ -1,0 +1,48 @@
+---
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+  id?: string;
+}
+
+const { lang, id = "habilidades" } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-title`}
+  class="mx-auto max-w-5xl px-6 py-16"
+>
+  <SectionTitle
+    id={`${id}-title`}
+    eyebrow={t("home.skills.eyebrow")}
+    title={t("home.skills.title")}
+  />
+
+  <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      profile.skills.map((group) => (
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+            {group.label[lang]}
+          </h3>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <li class="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-text">
+                {item}
+              </li>
+            ))}
+          </ul>
+          {group.note && (
+            <p class="mt-2 text-xs text-muted">{group.note[lang]}</p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>

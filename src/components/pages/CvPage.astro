@@ -1,0 +1,260 @@
+---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDate } from "@/lib/format";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const featured = profile.projects.filter((project) => project.featured);
+const pdfPath = "/cv/diego-aguilar-cv.pdf";
+const hasPdf = existsSync(join(process.cwd(), "public", pdfPath));
+const certDate = (date?: string) =>
+  date
+    ? formatDate(date, lang, {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
+---
+
+<BaseLayout
+  title={t("cv.meta.title")}
+  description={t("cv.meta.description")}
+  lang={lang}
+  alternatePaths={routes.cv}
+>
+  <div class="mx-auto max-w-[210mm] px-4 py-10 print:max-w-none print:p-0">
+    <div class="mb-4 flex flex-wrap justify-end gap-3 print:hidden">
+      <button
+        type="button"
+        data-print-cv
+        class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 font-mono text-sm font-medium text-bg transition-colors hover:bg-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+      >
+        {t("cv.print")}
+      </button>
+      {
+        hasPdf && (
+          <a
+            href={pdfPath}
+            download
+            class="inline-flex items-center justify-center rounded-md border border-border bg-surface-2 px-4 py-2 font-mono text-sm text-text transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+          >
+            {t("cv.download")}
+          </a>
+        )
+      }
+    </div>
+
+    <article
+      class="cv-sheet mx-auto min-h-[297mm] w-full bg-white p-8 text-slate-900 shadow-2xl sm:p-10 print:min-h-0 print:max-w-none print:p-0 print:shadow-none"
+    >
+      <header class="border-b-2 border-slate-900 pb-4">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+          {profile.fullName}
+        </h1>
+        <p class="mt-1 text-sm font-medium text-slate-700">
+          {profile.headline[lang]}
+        </p>
+        <p
+          class="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-slate-600"
+        >
+          <span>{profile.location[lang]} · {profile.availability[lang]}</span>
+          <a
+            href={`mailto:${profile.email}`}
+            class="underline-offset-2 hover:text-slate-900 hover:underline"
+          >
+            {profile.email}
+          </a>
+          <a
+            href={profile.links.github}
+            target="_blank"
+            rel="noreferrer"
+            class="underline-offset-2 hover:text-slate-900 hover:underline"
+          >
+            github.com/ChaggyEKTPK
+          </a>
+          <a
+            href={profile.links.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            class="underline-offset-2 hover:text-slate-900 hover:underline"
+          >
+            LinkedIn
+          </a>
+        </p>
+      </header>
+
+      <section class="mt-5">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.profile")}
+        </h2>
+        <p class="mt-2 text-[12px] leading-relaxed text-slate-700">
+          {profile.summary[lang]}
+        </p>
+      </section>
+
+      <section class="mt-5">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.skills")}
+        </h2>
+        <dl class="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+          {
+            profile.skills.map((group) => (
+              <div class="flex gap-2 text-[11px] leading-relaxed">
+                <dt class="shrink-0 font-semibold text-slate-900">
+                  {group.label[lang]}:
+                </dt>
+                <dd class="text-slate-700">
+                  {group.items.join(" · ")}
+                  {group.note ? ` (${group.note[lang]})` : ""}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="mt-5">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.projects")}
+        </h2>
+        <ul class="mt-2 space-y-3">
+          {
+            featured.map((project) => (
+              <li>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <h3 class="text-[12px] font-semibold text-slate-900">
+                    {project.name}
+                  </h3>
+                  <p class="font-mono text-[10px] text-slate-500">
+                    {project.stack.join(" · ")}
+                  </p>
+                </div>
+                <ul class="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-700">
+                  {(project.highlights?.[lang] ?? [project.summary[lang]]).map(
+                    (highlight) => (
+                      <li>{highlight}</li>
+                    ),
+                  )}
+                </ul>
+                <p class="mt-1 font-mono text-[10px] text-slate-500">
+                  {project.repo}
+                  {project.demo ? ` · ${project.demo}` : ""}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-3 text-[11px] text-slate-600">{profile.cvOther[lang]}</p>
+      </section>
+
+      <section class="mt-5">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.education")}
+        </h2>
+        <ul class="mt-2 space-y-1.5">
+          {
+            profile.certifications.map((certification) => (
+              <li class="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px]">
+                <span class="text-slate-800">
+                  {certification.name} — {certification.issuer}
+                </span>
+                <span class="font-mono text-[10px] text-slate-500">
+                  {certDate(certification.date) ?? t("cert.inProgress")}
+                </span>
+              </li>
+            ))
+          }
+          {
+            profile.education.map((item) => (
+              <li class="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px]">
+                <span class="text-slate-800">
+                  {item.name[lang]} — {item.institution}
+                </span>
+                <span class="font-mono text-[10px] text-slate-500">
+                  {item.status[lang]}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="mt-5">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.languages")}
+        </h2>
+        <p class="mt-2 text-[11px] text-slate-700">
+          {
+            profile.languages
+              .map((language) => `${language.name[lang]} (${language.level[lang]})`)
+              .join(" · ")
+          }
+        </p>
+      </section>
+    </article>
+
+    {
+      !hasPdf && (
+        <p class="mt-4 text-center font-mono text-xs text-muted print:hidden">
+          {t("cv.note")}
+        </p>
+      )
+    }
+  </div>
+
+  <script>
+    const printButton = document.querySelector("[data-print-cv]");
+    printButton?.addEventListener("click", () => window.print());
+  </script>
+
+  <style is:global>
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+
+      body > header,
+      body > footer,
+      .skip-link {
+        display: none !important;
+      }
+
+      main {
+        display: block !important;
+      }
+
+      .cv-sheet {
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+    }
+  </style>
+</BaseLayout>

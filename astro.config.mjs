@@ -13,6 +13,14 @@ const mode = process.env.NODE_ENV ?? "development";
 const { SITE_URL } = loadEnv(mode, process.cwd(), "");
 const site = SITE_URL || "https://chaggy.dev";
 
+// Pares de rutas con slug traducido. Debe coincidir con src/lib/routes.ts:
+// astro.config.mjs no puede importar módulos con el alias "@/".
+const localizedPairs = [
+  ["/", "/en/"],
+  ["/sobre-mi/", "/en/about/"],
+  ["/cv/", "/en/cv/"],
+];
+
 // https://astro.build/config
 export default defineConfig({
   site,
@@ -32,6 +40,21 @@ export default defineConfig({
         // El schema de @astrojs/sitemap exige atributos de idioma válidos
         // (mín. 2 caracteres), no rutas: es -> "es", en -> "en".
         locales: { es: "es", en: "en" },
+      },
+      // El i18n del sitemap empareja por prefijo (/en/about ↔ /about), así que
+      // no descubre /sobre-mi ↔ /en/about. Aquí se declaran los pares reales.
+      serialize(item) {
+        const path = new URL(item.url).pathname;
+        const pair = localizedPairs.find((paths) => paths.includes(path));
+
+        if (pair) {
+          item.links = pair.map((href, index) => ({
+            lang: index === 0 ? "es" : "en",
+            url: new URL(href, site).href,
+          }));
+        }
+
+        return item;
       },
     }),
   ],
