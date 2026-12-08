@@ -1,0 +1,95 @@
+---
+import CertificationsSection from "@/components/sections/CertificationsSection.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={t("education.meta.title")}
+  description={t("education.meta.description")}
+  lang={lang}
+  alternatePaths={routes.education}
+>
+  <section class="mx-auto max-w-5xl px-6 pt-16">
+    <SectionTitle
+      eyebrow={t("education.eyebrow")}
+      title={t("education.title")}
+    />
+
+    <p class="mt-4 max-w-2xl text-muted">{t("education.lead")}</p>
+  </section>
+
+  <CertificationsSection
+    lang={lang}
+    showImages
+    title={t("education.certs.title")}
+    eyebrow={null}
+  />
+
+  <section
+    id="cursos"
+    aria-labelledby="cursos-title"
+    class="mx-auto max-w-5xl px-6 py-16"
+  >
+    <SectionTitle
+      id="cursos-title"
+      title={t("education.courses.title")}
+    />
+
+    <ul class="mt-6 space-y-3">
+      {
+        profile.education.map((item) => (
+          <li class="rounded-lg border border-border bg-surface p-4">
+            <p class="font-sans font-semibold text-text">{item.name[lang]}</p>
+            <p class="mt-1 font-mono text-xs text-muted">
+              {item.institution} · {item.status[lang]}
+            </p>
+            {item.url && (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                class="mt-2 inline-block font-mono text-sm text-primary underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {item.url} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section
+    id="idiomas"
+    aria-labelledby="idiomas-title"
+    class="mx-auto max-w-5xl px-6 pb-16"
+  >
+    <SectionTitle
+      id="idiomas-title"
+      title={t("education.languages.title")}
+    />
+
+    <ul class="mt-6 flex flex-wrap gap-3">
+      {
+        profile.languages.map((language) => (
+          <li class="rounded-lg border border-border bg-surface px-4 py-2 font-mono text-sm text-text">
+            {language.name[lang]} ·{" "}
+            <span class="text-muted">{language.level[lang]}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

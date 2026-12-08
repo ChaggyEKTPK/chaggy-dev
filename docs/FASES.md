@@ -27,7 +27,7 @@ despliegue.
 **Fuera de alcance (a propósito):** bio, CV, certificados, estudios, caso de
 estudio, demo y despliegue.
 
-## Fase 1 — Contenido personal 🟡
+## Fase 1 — Contenido personal ✅
 
 **Alcance:** sustituir los textos provisionales por contenido verificado y
 publicable.
@@ -36,13 +36,15 @@ publicable.
 
 - [x] Contenido personal verificado: nombre, titular, bios, email, GitHub,
       LinkedIn, estudios y certificaciones.
-- [x] Home con titular, bio corta y enlaces (email, GitHub, LinkedIn).
+- [x] Home como pantalla de menú, con titular, accesos y tarjeta de CV.
 - [x] Página de CV imprimible y página de estudios/certificados.
 - [x] Metadatos ES/EN actualizados con el nombre a mostrar.
 - [x] Ningún dato inventado ni marcadores pendientes visibles.
 - [x] Verificación completa en verde y revisión de accesibilidad.
 - [x] PDF del CV en español y en inglés, en `public/cv/`.
 - [x] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
+- [x] Temas claro y oscuro con selector persistente y sin destello inicial.
+- [x] Páginas separadas de Proyectos y Formación, con slugs traducidos.
 - [ ] Revisión de la traducción al inglés (el texto actual es un borrador).
 
 **Pendiente para cerrar:** solo queda la revisión del inglés, que aporta Diego.

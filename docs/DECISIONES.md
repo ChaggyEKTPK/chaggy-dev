@@ -165,6 +165,11 @@ mapa y está comentada en ambos archivos.
 **Alternativa descartada:** Usar la misma ruta en ambos idiomas (`/about` y
 `/en/about`). Es más simple, pero deja el sitio en español con slugs en inglés.
 
+**Nota (rediseño):** las rutas del mapa llevan barra final (`/proyectos/`,
+`/en/education/`…) porque es la forma que genera el build estático.
+`BaseLayout` normaliza el canonical a esa misma forma, de modo que canonical,
+hreflang y sitemap apuntan a URLs idénticas.
+
 ## 15. Contenido personal en `profile.ts`
 
 **Decisión:** Identidad, bios, enlaces, habilidades, proyectos, certificaciones,
@@ -235,3 +240,49 @@ ahora prioriza bio, proyectos, habilidades y certificaciones.
 
 **Alternativa descartada:** Publicar `/design-system` como página abierta. No
 aporta nada a un visitante que busca el perfil de Diego.
+
+## 20. Temas claro y oscuro con variables CSS
+
+**Decisión:** Dos juegos de variables en `global.css`, seleccionados con
+`data-theme` en `<html>`. El tema oscuro es el valor por defecto; el claro
+redefine los mismos tokens. El header incluye un botón sol/luna que guarda la
+elección en `localStorage`.
+
+**Motivo:** Tailwind 4 genera las utilidades sobre `var(--color-*)`, así que
+cambiar de tema no duplica clases ni componentes. Un script inline en el `<head>`
+aplica el tema guardado antes del primer pintado, sin destello.
+
+**Alternativa descartada:** Duplicar estilos con la variante `dark:` de Tailwind.
+Obliga a mantener dos versiones de cada clase y no permite cambiar la paleta
+completa de una vez.
+
+**Nota de contraste:** en el tema claro el rosa neón `#FF82C3` no alcanza AA
+sobre blanco, así que el texto usa `#C2185B` y el neón queda para bordes,
+botones y titulares grandes.
+
+## 21. La home es una pantalla de menú de juego
+
+**Decisión:** `/` y `/en/` muestran una sola pantalla: HUD, nombre, titular,
+cuatro filas numeradas (Sobre mí, Proyectos, Formación, Contacto) y una tarjeta
+de logro que lleva al CV. No hay secciones debajo.
+
+**Motivo:** Es la portada que pidió Diego y concentra la navegación en una
+pantalla sin scroll. Las filas son enlaces reales, así que funcionan con teclado
+y lectores de pantalla.
+
+**Alternativa descartada:** Home con secciones apiladas (hero, bio, proyectos,
+certificados). Duplicaba contenido con las páginas internas y alargaba la
+portada.
+
+## 22. Proyectos y Formación son páginas propias
+
+**Decisión:** `/proyectos` ↔ `/en/projects` lista los once proyectos, con los
+destacados primero. `/formacion` ↔ `/en/education` reúne certificados, cursos e
+idiomas. `/sobre-mi` se queda con bio, ficha, habilidades y contacto.
+
+**Motivo:** Cada página tiene un propósito y un título propios. Se corrige el
+eyebrow repetido que mostraba `/sobre-mi` («Proyectos» sobre «Proyectos») y el
+párrafo que se duplicaba entre el hero y la sección de bio.
+
+**Alternativa descartada:** Anclas dentro de una única página larga. El menú
+habría apuntado a fragmentos y el contenido seguiría solapado.

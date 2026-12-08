@@ -3,8 +3,8 @@
 Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES/EN)
 construido con Astro, React y Tailwind CSS 4.
 
-> **Estado: Fase 1 en curso.** El contenido personal (bio, proyectos,
-> certificaciones, CV imprimible y PDF en ES/EN) ya está publicado. Solo falta la
+> **Estado: Fase 1 completa.** Contenido personal, CV en HTML con PDF en ES/EN y
+> rediseño de la home como menú de juego con temas claro y oscuro. Solo falta la
 > revisión del texto en inglés (ver
 > [Pendientes de contenido](#pendientes-de-contenido)).
 > **El sitio no se despliega hasta cerrar ese pendiente y aprobar el contenido.**
@@ -87,16 +87,19 @@ npm run check && npm test && npm run build
 │   ├── components/
 │   │   ├── cards/               # ProjectCard y CertificationCard
 │   │   ├── layout/              # Header y Footer
-│   │   ├── pages/               # HomePage, AboutPage y CvPage
-│   │   ├── sections/            # Hero, proyectos, habilidades, contacto
+│   │   ├── pages/               # HomePage, AboutPage, ProjectsPage,
+│   │   │                        # EducationPage y CvPage
+│   │   ├── sections/            # GameMenu, habilidades, certificaciones,
+│   │   │                        # contacto
 │   │   └── ui/                  # Button, Card, Badge, SectionTitle
 │   ├── data/profile.ts          # Fuente única del contenido personal
 │   ├── features/postula/        # types.ts generado desde OpenAPI
 │   ├── i18n/                    # Diccionario ES/EN y helpers de rutas
 │   ├── layouts/                 # BaseLayout con head, hreflang y skip-link
 │   ├── lib/                     # format.ts y routes.ts
-│   ├── pages/                   # Rutas finas: index, sobre-mi, cv, 404
-│   └── styles/global.css        # Tailwind 4 + tokens @theme
+│   ├── pages/                   # Rutas finas: index, sobre-mi, proyectos,
+│   │                            # formacion, cv, 404 y sus versiones /en/
+│   └── styles/global.css        # Tailwind 4, tokens @theme y temas
 ├── test/                        # Tests de Vitest + setup de jest-dom
 ├── astro.config.mjs             # site, i18n, integraciones y Vite
 ├── vitest.config.ts             # jsdom y alias @/*
@@ -110,9 +113,10 @@ npm run check && npm test && npm run build
 - `prefixDefaultLocale: false` en `astro.config.mjs`.
 - Las rutas son finas y delegan en componentes compartidos: `src/pages/index.astro`
   y `src/pages/en/index.astro` solo renderizan `HomePage` con su `lang`.
-- Los slugs traducidos viven en `src/lib/routes.ts`: `/sobre-mi` ↔ `/en/about` y
-  `/cv` ↔ `/en/cv`. `BaseLayout` y el selector de idioma usan ese mapa para
-  canonical, hreflang y el cambio de idioma.
+- Los slugs traducidos viven en `src/lib/routes.ts`: `/sobre-mi` ↔ `/en/about`,
+  `/proyectos` ↔ `/en/projects`, `/formacion` ↔ `/en/education` y `/cv` ↔
+  `/en/cv`. `BaseLayout` y el selector de idioma usan ese mapa para canonical,
+  hreflang y el cambio de idioma.
 - `BaseLayout` genera canonical, `hreflang` es/en/x-default y metadatos OG.
 - El 404 es bilingüe según la URL solicitada y lleva `noindex`.
 
@@ -126,12 +130,26 @@ Las capturas de certificados son opcionales: `CertificationsSection` las
 descubre con `import.meta.glob` y, si no existen, muestra la tarjeta con nombre,
 fecha y enlace de verificación.
 
+## Temas
+
+- `html[data-theme="dark"]` (por defecto) y `html[data-theme="light"]` definen dos
+  juegos de variables CSS. Tailwind 4 genera las utilidades sobre
+  `var(--color-*)`, así que cambiar de tema no duplica clases ni componentes.
+- Oscuro: `#0D0221` de fondo, rosa neón `#FF82C3` y magenta `#FF2A6D`.
+- Claro: fondo rosa pálido `#FFF3F9`; el texto usa `#C2185B` porque el rosa neón
+  no alcanza contraste AA sobre blanco.
+- El botón de tema del header guarda la elección en `localStorage`. Un script
+  inline en el `<head>` aplica el tema antes del primer pintado para evitar el
+  destello (FOUC).
+- `prefers-reduced-motion` desactiva barridos y brillos; al imprimir se ocultan
+  las scanlines y el CV sigue forzando blanco.
+
 ## Estado por fases
 
 | Fase | Estado | Alcance |
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
-| 1 — Contenido personal | 🟡 En curso | Bio, proyectos, certificaciones, CV y PDF; falta revisar el inglés |
+| 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y rediseño con temas |
 | 2 — Caso de estudio | ⏳ Pendiente | Página de Postula con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |

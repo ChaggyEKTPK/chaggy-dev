@@ -25,7 +25,13 @@ const {
 
 const t = useTranslations(lang);
 const base = Astro.site ?? new URL(Astro.url.origin);
-const canonical = new URL(Astro.url.pathname, base);
+// El build estático sirve directorios con barra final; canonical y hreflang
+// deben usar la misma forma que el mapa de rutas y el sitemap.
+const canonicalPath =
+  Astro.url.pathname === "/" || Astro.url.pathname.endsWith("/")
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`;
+const canonical = new URL(canonicalPath, base);
 const alternates = alternatePaths ?? getAlternatePaths(Astro.url.pathname);
 const alternateEs = new URL(alternates.es, base);
 const alternateEn = new URL(alternates.en, base);
@@ -33,11 +39,22 @@ const ogLocale = lang === "es" ? "es_ES" : "en_US";
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // Antes del primer pintado: evita el destello de tema (FOUC).
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {
+        /* localStorage bloqueado: se queda el tema oscuro por defecto. */
+      }
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
 

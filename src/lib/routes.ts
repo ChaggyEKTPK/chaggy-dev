@@ -1,11 +1,17 @@
 import type { Lang } from "@/i18n/ui";
 import { getLocalizedPath, stripLocale } from "@/i18n/utils";
 
-/** Rutas canónicas por idioma. Los slugs traducidos viven aquí. */
+/**
+ * Rutas canónicas por idioma. Los slugs traducidos viven aquí.
+ * Llevan barra final porque es la URL que genera el build estático; canonical,
+ * hreflang y sitemap usan exactamente la misma forma.
+ */
 export const routes = {
   home: { es: "/", en: "/en/" },
-  about: { es: "/sobre-mi", en: "/en/about" },
-  cv: { es: "/cv", en: "/en/cv" },
+  about: { es: "/sobre-mi/", en: "/en/about/" },
+  projects: { es: "/proyectos/", en: "/en/projects/" },
+  education: { es: "/formacion/", en: "/en/education/" },
+  cv: { es: "/cv/", en: "/en/cv/" },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;
@@ -19,14 +25,12 @@ function normalizePath(pathname: string): string {
 
 /** Identifica a qué página pertenece una URL, en cualquiera de los dos idiomas. */
 export function getRouteKey(pathname: string): RouteKey | null {
-  const normalized = normalizePath(pathname);
-  const clean = stripLocale(normalized);
+  const path = normalizePath(pathname);
 
   for (const key of Object.keys(routes) as RouteKey[]) {
     if (
-      routes[key].es === clean ||
-      routes[key].en === normalized ||
-      routes[key].en === clean
+      normalizePath(routes[key].es) === path ||
+      normalizePath(routes[key].en) === path
     ) {
       return key;
     }

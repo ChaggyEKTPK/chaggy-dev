@@ -13,9 +13,11 @@ const otherLang: Lang = lang === "es" ? "en" : "es";
 const switchHref = getAlternatePath(Astro.url.pathname, otherLang);
 const currentKey = getRouteKey(Astro.url.pathname);
 
+// «Inicio» no aparece: el logotipo ya lleva a la home.
 const links = [
-  { key: "home", href: routes.home[lang], label: t("nav.home") },
   { key: "about", href: routes.about[lang], label: t("nav.about") },
+  { key: "projects", href: routes.projects[lang], label: t("nav.projects") },
+  { key: "education", href: routes.education[lang], label: t("nav.education") },
   { key: "cv", href: routes.cv[lang], label: t("nav.cv") },
 ] as const;
 ---
@@ -26,20 +28,22 @@ const links = [
   >
     <a
       href={routes.home[lang]}
-      class="font-display text-[0.625rem] uppercase tracking-[0.18em] text-primary transition-colors hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+      class="font-display text-[0.625rem] uppercase tracking-[0.18em] text-primary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {t("site.name")}
     </a>
 
     <nav aria-label={t("nav.primary")}>
-      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-sm">
+      <ul
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[13px] sm:gap-x-5 sm:text-sm"
+      >
         {
           links.map((link) => (
             <li>
               <a
                 href={link.href}
                 aria-current={currentKey === link.key ? "page" : undefined}
-                class="text-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan aria-[current=page]:text-primary"
+                class="text-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:text-primary"
               >
                 {link.label}
               </a>
@@ -52,12 +56,83 @@ const links = [
             hreflang={otherLang}
             lang={otherLang}
             aria-label={t("nav.langSwitchLabel")}
-            class="text-cyan underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+            class="text-accent underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t("nav.langSwitch")}
           </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            data-theme-toggle
+            data-label-light={t("theme.toLight")}
+            data-label-dark={t("theme.toDark")}
+            aria-label={t("theme.toLight")}
+            aria-pressed="false"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-2 text-primary transition-colors hover:border-primary hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <svg
+              class="theme-icon-sun h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+              ></path>
+            </svg>
+            <svg
+              class="theme-icon-moon h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"
+              ></path>
+            </svg>
+          </button>
         </li>
       </ul>
     </nav>
   </div>
 </header>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+  if (button) {
+    const sync = () => {
+      const light = root.dataset.theme === "light";
+      button.setAttribute("aria-pressed", String(light));
+      button.setAttribute(
+        "aria-label",
+        (light ? button.dataset.labelDark : button.dataset.labelLight) ??
+          "theme",
+      );
+    };
+
+    sync();
+
+    button.addEventListener("click", () => {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* Sin almacenamiento: el tema dura lo que la visita. */
+      }
+
+      sync();
+    });
+  }
+</script>

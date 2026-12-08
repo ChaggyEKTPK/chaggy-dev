@@ -1,0 +1,115 @@
+---
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// El menú lleva a páginas reales; «Contacto» apunta a la sección de /sobre-mi.
+const items = [
+  { num: "01", href: routes.about[lang], label: t("nav.about") },
+  { num: "02", href: routes.projects[lang], label: t("nav.projects") },
+  { num: "03", href: routes.education[lang], label: t("nav.education") },
+  { num: "04", href: `${routes.about[lang]}#contacto`, label: t("nav.contact") },
+] as const;
+---
+
+<section
+  class="relative isolate flex min-h-[calc(100dvh-11rem)] items-center overflow-hidden border-b border-border/60"
+>
+  <div class="menu-halo pointer-events-none absolute inset-0" aria-hidden="true">
+  </div>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 overflow-hidden"
+    aria-hidden="true"
+  >
+    <div class="synth-grid absolute inset-0"></div>
+  </div>
+
+  <div class="relative mx-auto w-full max-w-2xl px-6 py-12">
+    <div
+      class="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted"
+    >
+      <p>CHAGGY <span class="text-accent">//</span> v1.0</p>
+      <p class="hidden sm:block">{profile.location[lang]}</p>
+    </div>
+
+    <div class="mt-10 text-center sm:mt-12">
+      <h1 class="menu-name text-[clamp(1.15rem,5.2vw,2.4rem)]">
+        {profile.displayName}
+      </h1>
+      <p class="mt-3 font-mono text-xs uppercase tracking-[0.45em] text-muted opacity-60">
+        · dev ·
+      </p>
+      <p class="mt-6 font-mono text-[13px] text-primary">
+        {profile.headline[lang]}
+      </p>
+    </div>
+
+    <nav aria-label={t("menu.nav")} class="mt-9">
+      <ul class="space-y-2">
+        {
+          items.map((item) => (
+            <li>
+              <a href={item.href} class="menu-row">
+                <span class="text-xs text-muted">{item.num}</span>
+                <span class="flex-1">{item.label}</span>
+                <span class="menu-arrow" aria-hidden="true">
+                  ▶
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="achievement mt-6" href={routes.cv[lang]}>
+      <span class="achievement-inner">
+        <span class="achievement-star" aria-hidden="true">★</span>
+        <span class="flex-1">
+          <span
+            class="block font-mono text-[10px] uppercase tracking-[0.22em] text-accent-2"
+          >
+            {t("menu.cv.kicker")}
+          </span>
+          <span class="mt-1 block font-sans text-base font-semibold text-text">
+            {t("menu.cv.title")}
+          </span>
+        </span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+        >
+          {t("menu.cv.meta")}
+        </span>
+      </span>
+    </a>
+
+    <p class="mt-8 text-center font-mono text-[11px] text-muted">
+      {profile.availability[lang]} ·{" "}
+      <a
+        href={profile.links.github}
+        target="_blank"
+        rel="noreferrer"
+        class="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        GitHub
+      </a>
+      {" · "}
+      <a
+        href={profile.links.linkedin}
+        target="_blank"
+        rel="noreferrer"
+        class="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        LinkedIn
+      </a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+---
+import ProjectCard from "@/components/cards/ProjectCard.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { profile } from "@/data/profile";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// sort es estable: dentro de cada grupo se respeta el orden de profile.ts.
+const projects = [...profile.projects].sort(
+  (first, second) => Number(second.featured) - Number(first.featured),
+);
+---
+
+<BaseLayout
+  title={t("projects.meta.title")}
+  description={t("projects.meta.description")}
+  lang={lang}
+  alternatePaths={routes.projects}
+>
+  <section class="mx-auto max-w-5xl px-6 py-16">
+    <SectionTitle
+      eyebrow={t("projects.eyebrow")}
+      title={t("projects.title")}
+    />
+
+    <p class="mt-4 max-w-2xl text-muted">{t("projects.lead")}</p>
+
+    <ul class="mt-10 grid gap-4 md:grid-cols-2">
+      {
+        projects.map((project) => (
+          <li class="flex">
+            <ProjectCard project={project} lang={lang} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

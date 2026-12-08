@@ -20,21 +20,21 @@ const t = useTranslations(lang);
 >
   <SectionTitle
     id="contacto-title"
-    eyebrow={t("home.contact.eyebrow")}
-    title={t("home.contact.title")}
+    eyebrow={t("contact.eyebrow")}
+    title={t("contact.title")}
   />
 
-  <p class="mt-4 max-w-2xl text-muted">{t("home.contact.lead")}</p>
+  <p class="mt-4 max-w-2xl text-muted">{t("contact.lead")}</p>
 
   <div class="mt-6 flex flex-wrap gap-3">
     <Button href={`mailto:${profile.email}`}>
-      {t("home.contact.email")}
+      {t("contact.email")}
     </Button>
     <Button href={profile.links.github} variant="secondary">
-      {t("home.contact.github")}
+      {t("contact.github")}
     </Button>
     <Button href={profile.links.linkedin} variant="secondary">
-      {t("home.contact.linkedin")}
+      {t("contact.linkedin")}
     </Button>
   </div>
 </section>

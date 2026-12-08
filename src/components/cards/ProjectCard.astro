@@ -45,9 +45,9 @@ const t = useTranslations(lang);
       href={project.repo}
       target="_blank"
       rel="noreferrer"
-      class="text-primary underline-offset-4 transition-colors hover:text-cyan hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+      class="text-primary underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {t("home.projects.repo")} <span aria-hidden="true">↗</span>
+      {t("projects.repo")} <span aria-hidden="true">↗</span>
     </a>
     {
       project.demo && (
@@ -55,9 +55,9 @@ const t = useTranslations(lang);
           href={project.demo}
           target="_blank"
           rel="noreferrer"
-          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+          class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {t("home.projects.demo")} <span aria-hidden="true">↗</span>
+          {t("projects.demo")} <span aria-hidden="true">↗</span>
         </a>
       )
     }

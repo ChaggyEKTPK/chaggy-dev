@@ -18,6 +18,8 @@ const site = SITE_URL || "https://chaggy.dev";
 const localizedPairs = [
   ["/", "/en/"],
   ["/sobre-mi/", "/en/about/"],
+  ["/proyectos/", "/en/projects/"],
+  ["/formacion/", "/en/education/"],
   ["/cv/", "/en/cv/"],
 ];
 

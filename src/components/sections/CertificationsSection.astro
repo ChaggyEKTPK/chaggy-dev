@@ -2,29 +2,33 @@
 import type { ImageMetadata } from "astro";
 
 import CertificationCard from "@/components/cards/CertificationCard.astro";
-import Button from "@/components/ui/Button.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import { profile } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
-import { routes } from "@/lib/routes";
 
 interface Props {
   lang: Lang;
   limit?: number;
   showImages?: boolean;
-  showCta?: boolean;
   id?: string;
+  /** Permite reutilizar la sección con otro encabezado (p. ej. en /formacion). */
+  title?: string;
+  /** null oculta el eyebrow cuando la página ya tiene uno. */
+  eyebrow?: string | null;
 }
 
 const {
   lang,
   limit,
   showImages = false,
-  showCta = false,
   id = "certificaciones",
+  title,
+  eyebrow,
 } = Astro.props;
 const t = useTranslations(lang);
+const heading = title ?? t("certs.title");
+const eyebrowText = eyebrow === null ? undefined : (eyebrow ?? t("certs.eyebrow"));
 
 // Las capturas son opcionales: si no existen, la tarjeta muestra solo el enlace.
 const images = import.meta.glob<{ default: ImageMetadata }>(
@@ -47,14 +51,14 @@ const certifications = limit
 >
   <SectionTitle
     id={`${id}-title`}
-    eyebrow={t("home.certs.eyebrow")}
-    title={t("home.certs.title")}
+    eyebrow={eyebrowText}
+    title={heading}
   />
 
   <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {
       certifications.map((certification) => (
-        <li>
+        <li class="flex">
           <CertificationCard
             certification={certification}
             lang={lang}
@@ -64,17 +68,4 @@ const certifications = limit
       ))
     }
   </ul>
-
-  {
-    showCta && (
-      <div class="mt-8">
-        <Button
-          href={`${routes.about[lang]}#certificaciones`}
-          variant="secondary"
-        >
-          {t("home.certs.cta")}
-        </Button>
-      </div>
-    )
-  }
 </section>

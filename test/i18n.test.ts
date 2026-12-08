@@ -32,7 +32,7 @@ describe("i18n", () => {
   });
 
   it("traduce claves conocidas", () => {
-    expect(useTranslations("en")("nav.home")).toBe("Home");
-    expect(useTranslations(defaultLang)("nav.home")).toBe("Inicio");
+    expect(useTranslations("en")("nav.projects")).toBe("Projects");
+    expect(useTranslations(defaultLang)("nav.projects")).toBe("Proyectos");
   });
 });

@@ -4,6 +4,7 @@ import {
   getAlternatePath,
   getAlternatePaths,
   getRouteKey,
+  routes,
 } from "@/lib/routes";
 
 describe("rutas traducidas", () => {
@@ -12,16 +13,24 @@ describe("rutas traducidas", () => {
     expect(getRouteKey("/en/")).toBe("home");
     expect(getRouteKey("/sobre-mi")).toBe("about");
     expect(getRouteKey("/en/about")).toBe("about");
+    expect(getRouteKey("/proyectos")).toBe("projects");
+    expect(getRouteKey("/en/projects")).toBe("projects");
+    expect(getRouteKey("/formacion")).toBe("education");
+    expect(getRouteKey("/en/education")).toBe("education");
     expect(getRouteKey("/cv")).toBe("cv");
     expect(getRouteKey("/en/cv")).toBe("cv");
     expect(getRouteKey("/no-existe")).toBeNull();
   });
 
   it("devuelve la ruta equivalente", () => {
-    expect(getAlternatePath("/sobre-mi", "en")).toBe("/en/about");
-    expect(getAlternatePath("/en/about", "es")).toBe("/sobre-mi");
-    expect(getAlternatePath("/cv", "en")).toBe("/en/cv");
-    expect(getAlternatePath("/en/cv", "es")).toBe("/cv");
+    expect(getAlternatePath("/sobre-mi/", "en")).toBe("/en/about/");
+    expect(getAlternatePath("/en/about/", "es")).toBe("/sobre-mi/");
+    expect(getAlternatePath("/proyectos/", "en")).toBe("/en/projects/");
+    expect(getAlternatePath("/en/projects/", "es")).toBe("/proyectos/");
+    expect(getAlternatePath("/formacion/", "en")).toBe("/en/education/");
+    expect(getAlternatePath("/en/education/", "es")).toBe("/formacion/");
+    expect(getAlternatePath("/cv/", "en")).toBe("/en/cv/");
+    expect(getAlternatePath("/en/cv/", "es")).toBe("/cv/");
     expect(getAlternatePath("/", "en")).toBe("/en/");
   });
 
@@ -31,9 +40,16 @@ describe("rutas traducidas", () => {
   });
 
   it("devuelve ambos alternates", () => {
-    expect(getAlternatePaths("/sobre-mi")).toEqual({
-      es: "/sobre-mi",
-      en: "/en/about",
+    expect(getAlternatePaths("/sobre-mi/")).toEqual({
+      es: "/sobre-mi/",
+      en: "/en/about/",
     });
+  });
+
+  it("reconoce cada ruta del mapa en ambos idiomas", () => {
+    for (const [key, paths] of Object.entries(routes)) {
+      expect(getRouteKey(paths.es)).toBe(key);
+      expect(getRouteKey(paths.en)).toBe(key);
+    }
   });
 });
