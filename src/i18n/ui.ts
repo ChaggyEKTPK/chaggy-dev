@@ -109,11 +109,11 @@ const en: Record<keyof typeof es, string> = {
   "site.skip": "Skip to content",
 
   "nav.primary": "Main navigation",
-  "nav.about": "About",
+  "nav.about": "About Me",
   "nav.projects": "Projects",
   "nav.education": "Education",
   "nav.contact": "Contact",
-  "nav.cv": "Résumé",
+  "nav.cv": "Resume",
   "nav.langSwitch": "Español",
   "nav.langSwitchLabel": "View the Spanish version",
 
@@ -123,7 +123,7 @@ const en: Record<keyof typeof es, string> = {
   "menu.nav": "Main menu",
   "menu.pressStart": "PRESS START DEV",
   "menu.cv.kicker": "Achievement unlocked",
-  "menu.cv.title": "View résumé",
+  "menu.cv.title": "View resume",
   "menu.cv.meta": "PDF · A4",
 
   "home.meta.title": "Diego Aguilar · Junior Backend Developer",
@@ -158,10 +158,10 @@ const en: Record<keyof typeof es, string> = {
   "education.courses.title": "Ongoing courses",
   "education.languages.title": "Languages",
 
-  "about.meta.title": "About · Diego Aguilar",
+  "about.meta.title": "About Me · Diego Aguilar",
   "about.meta.description":
     "Bio, skills, and contact details of Diego Aguilar, junior backend developer.",
-  "about.eyebrow": "About me",
+  "about.eyebrow": "About Me",
   "about.details.location": "Location",
   "about.details.availability": "Work mode",
   "about.details.email": "Email",
@@ -179,8 +179,8 @@ const en: Record<keyof typeof es, string> = {
   "contact.github": "GitHub",
   "contact.linkedin": "LinkedIn",
 
-  "cv.meta.title": "Résumé · Diego Aguilar",
-  "cv.meta.description": "Résumé of Diego Aguilar, junior backend developer.",
+  "cv.meta.title": "Resume · Diego Aguilar",
+  "cv.meta.description": "Resume of Diego Aguilar, junior backend developer.",
   "cv.print": "Print or save as PDF",
   "cv.download": "Download PDF",
   "cv.note":

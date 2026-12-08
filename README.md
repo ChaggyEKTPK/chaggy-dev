@@ -4,9 +4,9 @@ Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES
 construido con Astro, React y Tailwind CSS 4.
 
 > **Estado: Fase 1 completa.** Contenido personal, CV en HTML con PDF en ES/EN y
-> home arcade synthwave con temas claro y oscuro. Solo falta la revisión del
-> texto en inglés (ver [Pendientes de contenido](#pendientes-de-contenido)).
-> **El sitio no se despliega hasta cerrar ese pendiente y aprobar el contenido.**
+> home arcade synthwave con temas claro y oscuro. La revisión del texto en inglés
+> está cerrada.
+> **El sitio no se despliega hasta que Diego apruebe la publicación.**
 
 ## Stack
 
@@ -192,11 +192,9 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 - [x] PDF del CV en español y en inglés, en `public/cv/`.
 - [x] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
 
-Falta una revisión:
+- [x] Revisión de la traducción al inglés.
 
-- [ ] Revisión de la traducción al inglés; el texto actual es un borrador.
-
-Mientras no se revise el inglés, el sitio funciona y **no se despliega**.
+El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
 
 ## API de Postula
 

@@ -45,9 +45,8 @@ publicable.
 - [x] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
 - [x] Temas claro y oscuro con selector persistente y sin destello inicial.
 - [x] Páginas separadas de Proyectos y Formación, con slugs traducidos.
-- [ ] Revisión de la traducción al inglés (el texto actual es un borrador).
+- [x] Revisión de la traducción al inglés.
 
-**Pendiente para cerrar:** solo queda la revisión del inglés, que aporta Diego.
 Los PDFs se regeneran a mano desde `/cv` y `/en/cv` cada vez que cambian los
 datos de `profile.ts`.
 
