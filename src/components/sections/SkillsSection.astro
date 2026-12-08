@@ -1,6 +1,6 @@
 ---
 import SectionTitle from "@/components/ui/SectionTitle.astro";
-import { profile } from "@/data/profile";
+import { profile, skillItems } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -32,7 +32,7 @@ const t = useTranslations(lang);
             {group.label[lang]}
           </h3>
           <ul class="mt-3 flex flex-wrap gap-2">
-            {group.items.map((item) => (
+            {skillItems(group, lang).map((item) => (
               <li class="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-text">
                 {item}
               </li>

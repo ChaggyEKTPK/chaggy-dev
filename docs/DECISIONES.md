@@ -180,15 +180,24 @@ desincroniza en cuanto cambia una fecha o un enlace.
 ## 16. CV en HTML claro y PDF manual
 
 **Decisión:** `/cv` y `/en/cv` renderizan una hoja A4 clara con estilos de
-impresión. El PDF se genera con el botón de imprimir del navegador y se guarda
-en `public/cv/`.
+impresión. Cada idioma tiene su propio PDF, `public/cv/diego-aguilar-cv-es.pdf`
+y `public/cv/diego-aguilar-cv-en.pdf`, generado con el botón de imprimir del
+navegador o con un Chromium headless ya presente en la caché de Playwright.
 
-**Motivo:** El HTML es accesible, indexable y fácil de mantener. No añade un
-navegador headless ni una librería de PDF al proyecto. El enlace de descarga se
-activa solo cuando el archivo existe.
+**Motivo:** El HTML es accesible, indexable y fácil de mantener. No añade una
+librería de PDF al proyecto. El enlace de descarga de cada página se activa solo
+cuando existe su archivo.
 
-**Alternativa descartada:** Playwright headless o `@react-pdf/renderer`. Añaden
-peso y duplican el layout para un CV de una página.
+**Detalle de impresión:** `@page { size: A4; margin: 0 }` y 14 mm de relleno
+interno en `.cv-sheet`. Con margen de página el contenido se recortaba por la
+derecha, porque el margen desplaza la caja pero no reduce su ancho de
+maquetación.
+
+**Alternativa descartada:** Un único PDF en español para ambos idiomas. La
+página inglesa habría descargado un CV en español.
+
+**Alternativa descartada:** Playwright o `@react-pdf/renderer` como dependencia.
+Añaden peso y duplican el layout para un CV de una página.
 
 ## 17. Capturas de certificados opcionales
 

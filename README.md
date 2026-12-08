@@ -4,10 +4,10 @@ Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES
 construido con Astro, React y Tailwind CSS 4.
 
 > **Estado: Fase 1 en curso.** El contenido personal (bio, proyectos,
-> certificaciones y CV imprimible) ya está publicado. Faltan el PDF del CV y las
-> capturas de los certificados, que aporta Diego (ver
+> certificaciones, CV imprimible y PDF en ES/EN) ya está publicado. Solo falta la
+> revisión del texto en inglés (ver
 > [Pendientes de contenido](#pendientes-de-contenido)).
-> **El sitio no se despliega hasta cerrar esos pendientes y aprobar el contenido.**
+> **El sitio no se despliega hasta cerrar ese pendiente y aprobar el contenido.**
 
 ## Stack
 
@@ -46,10 +46,25 @@ Versiones realmente instaladas en `package-lock.json`:
 | `npm test` | Ejecuta Vitest una vez |
 | `npm run api:types` | Regenera los tipos desde el OpenAPI de Postula |
 
-El PDF del CV no se genera en el build: se abre `/cv`, se usa el botón
-«Imprimir o guardar como PDF» y se guarda como
-`public/cv/diego-aguilar-cv.pdf`. El enlace de descarga aparece solo cuando el
-archivo existe.
+Los PDF del CV no se generan en el build: se abren `/cv` y `/en/cv`, se usa el
+botón «Imprimir o guardar como PDF» y se guardan como
+`public/cv/diego-aguilar-cv-es.pdf` y `public/cv/diego-aguilar-cv-en.pdf`. El
+botón de descarga de cada página aparece solo cuando existe su archivo. Si se
+cambia cualquier dato de `profile.ts`, hay que volver a generar ambos PDFs.
+
+Los dos archivos actuales se generaron con un Chromium headless ya presente en
+la caché de Playwright (`~/.cache/ms-playwright`), sin añadir Playwright al
+proyecto:
+
+```sh
+BIN="$HOME/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell"
+"$BIN" --headless --no-sandbox --disable-gpu --hide-scrollbars \
+  --virtual-time-budget=3000 --no-pdf-header-footer \
+  --print-to-pdf="$PWD/public/cv/diego-aguilar-cv-es.pdf" http://127.0.0.1:4322/cv
+```
+
+La impresión usa `@page { size: A4; margin: 0 }` y un relleno interno de 14 mm en
+`.cv-sheet`: con margen de página el contenido se recortaba por la derecha.
 
 Verificación completa antes de cerrar una fase:
 
@@ -116,7 +131,7 @@ fecha y enlace de verificación.
 | Fase | Estado | Alcance |
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
-| 1 — Contenido personal | 🟡 En curso | Bio, proyectos, certificaciones y CV; faltan PDF y capturas |
+| 1 — Contenido personal | 🟡 En curso | Bio, proyectos, certificaciones, CV y PDF; falta revisar el inglés |
 | 2 — Caso de estudio | ⏳ Pendiente | Página de Postula con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |
@@ -135,16 +150,14 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 - [x] Certificaciones de freeCodeCamp y AWS Essentials en curso.
 - [x] Formación (FullstackOpen) e idiomas.
 
-Faltan dos assets y una revisión:
+- [x] PDF del CV en español y en inglés, en `public/cv/`.
+- [x] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
 
-- [ ] PDF del CV generado desde `/cv` y guardado en
-      `public/cv/diego-aguilar-cv.pdf`.
-- [ ] Capturas PNG de los cuatro certificados en `src/assets/certificates/`
-      (nombres en el README de esa carpeta).
+Falta una revisión:
+
 - [ ] Revisión de la traducción al inglés; el texto actual es un borrador.
 
-Mientras falten el PDF o las capturas, el sitio funciona sin imágenes rotas y
-**no se despliega**.
+Mientras no se revise el inglés, el sitio funciona y **no se despliega**.
 
 ## API de Postula
 

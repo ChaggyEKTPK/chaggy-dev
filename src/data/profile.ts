@@ -5,8 +5,14 @@ export type LocalizedList = Record<Lang, string[]>;
 
 export interface SkillGroup {
   label: Localized;
-  items: string[];
+  /** Un array vale para los dos idiomas; un objeto se usa cuando el término se traduce. */
+  items: string[] | LocalizedList;
   note?: Localized;
+}
+
+/** Devuelve los ítems de un grupo en el idioma pedido. */
+export function skillItems(group: SkillGroup, lang: Lang): string[] {
+  return Array.isArray(group.items) ? group.items : group.items[lang];
 }
 
 export interface Project {
@@ -116,7 +122,10 @@ export const profile: Profile = {
     },
     {
       label: { es: "Datos", en: "Data" },
-      items: ["PostgreSQL", "Modelado relacional", "SQL", "Docker Compose"],
+      items: {
+        es: ["PostgreSQL", "Modelado relacional", "SQL", "Docker Compose"],
+        en: ["PostgreSQL", "Relational modeling", "SQL", "Docker Compose"],
+      },
     },
     {
       label: { es: "Testing y CI", en: "Testing & CI" },
@@ -134,8 +143,8 @@ export const profile: Profile = {
       label: { es: "Cloud", en: "Cloud" },
       items: ["AWS Cloud Practitioner Essentials", "Render"],
       note: {
-        es: "AWS Cloud Practitioner Essentials, en curso.",
-        en: "AWS Cloud Practitioner Essentials, in progress.",
+        es: "Certificación de AWS en curso.",
+        en: "AWS certification in progress.",
       },
     },
   ],

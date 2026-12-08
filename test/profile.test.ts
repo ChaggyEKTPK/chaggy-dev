@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { profile } from "@/data/profile";
+import { profile, skillItems } from "@/data/profile";
 
 const placeholderPattern = /\b(lorem|ipsum|TODO|TBD)\b|pendiente de definir/i;
 
@@ -58,5 +58,17 @@ describe("profile", () => {
   it("destaca al menos tres proyectos", () => {
     const featured = profile.projects.filter((project) => project.featured);
     expect(featured.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("traduce los ítems de habilidades cuando hace falta", () => {
+    for (const group of profile.skills) {
+      expect(skillItems(group, "es").length).toBeGreaterThan(0);
+      expect(skillItems(group, "en").length).toBeGreaterThan(0);
+    }
+
+    const data = profile.skills.find((group) => group.label.en === "Data");
+    expect(data).toBeDefined();
+    expect(skillItems(data!, "es")).toContain("Modelado relacional");
+    expect(skillItems(data!, "en")).toContain("Relational modeling");
   });
 });
