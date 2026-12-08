@@ -4,9 +4,8 @@ Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES
 construido con Astro, React y Tailwind CSS 4.
 
 > **Estado: Fase 1 completa.** Contenido personal, CV en HTML con PDF en ES/EN y
-> rediseño de la home como menú de juego con temas claro y oscuro. Solo falta la
-> revisión del texto en inglés (ver
-> [Pendientes de contenido](#pendientes-de-contenido)).
+> home arcade synthwave con temas claro y oscuro. Solo falta la revisión del
+> texto en inglés (ver [Pendientes de contenido](#pendientes-de-contenido)).
 > **El sitio no se despliega hasta cerrar ese pendiente y aprobar el contenido.**
 
 ## Stack
@@ -130,6 +129,24 @@ Las capturas de certificados son opcionales: `CertificationsSection` las
 descubre con `import.meta.glob` y, si no existen, muestra la tarjeta con nombre,
 fecha y enlace de verificación.
 
+## La home
+
+`/` y `/en/` son una única pantalla de menú, sin secciones apiladas debajo:
+
+- HUD superior (`CHAGGY // v1.0` y ubicación), nombre en Press Start 2P, línea
+  `· dev ·`, titular y el detalle decorativo «PRESS START DEV».
+- Cuatro accesos reales —Sobre mí, Proyectos, Formación y Contacto— y una
+  tarjeta de «logro desbloqueado» que lleva al CV. No hay anclas internas: cada
+  opción abre su página.
+- Las opciones no llevan caja: muestran `▶` al pasar el ratón o al enfocar con
+  teclado, y el foco visible mantiene el contraste.
+- La escena synthwave (cielo, estrellas, horizonte, rayos y rejilla en
+  perspectiva) se dibuja solo con CSS. No se carga ninguna imagen de fondo.
+- El contenido sigue siendo HTML normal: `h1`, `nav` con `aria-label` y enlaces,
+  así que funciona con lector de pantalla. «PRESS START DEV» es `aria-hidden`
+  porque es decorativo.
+- Con `prefers-reduced-motion` se detienen el parpadeo y los barridos.
+
 ## Temas
 
 - `html[data-theme="dark"]` (por defecto) y `html[data-theme="light"]` definen dos
@@ -153,7 +170,7 @@ fecha y enlace de verificación.
 | Fase | Estado | Alcance |
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
-| 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y rediseño con temas |
+| 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
 | 2 — Caso de estudio | ⏳ Pendiente | Página de Postula con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |
