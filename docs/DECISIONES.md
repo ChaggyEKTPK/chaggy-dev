@@ -286,3 +286,25 @@ párrafo que se duplicaba entre el hero y la sección de bio.
 
 **Alternativa descartada:** Anclas dentro de una única página larga. El menú
 habría apuntado a fragmentos y el contenido seguiría solapado.
+
+## 23. Estética arcade synthwave en la home
+
+**Decisión:** La pantalla de menú imita el cartel arcade de referencia: cielo
+violeta, estrellas, banda magenta en el horizonte, rejilla en perspectiva y
+título amarillo con sombra cromática. Las opciones pasan a Press Start 2P, sin
+cajas ni numeración, centradas y con `▶` al hacer hover o foco. «PRESS START
+DEV» parpadea bajo el titular como detalle decorativo (`aria-hidden`). La
+tarjeta del CV conserva su función de «logro desbloqueado» con borde degradado.
+
+**Motivo:** Diego pidió acercar la portada al menú arcade de la referencia sin
+cambiar el contenido ni la estructura de páginas. La escena se construye solo
+con CSS (gradientes, `mask-image` y una rejilla en perspectiva), así que no hay
+imágenes externas ni dependencias nuevas.
+
+**Alternativa descartada:** Usar la imagen de referencia como fondo. Tiene marca
+de agua de Shutterstock, no es un asset propio y ataría el diseño a ese archivo.
+
+**Nota de contraste:** en claro el título pasa a `#C2185B` y las opciones a
+`#1B0620`; el amarillo y el blanco del modo oscuro no alcanzan AA sobre el fondo
+rosa pastel. La banda se coloca por debajo de las opciones para que el texto
+blanco no pierda contraste.

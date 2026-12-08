@@ -24,6 +24,7 @@ const es = {
   "theme.toDark": "Cambiar al tema oscuro",
 
   "menu.nav": "Menú principal",
+  "menu.pressStart": "PRESS START DEV",
   "menu.cv.kicker": "Logro desbloqueado",
   "menu.cv.title": "Ver CV",
   "menu.cv.meta": "PDF · A4",
@@ -120,6 +121,7 @@ const en: Record<keyof typeof es, string> = {
   "theme.toDark": "Switch to dark theme",
 
   "menu.nav": "Main menu",
+  "menu.pressStart": "PRESS START DEV",
   "menu.cv.kicker": "Achievement unlocked",
   "menu.cv.title": "View résumé",
   "menu.cv.meta": "PDF · A4",

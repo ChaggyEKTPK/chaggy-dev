@@ -92,17 +92,173 @@ html[data-theme="light"] {
 }
 
 @layer components {
+  /* Paleta y capas de la escena synthwave de la home. */
+  .menu-scene {
+    --scene-sky-top: #14062e;
+    --scene-sky-mid: #230a3e;
+    --scene-ground: #120522;
+    --scene-horizon: #ff2d95;
+    --scene-horizon-hot: #ff6ab5;
+    --scene-star: #ffd1ea;
+    --scene-ray: #ff6fc0;
+    --scene-title: #f7e64a;
+    --scene-title-shadow: #ff2d95;
+    --scene-title-deep: #541388;
+    --scene-menu: #ffffff;
+    --scene-menu-hover: #ffffff;
+    --scene-cursor: #ffffff;
+    background-color: var(--scene-sky-top);
+  }
+
+  html[data-theme="light"] .menu-scene {
+    --scene-sky-top: #fff3f9;
+    --scene-sky-mid: #ffe3f1;
+    --scene-ground: #ffe9f4;
+    --scene-horizon: #ff9ad0;
+    --scene-horizon-hot: #ff70b8;
+    --scene-star: #d81b60;
+    --scene-ray: #e85a9c;
+    --scene-title: #c2185b;
+    --scene-title-shadow: #f3c6de;
+    --scene-title-deep: #6b4a78;
+    --scene-menu: #1b0620;
+    --scene-menu-hover: #c2185b;
+    --scene-cursor: #c2185b;
+  }
+
+  .menu-sky {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      to bottom,
+      var(--scene-sky-top) 0%,
+      var(--scene-sky-mid) 52%,
+      color-mix(in oklab, var(--scene-sky-mid) 72%, var(--scene-horizon) 28%)
+        62%,
+      var(--scene-ground) 80%,
+      var(--scene-ground) 100%
+    );
+  }
+
+  .menu-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(
+        1.5px 1.5px at 8% 14%,
+        var(--scene-star) 50%,
+        transparent 55%
+      ),
+      radial-gradient(1px 1px at 22% 8%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(2px 2px at 37% 18%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(1px 1px at 51% 6%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(
+        1.5px 1.5px at 66% 15%,
+        var(--scene-star) 50%,
+        transparent 55%
+      ),
+      radial-gradient(1px 1px at 81% 9%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(
+        1.5px 1.5px at 93% 21%,
+        var(--scene-star) 50%,
+        transparent 55%
+      ),
+      radial-gradient(1px 1px at 15% 33%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(1px 1px at 45% 30%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(
+        1.5px 1.5px at 72% 36%,
+        var(--scene-star) 50%,
+        transparent 55%
+      ),
+      radial-gradient(1px 1px at 88% 44%, var(--scene-star) 50%, transparent 55%),
+      radial-gradient(1px 1px at 5% 47%, var(--scene-star) 50%, transparent 55%);
+    mask-image: linear-gradient(to bottom, black 0% 55%, transparent 80%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0% 55%,
+      transparent 80%
+    );
+    opacity: 0.7;
+  }
+
+  html[data-theme="light"] .menu-stars {
+    opacity: 0.35;
+  }
+
+  .menu-horizon {
+    position: absolute;
+    inset-inline: 0;
+    top: 63%;
+    height: 14%;
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in oklab, var(--scene-horizon) 65%, transparent) 32%,
+      var(--scene-horizon-hot) 50%,
+      color-mix(in oklab, var(--scene-horizon) 65%, transparent) 68%,
+      transparent 100%
+    );
+    filter: blur(8px);
+    opacity: 0.85;
+  }
+
+  .menu-horizon::before {
+    content: "";
+    position: absolute;
+    inset: -160% -12%;
+    background-image: radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in oklab, var(--scene-horizon) 55%, transparent),
+      transparent 65%
+    );
+    filter: blur(28px);
+  }
+
+  .menu-rays {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 46%;
+    background-image: repeating-conic-gradient(
+      from 248deg at 50% 0%,
+      color-mix(in oklab, var(--scene-ray) 30%, transparent) 0deg 1.1deg,
+      transparent 1.1deg 7deg
+    );
+    mask-image: linear-gradient(to bottom, transparent 0%, black 42%, black 100%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 42%,
+      black 100%
+    );
+    opacity: 0.55;
+  }
+
+  html[data-theme="light"] .menu-rays {
+    opacity: 0.3;
+  }
+
+  .menu-grid-wrap {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 38%;
+    overflow: hidden;
+  }
+
   /* Rejilla synthwave: líneas en perspectiva y desplazamiento lento. */
-  .synth-grid {
+  .menu-grid-wrap .synth-grid {
+    position: absolute;
+    inset: 0;
     background-image:
       linear-gradient(
         to right,
-        color-mix(in oklab, var(--color-accent) 30%, transparent) 1px,
+        color-mix(in oklab, var(--scene-ray) 45%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in oklab, var(--color-accent) 30%, transparent) 1px,
+        color-mix(in oklab, var(--scene-ray) 45%, transparent) 1px,
         transparent 1px
       );
     background-size: 48px 48px;
@@ -158,111 +314,118 @@ html[data-theme="light"] {
     display: none;
   }
 
-  /* Pantalla de menú: nombre, filas numeradas y tarjeta de logro. */
-  .menu-halo {
-    background-image: radial-gradient(
-      ellipse at 50% 22%,
-      color-mix(in oklab, var(--color-accent) 24%, transparent),
-      transparent 62%
-    );
-  }
-
+  /* Título arcade con sombra cromática, como la referencia. */
   .menu-name {
     font-family: var(--font-display);
     text-transform: uppercase;
-    letter-spacing: 0.14em;
-    line-height: 1.35;
-    color: var(--color-text);
-    text-shadow: 0 0 24px color-mix(in oklab, var(--color-accent) 45%, transparent);
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    color: var(--scene-title);
+    text-shadow:
+      0.06em 0.06em 0 var(--scene-title-shadow),
+      0.12em 0.12em 0 var(--scene-title-deep),
+      0 0 26px color-mix(in oklab, var(--scene-title-shadow) 45%, transparent);
   }
 
-  /* En claro el halo del nombre se suaviza para que no parezca una mancha. */
-  html[data-theme="light"] .menu-name {
-    text-shadow: 0 0 18px
-      color-mix(in oklab, var(--color-accent) 22%, transparent);
-  }
-
-  html[data-theme="light"] .menu-halo {
-    opacity: 0.6;
-  }
-
-  .menu-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    border: 1px solid color-mix(in oklab, var(--color-border) 55%, transparent);
-    border-radius: 0.5rem;
-    padding: 0.7rem 0.9rem;
-    background-color: color-mix(in oklab, var(--color-surface) 70%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
+  .menu-pressstart {
+    font-family: var(--font-display);
+    font-size: 0.55rem;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: var(--color-text);
+    color: var(--scene-horizon);
+    animation: press-start-blink 2.6s steps(2, end) infinite;
+  }
+
+  html[data-theme="light"] .menu-pressstart {
+    color: var(--color-primary);
+  }
+
+  /* Opciones del menú: sin cajas, centradas y con cursor arcade. */
+  .menu-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(0.62rem, 1.7vw, 0.82rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--scene-menu);
     transition:
       transform 160ms ease,
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
+      color 160ms ease,
+      text-shadow 160ms ease;
   }
 
-  .menu-row:hover,
-  .menu-row:focus-visible {
-    transform: translateX(4px);
-    border-color: color-mix(in oklab, var(--color-accent) 65%, transparent);
-    background-image: linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--color-accent) 28%, transparent),
-      color-mix(in oklab, var(--color-indigo) 40%, transparent)
-    );
-  }
-
-  .menu-row .menu-arrow {
+  .menu-cursor {
+    color: var(--scene-cursor);
     opacity: 0;
-    color: var(--color-accent);
-    transition: opacity 160ms ease;
+    transform: translateX(-5px);
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease;
   }
 
-  .menu-row:hover .menu-arrow,
-  .menu-row:focus-visible .menu-arrow {
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    transform: translateY(-1px);
+    color: var(--scene-menu-hover);
+    text-shadow: 0 0 16px
+      color-mix(in oklab, var(--scene-horizon) 75%, transparent);
+  }
+
+  .menu-item:hover .menu-cursor,
+  .menu-item:focus-visible .menu-cursor {
     opacity: 1;
+    transform: translateX(0);
   }
 
   .achievement {
     display: block;
-    border-radius: 0.85rem;
+    border-radius: 0.6rem;
     padding: 2px;
     background-image: linear-gradient(
       120deg,
-      var(--color-accent),
-      var(--color-indigo),
-      var(--color-accent-2),
-      var(--color-accent)
+      var(--scene-horizon),
+      var(--scene-title),
+      var(--scene-horizon-hot),
+      var(--scene-horizon)
     );
     background-size: 300% 100%;
     animation: achievement-border 7s linear infinite;
-    transition: transform 180ms ease;
+    box-shadow: 0 0 22px
+      color-mix(in oklab, var(--scene-horizon) 32%, transparent);
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
   .achievement:hover,
   .achievement:focus-visible {
     transform: translateY(-2px);
+    box-shadow: 0 0 30px
+      color-mix(in oklab, var(--scene-horizon) 48%, transparent);
   }
 
   .achievement-inner {
     display: flex;
     align-items: center;
     gap: 1rem;
-    border-radius: calc(0.85rem - 2px);
-    background-color: var(--color-surface);
+    border-radius: calc(0.6rem - 2px);
+    background-color: color-mix(in oklab, var(--color-surface) 88%, transparent);
     padding: 0.9rem 1.1rem;
   }
 
   .achievement-star {
-    color: var(--color-accent);
+    color: var(--scene-title);
     font-size: 1.35rem;
     line-height: 1;
     animation: achievement-glow 2.8s ease-in-out infinite;
+  }
+
+  html[data-theme="light"] .achievement-star {
+    color: var(--color-primary);
   }
 }
 
@@ -290,12 +453,25 @@ html[data-theme="light"] {
   0%,
   100% {
     opacity: 0.65;
-    text-shadow: 0 0 8px color-mix(in oklab, var(--color-accent) 55%, transparent);
+    text-shadow: 0 0 8px
+      color-mix(in oklab, var(--scene-horizon) 55%, transparent);
   }
 
   50% {
     opacity: 1;
-    text-shadow: 0 0 18px color-mix(in oklab, var(--color-accent) 85%, transparent);
+    text-shadow: 0 0 18px
+      color-mix(in oklab, var(--scene-horizon) 85%, transparent);
+  }
+}
+
+@keyframes press-start-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
   }
 }
 

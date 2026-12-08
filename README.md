@@ -141,6 +141,10 @@ fecha y enlace de verificación.
 - El botón de tema del header guarda la elección en `localStorage`. Un script
   inline en el `<head>` aplica el tema antes del primer pintado para evitar el
   destello (FOUC).
+- La home monta una escena synthwave solo con CSS: cielo, estrellas, banda de
+  horizonte, rayos y rejilla en perspectiva. El título amarillo con sombra
+  cromática y las opciones en Press Start 2P viven en `GameMenu.astro` y
+  `global.css`; no se carga ninguna imagen de fondo.
 - `prefers-reduced-motion` desactiva barridos y brillos; al imprimir se ocultan
   las scanlines y el CV sigue forzando blanco.
 
