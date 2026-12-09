@@ -172,7 +172,7 @@ fecha y enlace de verificación.
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
-| 2 — Caso de estudio | ⏳ Pendiente | Página de Postula con arquitectura y decisiones |
+| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.0.0) con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |
 

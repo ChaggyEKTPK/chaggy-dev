@@ -12,6 +12,7 @@ export const routes = {
   home: { es: "/", en: "/en/" },
   about: { es: "/sobre-mi/", en: "/en/about/" },
   projects: { es: "/proyectos/", en: "/en/projects/" },
+  postula: { es: "/proyectos/postula/", en: "/en/projects/postula/" },
   education: { es: "/formacion/", en: "/en/education/" },
   cv: { es: "/cv/", en: "/en/cv/" },
 } as const satisfies Record<string, Record<Lang, string>>;

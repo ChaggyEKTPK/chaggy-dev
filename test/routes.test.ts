@@ -16,6 +16,8 @@ describe("rutas traducidas", () => {
     expect(getRouteKey("/en/about")).toBe("about");
     expect(getRouteKey("/proyectos")).toBe("projects");
     expect(getRouteKey("/en/projects")).toBe("projects");
+    expect(getRouteKey("/proyectos/postula")).toBe("postula");
+    expect(getRouteKey("/en/projects/postula")).toBe("postula");
     expect(getRouteKey("/formacion")).toBe("education");
     expect(getRouteKey("/en/education")).toBe("education");
     expect(getRouteKey("/cv")).toBe("cv");
@@ -28,6 +30,12 @@ describe("rutas traducidas", () => {
     expect(getAlternatePath("/en/about/", "es")).toBe("/sobre-mi/");
     expect(getAlternatePath("/proyectos/", "en")).toBe("/en/projects/");
     expect(getAlternatePath("/en/projects/", "es")).toBe("/proyectos/");
+    expect(getAlternatePath("/proyectos/postula/", "en")).toBe(
+      "/en/projects/postula/",
+    );
+    expect(getAlternatePath("/en/projects/postula/", "es")).toBe(
+      "/proyectos/postula/",
+    );
     expect(getAlternatePath("/formacion/", "en")).toBe("/en/education/");
     expect(getAlternatePath("/en/education/", "es")).toBe("/formacion/");
     expect(getAlternatePath("/cv/", "en")).toBe("/en/cv/");

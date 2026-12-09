@@ -23,6 +23,8 @@ export interface Project {
   stack: string[];
   repo: string;
   demo?: string;
+  /** Tiene página de caso de estudio interna enlazada desde la tarjeta. */
+  caseStudy?: boolean;
   featured: boolean;
 }
 
@@ -171,6 +173,7 @@ export const profile: Profile = {
       stack: ["TypeScript", "Express 5", "PostgreSQL", "JWT", "Zod", "OpenAPI"],
       repo: "https://github.com/ChaggyEKTPK/postula",
       demo: "https://postula-gnrq.onrender.com/docs",
+      caseStudy: true,
       featured: true,
     },
     {

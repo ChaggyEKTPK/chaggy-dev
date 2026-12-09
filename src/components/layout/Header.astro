@@ -12,6 +12,8 @@ const t = useTranslations(lang);
 const otherLang: Lang = lang === "es" ? "en" : "es";
 const switchHref = getAlternatePath(Astro.url.pathname, otherLang);
 const currentKey = getRouteKey(Astro.url.pathname);
+// El caso de estudio vive dentro de Proyectos: el nav debe marcar esa sección.
+const navKey = currentKey === "postula" ? "projects" : currentKey;
 
 // «Inicio» no aparece: el logotipo ya lleva a la home.
 const links = [
@@ -42,7 +44,7 @@ const links = [
             <li>
               <a
                 href={link.href}
-                aria-current={currentKey === link.key ? "page" : undefined}
+                aria-current={navKey === link.key ? "page" : undefined}
                 class="text-muted transition-colors hover:text-primary aria-[current=page]:text-primary"
               >
                 {link.label}

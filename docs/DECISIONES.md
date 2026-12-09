@@ -339,3 +339,20 @@ hoy no se importan: retirarlas y reinstalarlas después arriesga deriva de
 versiones. `npm audit` (también con `--omit=dev`) no reporta vulnerabilidades.
 Se retira además el `<meta name="generator">` del `BaseLayout`.
 
+
+## 25. La Fase 2 documenta la 1.0.0 desplegada
+
+**Decisión:** El caso de estudio (`/proyectos/postula/`) describe el contrato
+1.0.0 realmente desplegado en Render (15 rutas, 22 operaciones). La 1.1.0 del
+repositorio de Postula, que añade `DELETE /me`, se presenta como próxima
+versión y no se anuncia como disponible.
+
+**Motivo:** Documentar solo lo desplegado evita prometer un endpoint que hoy
+responde 404. El contrato quedó resincronizado el 9 de diciembre de 2026
+contra `/openapi.json` (se corrigió el «21 operaciones» de
+`docs/POSTULA-API.md` a 22).
+
+**Alternativa descartada:** Desplegar primero la 1.1.0 para documentarla.
+Sigue abierta como mejora: al hacerlo, basta regenerar los tipos con
+`npm run api:types`, mover la nota de «próxima versión» y actualizar la
+versión en la página.

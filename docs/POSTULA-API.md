@@ -7,7 +7,13 @@ Contrato verificado contra el OpenAPI desplegado:
 - OpenAPI 3.1.0, versión `1.0.0`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-## Rutas (15 paths, 21 operaciones)
+> **Alcance de este contrato:** es la versión **1.0.0 desplegada**, que es la
+> que documenta el caso de estudio de la Fase 2. El repositorio de Postula va
+> por delante (1.1.0 en desarrollo, con `DELETE /me`): esa operación **no está
+> desplegada** y no debe anunciarse como disponible hasta publicarla y
+> regenerar los tipos.
+
+## Rutas (15 paths, 22 operaciones)
 
 | Método | Ruta | Auth | Respuestas documentadas |
 | --- | --- | --- | --- |

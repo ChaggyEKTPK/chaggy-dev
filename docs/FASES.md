@@ -50,17 +50,19 @@ publicable.
 Los PDFs se regeneran a mano desde `/cv` y `/en/cv` cada vez que cambian los
 datos de `profile.ts`.
 
-## Fase 2 — Caso de estudio de Postula ⏳
+## Fase 2 — Caso de estudio de Postula ✅
 
 **Alcance:** página de proyecto que explique la API y sus decisiones.
+Documenta la 1.0.0 desplegada; la 1.1.0 del repositorio (`DELETE /me`) queda
+como próxima versión hasta desplegarla.
 
 **Criterios de aceptación:**
 
-- [ ] Contexto, arquitectura, modelo de datos y decisiones reales.
-- [ ] Contrato enlazado a `docs/POSTULA-API.md`, sin cifras inventadas.
-- [ ] Capturas o diagramas con texto alternativo.
-- [ ] Versión ES y EN.
-- [ ] Enlaces al repositorio de Postula y a la API desplegada.
+- [x] Contexto, arquitectura, modelo de datos y decisiones reales.
+- [x] Contrato enlazado a `docs/POSTULA-API.md`, sin cifras inventadas.
+- [x] Capturas o diagramas con texto alternativo.
+- [x] Versión ES y EN.
+- [x] Enlaces al repositorio de Postula y a la API desplegada.
 
 ## Fase 3 — Demo interactiva de Postula ⏳
 
