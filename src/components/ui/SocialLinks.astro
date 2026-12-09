@@ -1,0 +1,56 @@
+---
+import ExternalLink from "@/components/ui/ExternalLink.astro";
+import { profile } from "@/data/profile";
+
+interface Props {
+  /** `list`: su propio `<ul>`; `items`: `<li>` para una lista existente; `inline`: enlaces separados por `·`. */
+  variant?: "list" | "inline" | "items";
+  /** Añade la flecha `↗` decorativa a cada enlace. */
+  arrow?: boolean;
+  listClass?: string;
+  linkClass?: string;
+}
+
+const {
+  variant = "list",
+  arrow = false,
+  listClass,
+  linkClass = "text-muted underline-offset-4 transition-colors hover:text-primary hover:underline",
+} = Astro.props;
+
+const links = [
+  { href: profile.links.github, label: "GitHub" },
+  { href: profile.links.linkedin, label: "LinkedIn" },
+] as const;
+---
+
+{
+  variant === "list" ? (
+    <ul class={listClass}>
+      {links.map((link) => (
+        <li>
+          <ExternalLink href={link.href} arrow={arrow} class={linkClass}>
+            {link.label}
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  ) : variant === "items" ? (
+    links.map((link) => (
+      <li>
+        <ExternalLink href={link.href} arrow={arrow} class={linkClass}>
+          {link.label}
+        </ExternalLink>
+      </li>
+    ))
+  ) : (
+    links.map((link, index) => (
+      <>
+        {index > 0 && " · "}
+        <ExternalLink href={link.href} arrow={arrow} class={linkClass}>
+          {link.label}
+        </ExternalLink>
+      </>
+    ))
+  )
+}

@@ -16,7 +16,7 @@ const t = useTranslations(lang);
 <section
   id="contacto"
   aria-labelledby="contacto-title"
-  class="mx-auto max-w-5xl px-6 py-16"
+  class="section-shell py-16"
 >
   <SectionTitle
     id="contacto-title"
@@ -30,10 +30,10 @@ const t = useTranslations(lang);
     <Button href={`mailto:${profile.email}`}>
       {t("contact.email")}
     </Button>
-    <Button href={profile.links.github} variant="secondary">
+    <Button href={profile.links.github} variant="secondary" external>
       {t("contact.github")}
     </Button>
-    <Button href={profile.links.linkedin} variant="secondary">
+    <Button href={profile.links.linkedin} variant="secondary" external>
       {t("contact.linkedin")}
     </Button>
   </div>

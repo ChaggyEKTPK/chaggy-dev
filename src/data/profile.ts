@@ -170,7 +170,7 @@ export const profile: Profile = {
       },
       stack: ["TypeScript", "Express 5", "PostgreSQL", "JWT", "Zod", "OpenAPI"],
       repo: "https://github.com/ChaggyEKTPK/postula",
-      demo: "https://postula-gnrq.onrender.com",
+      demo: "https://postula-gnrq.onrender.com/docs",
       featured: true,
     },
     {

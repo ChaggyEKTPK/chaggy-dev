@@ -28,7 +28,7 @@ const links = [
   >
     <a
       href={routes.home[lang]}
-      class="font-display text-[0.625rem] uppercase tracking-[0.18em] text-primary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      class="font-display text-[0.625rem] uppercase tracking-[0.18em] text-primary transition-colors hover:text-accent"
     >
       {t("site.name")}
     </a>
@@ -43,7 +43,7 @@ const links = [
               <a
                 href={link.href}
                 aria-current={currentKey === link.key ? "page" : undefined}
-                class="text-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:text-primary"
+                class="text-muted transition-colors hover:text-primary aria-[current=page]:text-primary"
               >
                 {link.label}
               </a>
@@ -56,7 +56,7 @@ const links = [
             hreflang={otherLang}
             lang={otherLang}
             aria-label={t("nav.langSwitchLabel")}
-            class="text-accent underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            class="text-accent underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {t("nav.langSwitch")}
           </a>
@@ -69,7 +69,7 @@ const links = [
             data-label-dark={t("theme.toDark")}
             aria-label={t("theme.toLight")}
             aria-pressed="false"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-2 text-primary transition-colors hover:border-primary hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-2 text-primary transition-colors hover:border-primary hover:text-accent"
           >
             <svg
               class="theme-icon-sun h-4 w-4"

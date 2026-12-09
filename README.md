@@ -90,12 +90,13 @@ npm run check && npm test && npm run build
 │   │   │                        # EducationPage y CvPage
 │   │   ├── sections/            # GameMenu, habilidades, certificaciones,
 │   │   │                        # contacto
-│   │   └── ui/                  # Button, Card, Badge, SectionTitle
+│   │   └── ui/                  # Button, Badge, SectionTitle,
+│   │                              # ExternalLink y SocialLinks
 │   ├── data/profile.ts          # Fuente única del contenido personal
 │   ├── features/postula/        # types.ts generado desde OpenAPI
 │   ├── i18n/                    # Diccionario ES/EN y helpers de rutas
 │   ├── layouts/                 # BaseLayout con head, hreflang y skip-link
-│   ├── lib/                     # format.ts y routes.ts
+│   ├── lib/                     # format.ts, routes.ts y routes-data.ts
 │   ├── pages/                   # Rutas finas: index, sobre-mi, proyectos,
 │   │                            # formacion, cv, 404 y sus versiones /en/
 │   └── styles/global.css        # Tailwind 4, tokens @theme y temas

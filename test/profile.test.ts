@@ -34,6 +34,9 @@ describe("profile", () => {
       expect(project.summary.es.trim().length).toBeGreaterThan(0);
       expect(project.summary.en.trim().length).toBeGreaterThan(0);
       expect(project.repo).toMatch(/^https:\/\/github\.com\//);
+      if (project.demo) {
+        expect(project.demo).toMatch(/^https:\/\//);
+      }
     }
 
     for (const group of profile.skills) {

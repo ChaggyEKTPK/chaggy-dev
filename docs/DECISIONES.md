@@ -308,3 +308,34 @@ de agua de Shutterstock, no es un asset propio y ataría el diseño a ese archiv
 `#1B0620`; el amarillo y el blanco del modo oscuro no alcanzan AA sobre el fondo
 rosa pastel. La banda se coloca por debajo de las opciones para que el texto
 blanco no pierda contraste.
+
+## 24. Refactor de auditoría: foco global, enlaces externos y rutas únicas
+
+**Decisión:** Tras la auditoría de duplicación se centraliza lo repetido. El
+anillo de foco pasa a depender solo de la regla global `:focus-visible` de
+`global.css` (se retiran 21 cadenas de clases redundantes). Los enlaces
+externos se escriben con `ExternalLink` (siempre `target="_blank"` y
+`rel="noreferrer"`) y los sociales de GitHub/LinkedIn con `SocialLinks`
+(variantes `list`, `items` e `inline`). `Button` gana `external`, `download`
+y `print` para absorber los botones hechos a mano del CV y de Contacto. El
+contenedor de sección y la superficie de tarjeta pasan a las clases
+`.section-shell` y `.card-surface`. `Card.astro` se elimina: no tenía usos.
+Las rutas tienen una sola fuente (`src/lib/routes-data.ts`), de la que salen
+tanto `routes.ts` como los pares del sitemap en `astro.config.mjs`.
+
+**Motivo:** Cada repetición manual era un sitio donde divergir: los enlaces
+sociales abrían pestaña nueva en unas páginas y no en otras, y la URL `demo`
+de Postula apuntaba a la raíz del servicio, que responde 404. Ahora apunta a
+`/docs` (Swagger UI, 200), y hay tests de sincronía de pares de rutas y de
+URL `demo` en https para que no vuelva a pasar.
+
+**Alternativa descartada:** Dejar el código como estaba y añadir utilidades
+CSS sueltas. No corregía la divergencia de comportamiento ni el enlace roto:
+hacía falta un único sitio para cada patrón.
+
+**Nota:** las dependencias de la Fase 3 (`openapi-fetch`, TanStack Query,
+react-hook-form, Zod) se mantienen instaladas por decisión de Diego, aunque
+hoy no se importan: retirarlas y reinstalarlas después arriesga deriva de
+versiones. `npm audit` (también con `--omit=dev`) no reporta vulnerabilidades.
+Se retira además el `<meta name="generator">` del `BaseLayout`.
+

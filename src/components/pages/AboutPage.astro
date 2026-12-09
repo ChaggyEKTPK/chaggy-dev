@@ -1,5 +1,6 @@
 ---
 import Button from "@/components/ui/Button.astro";
+import SocialLinks from "@/components/ui/SocialLinks.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import ContactSection from "@/components/sections/ContactSection.astro";
 import SkillsSection from "@/components/sections/SkillsSection.astro";
@@ -24,7 +25,7 @@ const paragraphs = profile.longBio[lang].split("\n\n");
   lang={lang}
   alternatePaths={routes.about}
 >
-  <section class="mx-auto max-w-5xl px-6 py-16">
+  <section class="section-shell py-16">
     <SectionTitle eyebrow={t("about.eyebrow")} title={profile.displayName} />
 
     <p class="mt-4 font-mono text-sm text-primary">
@@ -44,7 +45,7 @@ const paragraphs = profile.longBio[lang].split("\n\n");
       </div>
 
       <aside
-        class="h-fit space-y-5 self-start rounded-xl border border-border bg-surface p-5 text-sm"
+        class="card-surface h-fit space-y-5 self-start p-5 text-sm"
         aria-label={t("about.eyebrow")}
       >
         <div>
@@ -67,7 +68,7 @@ const paragraphs = profile.longBio[lang].split("\n\n");
           </p>
           <a
             href={`mailto:${profile.email}`}
-            class="mt-1 block break-all text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            class="mt-1 block break-all text-muted underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {profile.email}
           </a>
@@ -77,28 +78,7 @@ const paragraphs = profile.longBio[lang].split("\n\n");
           <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">
             {t("about.details.links")}
           </p>
-          <ul class="mt-1 space-y-1">
-            <li>
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noreferrer"
-                class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                GitHub <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                LinkedIn <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          </ul>
+          <SocialLinks variant="list" arrow listClass="mt-1 space-y-1" />
         </div>
       </aside>
     </div>

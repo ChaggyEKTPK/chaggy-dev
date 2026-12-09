@@ -92,6 +92,20 @@ html[data-theme="light"] {
 }
 
 @layer components {
+  /* Contenedor de sección (sustituye a `mx-auto max-w-5xl px-6` repetido). */
+  .section-shell {
+    margin-inline: auto;
+    max-width: 64rem;
+    padding-inline: 1.5rem;
+  }
+
+  /* Superficie de tarjeta (sustituye a `rounded-xl border … bg-surface`). */
+  .card-surface {
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+  }
+
   /* Paleta y capas de la escena synthwave de la home. */
   .menu-scene {
     --scene-sky-top: #14062e;

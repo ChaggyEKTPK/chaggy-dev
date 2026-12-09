@@ -1,18 +1,9 @@
 import type { Lang } from "@/i18n/ui";
 import { getLocalizedPath, stripLocale } from "@/i18n/utils";
 
-/**
- * Rutas canónicas por idioma. Los slugs traducidos viven aquí.
- * Llevan barra final porque es la URL que genera el build estático; canonical,
- * hreflang y sitemap usan exactamente la misma forma.
- */
-export const routes = {
-  home: { es: "/", en: "/en/" },
-  about: { es: "/sobre-mi/", en: "/en/about/" },
-  projects: { es: "/proyectos/", en: "/en/projects/" },
-  education: { es: "/formacion/", en: "/en/education/" },
-  cv: { es: "/cv/", en: "/en/cv/" },
-} as const satisfies Record<string, Record<Lang, string>>;
+import { routes } from "./routes-data";
+
+export { routes };
 
 export type RouteKey = keyof typeof routes;
 

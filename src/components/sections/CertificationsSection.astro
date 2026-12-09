@@ -9,7 +9,6 @@ import { useTranslations } from "@/i18n/utils";
 
 interface Props {
   lang: Lang;
-  limit?: number;
   showImages?: boolean;
   id?: string;
   /** Permite reutilizar la sección con otro encabezado (p. ej. en /formacion). */
@@ -20,7 +19,6 @@ interface Props {
 
 const {
   lang,
-  limit,
   showImages = false,
   id = "certificaciones",
   title,
@@ -39,15 +37,12 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 const imageFor = (slug: string) =>
   showImages ? images[`../../assets/certificates/${slug}.png`]?.default : undefined;
 
-const certifications = limit
-  ? profile.certifications.slice(0, limit)
-  : profile.certifications;
 ---
 
 <section
   id={id}
   aria-labelledby={`${id}-title`}
-  class="mx-auto max-w-5xl px-6 py-16"
+  class="section-shell py-16"
 >
   <SectionTitle
     id={`${id}-title`}
@@ -57,7 +52,7 @@ const certifications = limit
 
   <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {
-      certifications.map((certification) => (
+      profile.certifications.map((certification) => (
         <li class="flex">
           <CertificationCard
             certification={certification}

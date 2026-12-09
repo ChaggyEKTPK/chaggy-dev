@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { localizedPairs } from "@/lib/routes-data";
 import {
   getAlternatePath,
   getAlternatePaths,
@@ -51,5 +52,11 @@ describe("rutas traducidas", () => {
       expect(getRouteKey(paths.es)).toBe(key);
       expect(getRouteKey(paths.en)).toBe(key);
     }
+  });
+
+  it("los pares del sitemap salen de la misma fuente de rutas", () => {
+    expect(localizedPairs).toEqual(
+      Object.values(routes).map((paths) => [paths.es, paths.en]),
+    );
   });
 });

@@ -4,12 +4,26 @@ interface Props {
   variant?: "primary" | "secondary" | "ghost";
   type?: "button" | "submit" | "reset";
   class?: string;
+  /** Enlace externo: añade `target="_blank"` y `rel="noreferrer"`. */
+  external?: boolean;
+  /** Añade el atributo `download` al enlace. */
+  download?: boolean;
+  /** Botón de imprimir del CV: añade `data-print-cv`. */
+  print?: boolean;
 }
 
-const { href, variant = "primary", type = "button", class: className } = Astro.props;
+const {
+  href,
+  variant = "primary",
+  type = "button",
+  class: className,
+  external = false,
+  download = false,
+  print = false,
+} = Astro.props;
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-mono text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-mono text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
 
 const variants = {
   primary: "bg-primary text-bg hover:bg-accent",
@@ -23,11 +37,17 @@ const classes = [base, variants[variant], className].filter(Boolean).join(" ");
 
 {
   href ? (
-    <a href={href} class={classes}>
+    <a
+      href={href}
+      class={classes}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
+      download={download || undefined}
+    >
       <slot />
     </a>
   ) : (
-    <button type={type} class={classes}>
+    <button type={type} class={classes} data-print-cv={print || undefined}>
       <slot />
     </button>
   )

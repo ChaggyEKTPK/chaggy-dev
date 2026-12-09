@@ -1,4 +1,5 @@
 ---
+import SocialLinks from "@/components/ui/SocialLinks.astro";
 import { profile } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -94,23 +95,10 @@ const items = [
 
     <p class="mt-8 text-center font-mono text-[11px] text-muted">
       {profile.availability[lang]} ·{" "}
-      <a
-        href={profile.links.github}
-        target="_blank"
-        rel="noreferrer"
-        class="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        GitHub
-      </a>
-      {" · "}
-      <a
-        href={profile.links.linkedin}
-        target="_blank"
-        rel="noreferrer"
-        class="underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        LinkedIn
-      </a>
+      <SocialLinks
+        variant="inline"
+        linkClass="underline-offset-4 transition-colors hover:text-primary hover:underline"
+      />
     </p>
   </div>
 </section>

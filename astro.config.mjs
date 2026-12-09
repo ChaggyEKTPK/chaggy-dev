@@ -13,15 +13,11 @@ const mode = process.env.NODE_ENV ?? "development";
 const { SITE_URL } = loadEnv(mode, process.cwd(), "");
 const site = SITE_URL || "https://chaggy.dev";
 
-// Pares de rutas con slug traducido. Debe coincidir con src/lib/routes.ts:
-// astro.config.mjs no puede importar módulos con el alias "@/".
-const localizedPairs = [
-  ["/", "/en/"],
-  ["/sobre-mi/", "/en/about/"],
-  ["/proyectos/", "/en/projects/"],
-  ["/formacion/", "/en/education/"],
-  ["/cv/", "/en/cv/"],
-];
+// Pares de rutas con slug traducido, derivados de la fuente única de rutas
+// (src/lib/routes-data.ts). astro.config.mjs no puede usar el alias "@/",
+// así que se importa con ruta relativa; ese módulo no tiene imports en
+// tiempo de ejecución, solo el tipo `Lang`.
+import { localizedPairs } from "./src/lib/routes-data.ts";
 
 // https://astro.build/config
 export default defineConfig({

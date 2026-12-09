@@ -2,6 +2,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import Button from "@/components/ui/Button.astro";
+import ExternalLink from "@/components/ui/ExternalLink.astro";
 import { profile, skillItems } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -37,22 +39,12 @@ const certDate = (date?: string) =>
 >
   <div class="mx-auto max-w-[210mm] px-4 py-10 print:max-w-none print:p-0">
     <div class="mb-4 flex flex-wrap justify-end gap-3 print:hidden">
-      <button
-        type="button"
-        data-print-cv
-        class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 font-mono text-sm font-medium text-bg transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        {t("cv.print")}
-      </button>
+      <Button print>{t("cv.print")}</Button>
       {
         hasPdf && (
-          <a
-            href={pdfPath}
-            download
-            class="inline-flex items-center justify-center rounded-md border border-border bg-surface-2 px-4 py-2 font-mono text-sm text-text transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
+          <Button href={pdfPath} variant="secondary" download>
             {t("cv.download")}
-          </a>
+          </Button>
         )
       }
     </div>
@@ -78,23 +70,21 @@ const certDate = (date?: string) =>
             {profile.email}
           </a>
           <span aria-hidden="true"> · </span>
-          <a
+          <ExternalLink
             href={profile.links.github}
-            target="_blank"
-            rel="noreferrer"
+            arrow={false}
             class="underline-offset-2 hover:text-slate-900 hover:underline"
           >
             github.com/ChaggyEKTPK
-          </a>
+          </ExternalLink>
           <span aria-hidden="true"> · </span>
-          <a
+          <ExternalLink
             href={profile.links.linkedin}
-            target="_blank"
-            rel="noreferrer"
+            arrow={false}
             class="underline-offset-2 hover:text-slate-900 hover:underline"
           >
             LinkedIn
-          </a>
+          </ExternalLink>
         </p>
       </header>
 
