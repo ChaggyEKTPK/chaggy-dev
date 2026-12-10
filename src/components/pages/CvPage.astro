@@ -52,7 +52,7 @@ const certDate = (date?: string) =>
     <article
       class="cv-sheet mx-auto min-h-[297mm] w-full bg-white p-8 text-slate-900 shadow-2xl sm:p-10 print:min-h-0 print:max-w-none print:p-0 print:shadow-none"
     >
-      <header class="border-b-2 border-slate-900 pb-4">
+      <header class="border-b-2 border-slate-900 pb-3">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
           {profile.fullName}
         </h1>
@@ -88,7 +88,7 @@ const certDate = (date?: string) =>
         </p>
       </header>
 
-      <section class="mt-5">
+      <section class="mt-4">
         <h2
           class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
         >
@@ -99,7 +99,7 @@ const certDate = (date?: string) =>
         </p>
       </section>
 
-      <section class="mt-5">
+      <section class="mt-4">
         <h2
           class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
         >
@@ -122,13 +122,26 @@ const certDate = (date?: string) =>
         </dl>
       </section>
 
-      <section class="mt-5">
+      <section class="mt-4">
+        <h2
+          class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
+        >
+          {t("cv.ai")}
+        </h2>
+        <ul class="mt-2 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-700">
+          {
+            profile.aiUse[lang].map((line) => <li>{line}</li>)
+          }
+        </ul>
+      </section>
+
+      <section class="mt-4">
         <h2
           class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
         >
           {t("cv.projects")}
         </h2>
-        <ul class="mt-2 space-y-3">
+        <ul class="mt-2 space-y-2">
           {
             featured.map((project) => (
               <li>
@@ -155,21 +168,21 @@ const certDate = (date?: string) =>
             ))
           }
         </ul>
-        <p class="mt-3 text-[11px] text-slate-600">{profile.cvOther[lang]}</p>
+        <p class="mt-2 text-[11px] text-slate-600">{profile.cvOther[lang]}</p>
       </section>
 
-      <section class="mt-5">
+      <section class="mt-4">
         <h2
           class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
         >
           {t("cv.education")}
         </h2>
-        <ul class="mt-2 space-y-1.5">
+        <ul class="mt-2 space-y-1">
           {
             profile.certifications.map((certification) => (
               <li class="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px]">
                 <span class="text-slate-800">
-                  {certification.name} — {certification.issuer}
+                  {certification.name} — {t("cv.certification")}
                 </span>
                 <span class="font-mono text-[10px] text-slate-500">
                   {certDate(certification.date) ?? t("cert.inProgress")}
@@ -192,7 +205,7 @@ const certDate = (date?: string) =>
         </ul>
       </section>
 
-      <section class="mt-5">
+      <section class="mt-4">
         <h2
           class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-900"
         >
@@ -249,7 +262,7 @@ const certDate = (date?: string) =>
         width: 210mm !important;
         min-height: 297mm !important;
         margin: 0 !important;
-        padding: 14mm !important;
+        padding: 10mm !important;
         box-shadow: none !important;
         border: 0 !important;
       }

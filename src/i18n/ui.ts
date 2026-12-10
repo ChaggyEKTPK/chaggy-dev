@@ -107,6 +107,8 @@ const es = {
   "cv.profile": "Perfil",
   "cv.skills": "Habilidades",
   "cv.projects": "Proyectos",
+  "cv.ai": "Uso de IA en el desarrollo",
+  "cv.certification": "Certificación",
   "cv.education": "Formación y certificaciones",
   "cv.languages": "Idiomas",
 
@@ -285,6 +287,8 @@ const en: Record<keyof typeof es, string> = {
   "cv.profile": "Profile",
   "cv.skills": "Skills",
   "cv.projects": "Projects",
+  "cv.ai": "AI-assisted development",
+  "cv.certification": "Certification",
   "cv.education": "Education and certifications",
   "cv.languages": "Languages",
 

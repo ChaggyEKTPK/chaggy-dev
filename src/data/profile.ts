@@ -64,6 +64,7 @@ export interface Profile {
   summary: Localized;
   longBio: Localized;
   cvOther: Localized;
+  aiUse: LocalizedList;
   skills: SkillGroup[];
   projects: Project[];
   certifications: Certification[];
@@ -103,6 +104,16 @@ export const profile: Profile = {
   cvOther: {
     es: "También: Prime Number Checker (Node.js), cinco proyectos de PostgreSQL y Bash, y siete laboratorios de Python.",
     en: "Also: Prime Number Checker (Node.js), five PostgreSQL and Bash projects, and seven Python labs.",
+  },
+  aiUse: {
+    es: [
+      "Trabajo con asistentes de IA integrados en el editor/terminal mediante MCP (Model Context Protocol) y un harness de agentes, siguiendo instrucciones por proyecto definidas en documentos como AGENTS.md.",
+      "Los uso para entender documentación y APIs, depurar errores, revisar mi propio código y preparar casos de prueba. El código siempre se revisa y se ejecuta antes de publicarlo; nunca pego secretos ni datos sensibles en herramientas externas.",
+    ],
+    en: [
+      "I work with AI assistants integrated in my editor/terminal via MCP (Model Context Protocol) and an agent harness, following per-project instructions defined in documents such as AGENTS.md.",
+      "I use them to understand documentation and APIs, debug errors, review my own code and prepare test cases. All code is reviewed and run before being published; I never paste secrets or sensitive data into external tools.",
+    ],
   },
   skills: [
     {

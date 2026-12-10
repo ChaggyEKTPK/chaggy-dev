@@ -25,6 +25,16 @@ describe("profile", () => {
       profile.cvOther,
     ];
 
+    for (const list of [profile.aiUse]) {
+      expect(list.es.length).toBeGreaterThan(0);
+      expect(list.en.length).toBeGreaterThan(0);
+      for (const lang of ["es", "en"] as const) {
+        for (const line of list[lang]) {
+          expect(line.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+
     for (const value of localized) {
       expect(value.es.trim().length).toBeGreaterThan(0);
       expect(value.en.trim().length).toBeGreaterThan(0);

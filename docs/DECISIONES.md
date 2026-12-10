@@ -410,3 +410,25 @@ servidor; la llamada directa con Bearer es el flujo que la API ya soporta.
 portafolio debe estar en `CORS_ORIGINS` de Render. Es un paso manual en el
 panel de Render y no bloquea el resto del sitio: la demo muestra su estado de
 error con reintento mientras tanto.
+
+## 28. El CV explica el uso de IA y las certificaciones sin emisor repetido
+
+**Decisión:** El CV gana la sección «Uso de IA en el desarrollo» entre
+Habilidades y Proyectos, con dos viñetas genéricas: trabajo con asistentes de
+IA mediante MCP (Model Context Protocol) y un harness de agentes, siguiendo
+instrucciones por proyecto en documentos como `AGENTS.md`; y para qué los uso
+(documentación y APIs, depuración, revisión de mi propio código y casos de
+prueba), con la regla de revisar y ejecutar todo el código antes de publicarlo
+y de no pegar secretos ni datos sensibles. En la lista de certificaciones del
+CV, el emisor (freeCodeCamp) se sustituye por la leyenda «Certificación».
+
+**Motivo:** Diego lo pidió: declarar el uso de IA de forma honesta y genérica
+es mejor que ocultarlo o que parezca que la IA hizo el trabajo. Mencionar el
+emisor en cada fila repetía «freeCodeCamp» cinco veces y ocupaba espacio en
+una hoja de una sola página; la web `/formacion` mantiene el emisor y el
+enlace de verificación de cada certificado. En la versión en inglés la sección
+se titula «AI-assisted development».
+
+**Alternativa descartada:** Listar herramientas comerciales concretas.
+Quedan obsoletas rápido y suenan a publicidad; MCP, harness y `AGENTS.md` ya
+describen el método sin marca.
