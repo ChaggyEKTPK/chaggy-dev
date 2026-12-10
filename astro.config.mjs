@@ -8,10 +8,11 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 // En astro.config no existe import.meta.env: las variables se cargan con loadEnv.
-// Si no hay .env (por ejemplo en CI), se usa el dominio de producción como fallback.
+// Si no hay .env (por ejemplo en CI), se usa la URL pública de Cloudflare Pages
+// como fallback. Cuando haya dominio propio, basta cambiar SITE_URL.
 const mode = process.env.NODE_ENV ?? "development";
 const { SITE_URL } = loadEnv(mode, process.cwd(), "");
-const site = SITE_URL || "https://chaggy.dev";
+const site = SITE_URL || "https://chaggy-dev.pages.dev";
 
 // Pares de rutas con slug traducido, derivados de la fuente única de rutas
 // (src/lib/routes-data.ts). astro.config.mjs no puede usar el alias "@/",

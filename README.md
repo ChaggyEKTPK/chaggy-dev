@@ -3,10 +3,9 @@
 Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES/EN)
 construido con Astro, React y Tailwind CSS 4.
 
-> **Estado: Fase 1 completa.** Contenido personal, CV en HTML con PDF en ES/EN y
-> home arcade synthwave con temas claro y oscuro. La revisión del texto en inglés
-> está cerrada.
-> **El sitio no se despliega hasta que Diego apruebe la publicación.**
+> **Estado: Fase 4 en curso.** Contenido personal, caso de estudio de Postula (1.0.0)
+> y QA en verde. Despliegue gratuito preparado en Cloudflare Pages
+> (`https://chaggy-dev.pages.dev`); falta crear la cuenta/proyecto y el CORS en Render.
 
 ## Stack
 
@@ -174,7 +173,7 @@ fecha y enlace de verificación.
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
 | 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.0.0) con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
-| 4 — QA y despliegue | ⏳ Pendiente | SEO, accesibilidad, rendimiento y publicación |
+| 4 — QA y despliegue | 🟡 En curso | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages pendiente de crear la cuenta |
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).
 
@@ -196,6 +195,17 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 - [x] Revisión de la traducción al inglés.
 
 El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
+
+## Despliegue (gratuito)
+
+- Hosting: **Cloudflare Pages Free**, conectado al repo, rama `main`.
+- Build: `npm run build` · salida: `dist` · Node 22.
+- URL pública: `https://chaggy-dev.pages.dev` (`SITE_URL` en el panel, sin secretos).
+- Dominio propio: mejora futura opcional; ningún registrador vende dominios sin
+  método de pago. Al tenerlo se añade como dominio personalizado y se cambia
+  `SITE_URL`.
+- Para la demo de Postula (Fase 3) hay que añadir `https://chaggy-dev.pages.dev` y
+  `http://localhost:4321` a `CORS_ORIGINS` en Render.
 
 ## API de Postula
 

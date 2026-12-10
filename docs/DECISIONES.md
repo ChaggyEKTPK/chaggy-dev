@@ -356,3 +356,26 @@ contra `/openapi.json` (se corrigió el «21 operaciones» de
 Sigue abierta como mejora: al hacerlo, basta regenerar los tipos con
 `npm run api:types`, mover la nota de «próxima versión» y actualizar la
 versión en la página.
+
+## 26. Despliegue gratuito en Cloudflare Pages con subdominio pages.dev
+
+**Decisión:** Publicar en **Cloudflare Pages Free** bajo `https://chaggy-dev.pages.dev`,
+sin coste ni método de pago. `SITE_URL` deja de ser `https://chaggy.dev` (dominio que
+no pertenece a Diego) y pasa a ese subdominio, también como fallback en
+`astro.config.mjs`. Se añade `public/robots.txt` apuntando al sitemap de esa URL.
+
+**Motivo:** Diego no dispone de método de pago, y ningún registrador vende dominios
+sin cobrar. Cloudflare Pages Free incluye HTTPS, CDN, previews por push y 500
+builds/mes, de sobra para un sitio estático de 13 páginas. El dominio propio queda
+como mejora futura opcional: al comprarlo se añade como dominio personalizado
+(el plan Free permite 100 por proyecto) y solo cambian `SITE_URL` y el origen CORS.
+
+**Alternativa descartada:** Netlify Free (modelo de créditos 2026: ~20 despliegues
+de producción al mes) y GitHub Pages (sin previews cómodas ni dominio a un clic).
+Ambos sirven, pero Cloudflare da más margen sin pagar.
+
+**Nota (QA previa, 10 dic 2026):** Lighthouse sobre `dist/` local — escritorio en la
+home: 99/100/100/100; móvil en `/proyectos/postula/`: 100 en las cuatro categorías
+tras corregir dos fallos reales (contraste de los números de decisión en
+`text-accent-2` y nombre accesible del selector de idioma, que no coincidía con el
+texto visible). El CI de GitHub solo valida; no despliega.

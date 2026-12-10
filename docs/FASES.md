@@ -78,16 +78,22 @@ como próxima versión hasta desplegarla.
 - [ ] Formularios accesibles con react-hook-form + Zod.
 - [ ] Tests de la lógica de sesión y del guard.
 
-## Fase 4 — QA y despliegue ⏳
+## Fase 4 — QA y despliegue 🟡
 
 **Alcance:** pulido y publicación.
 
 **Criterios de aceptación:**
 
-- [ ] Revisión de contraste AA y navegación por teclado.
-- [ ] Lighthouse razonable en móvil y escritorio.
-- [ ] Sitemap y robots correctos en producción.
-- [ ] Dominio y `SITE_URL` configurados.
-- [ ] CORS de Postula con el dominio final.
+- [x] Revisión de contraste AA y navegación por teclado (Lighthouse accesibilidad 100;
+      corregidos el contraste de los números de decisión y el nombre accesible del
+      selector de idioma).
+- [x] Lighthouse razonable en móvil y escritorio (99–100 en rendimiento,
+      accesibilidad, buenas prácticas y SEO; 10 dic 2026, sobre `dist/` local).
+- [x] Sitemap y `robots.txt` generados con la URL pública gratuita.
+- [x] `SITE_URL` configurado: `https://chaggy-dev.pages.dev` (Cloudflare Pages Free).
+      Dominio propio: mejora futura, requiere método de pago en cualquier registrador.
+- [ ] CORS de Postula con el origen público (añadir `https://chaggy-dev.pages.dev`
+      y `http://localhost:4321` a `CORS_ORIGINS` en Render; lo hace Diego).
 - [ ] Analítica solo si se decide y se documenta (Fase 0 no incluye ninguna).
-- [ ] Verificación completa en verde y despliegue aprobado por Diego.
+- [ ] Verificación completa en verde y despliegue aprobado por Diego (crear la cuenta
+      y el proyecto de Cloudflare Pages es paso manual de Diego).
