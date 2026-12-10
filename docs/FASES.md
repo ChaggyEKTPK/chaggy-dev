@@ -64,19 +64,25 @@ como próxima versión hasta desplegarla.
 - [x] Versión ES y EN.
 - [x] Enlaces al repositorio de Postula y a la API desplegada.
 
-## Fase 3 — Demo interactiva de Postula ⏳
+## Fase 3 — Demo interactiva de Postula ✅
 
-**Alcance:** registro, login y panel de postulaciones contra la API real.
+**Alcance:** registro, login y panel de postulaciones contra la API real,
+en `/proyectos/postula/demo/` y `/en/projects/postula/demo/`.
 
 **Criterios de aceptación:**
 
-- [ ] Cliente tipado con `openapi-fetch` y tipos regenerables.
-- [ ] TanStack Query 5 para listados y mutaciones.
-- [ ] `sessionStorage` + guard en cliente; logout limpia todo.
-- [ ] Aviso visible de datos reales y de no introducir información sensible.
-- [ ] Manejo de 401, 429 y cold start de Render.
-- [ ] Formularios accesibles con react-hook-form + Zod.
-- [ ] Tests de la lógica de sesión y del guard.
+- [x] Cliente tipado con `openapi-fetch` y tipos regenerables (`npm run api:types`).
+- [x] TanStack Query 5 para listados y mutaciones.
+- [x] `sessionStorage` + guard en cliente; logout limpia todo.
+- [x] Aviso visible de datos reales y de no introducir información sensible.
+- [x] Manejo de 401, 429 y cold start de Render.
+- [x] Formularios accesibles con react-hook-form + Zod.
+- [x] Tests de la lógica de sesión y del guard.
+
+**Pendiente manual (Diego):** añadir `https://chaggy-dev.pages.dev` y
+`http://localhost:4321` a `CORS_ORIGINS` en Render y redesplegar Postula.
+Sin eso, el navegador bloquea las llamadas desde el portafolio y la demo
+muestra su estado de error con reintento.
 
 ## Fase 4 — QA y despliegue 🟡
 
@@ -95,5 +101,7 @@ como próxima versión hasta desplegarla.
 - [ ] CORS de Postula con el origen público (añadir `https://chaggy-dev.pages.dev`
       y `http://localhost:4321` a `CORS_ORIGINS` en Render; lo hace Diego).
 - [ ] Analítica solo si se decide y se documenta (Fase 0 no incluye ninguna).
-- [ ] Verificación completa en verde y despliegue aprobado por Diego (crear la cuenta
-      y el proyecto de Cloudflare Pages es paso manual de Diego).
+- [x] Verificación completa en verde y despliegue realizado con aprobación de Diego:
+      cuenta y proyecto de Cloudflare Pages creados el 10 dic 2026 y
+      `https://chaggy-dev.pages.dev` en línea (verificado: home, rutas, sitemap,
+      `robots.txt` y PDF del CV responden 200).

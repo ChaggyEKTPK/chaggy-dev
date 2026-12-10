@@ -71,6 +71,12 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
       >
         {t("projects.demo")} · /docs
       </ExternalLink>
+      <a
+        href={routes.demo[lang]}
+        class="text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
+      >
+        {t("demo.title")} <span aria-hidden="true">→</span>
+      </a>
       <ExternalLink
         href={postulaSpecUrl}
         arrow={false}

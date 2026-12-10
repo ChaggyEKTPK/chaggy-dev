@@ -232,10 +232,10 @@ export const postulaOps: LocalizedList = {
 export const postulaNext: LocalizedList = {
   es: [
     "Esta página documenta la versión 1.0.0 desplegada. El repositorio ya contiene la 1.1.0 en desarrollo, que añade `DELETE /me` (borrado de cuenta con cascada de datos): queda como próxima versión y no se anuncia como disponible hasta desplegarla y regenerar los tipos del cliente.",
-    "El siguiente paso es la Fase 3: una demo interactiva en este portafolio con registro, login y panel de postulaciones contra la API real. Consumirá el contrato 1.0.0 con `openapi-fetch` y TanStack Query, y avisará de que los datos son reales y persistentes.",
+    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.0.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
   ],
   en: [
     "This page documents the deployed 1.0.0 release. The repository already contains 1.1.0 in development, which adds `DELETE /me` (account deletion cascading to its data): it stays a next release and is not advertised as available until deployed and the client types are regenerated.",
-    "The next step is Phase 3: an interactive demo in this portfolio with registration, login, and an applications panel against the real API. It will consume the 1.0.0 contract with `openapi-fetch` and TanStack Query, and warn that the data is real and persisted.",
+    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.0.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
   ],
 };

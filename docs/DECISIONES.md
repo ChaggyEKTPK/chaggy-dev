@@ -379,3 +379,34 @@ home: 99/100/100/100; móvil en `/proyectos/postula/`: 100 en las cuatro categor
 tras corregir dos fallos reales (contraste de los números de decisión en
 `text-accent-2` y nombre accesible del selector de idioma, que no coincidía con el
 texto visible). El CI de GitHub solo valida; no despliega.
+
+**Estado (10 dic 2026):** Diego creó la cuenta y el proyecto en Cloudflare Pages y el
+sitio quedó en línea en `https://chaggy-dev.pages.dev`, verificado por red (home,
+`/proyectos/postula/`, `/en/projects/postula/`, sitemap, `robots.txt` y PDF del CV en
+200). Pendiente: añadir el origen público (y `http://localhost:4321`) a `CORS_ORIGINS`
+en Render para la demo de la Fase 3.
+
+## 27. La demo de Postula es una isla React contra la API real (Fase 3)
+
+**Decisión:** La demo vive en `/proyectos/postula/demo/` y
+`/en/projects/postula/demo/` como isla `client:only="react"`. El JWT se guarda
+en `sessionStorage` y el cliente `openapi-fetch` lo adjunta como `Bearer`; ante
+un 401 limpia el token y vuelve al login con un evento del navegador. La UI
+traduce los errores por estado HTTP (401, 409, 429) y muestra un aviso visible
+de que los datos son reales. El registro no inicia sesión (la API responde 201
+sin token): tras registrarse, la demo vuelve al login con el correo rellenado.
+
+**Motivo:** Sin backend propio, el navegador del visitante es quien llama a
+Render. `sessionStorage` hace que la sesión desaparezca al cerrar la pestaña y
+nunca toque `localStorage`. Los tipos se regeneran desde el OpenAPI desplegado
+con `npm run api:types`, así que el cliente no puede desviarse del contrato
+1.0.0 documentado en la Fase 2.
+
+**Alternativa descartada:** Un backend intermedio (proxy) en el portafolio.
+Añade un servicio que mantener y sigue necesitando CORS o credenciales en el
+servidor; la llamada directa con Bearer es el flujo que la API ya soporta.
+
+**Nota operativa:** para que el navegador acepte las llamadas, el origen del
+portafolio debe estar en `CORS_ORIGINS` de Render. Es un paso manual en el
+panel de Render y no bloquea el resto del sitio: la demo muestra su estado de
+error con reintento mientras tanto.

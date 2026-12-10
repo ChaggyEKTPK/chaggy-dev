@@ -4,8 +4,9 @@ Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES
 construido con Astro, React y Tailwind CSS 4.
 
 > **Estado: Fase 4 en curso.** Contenido personal, caso de estudio de Postula (1.0.0)
-> y QA en verde. Despliegue gratuito preparado en Cloudflare Pages
-> (`https://chaggy-dev.pages.dev`); falta crear la cuenta/proyecto y el CORS en Render.
+> y QA en verde. Sitio **publicado** en `https://chaggy-dev.pages.dev` (10 dic 2026).
+> Pendiente: el CORS en Render para que la demo (Fase 3) funcione
+> desde el sitio publicado; el código ya está en producción.
 
 ## Stack
 
@@ -187,7 +188,7 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 - [x] Email público, GitHub y LinkedIn.
 - [x] Proyectos reales con descripción y stack.
 - [x] Certificaciones de freeCodeCamp y AWS Essentials en curso.
-- [x] Formación (FullstackOpen) e idiomas.
+- [x] Formación e idiomas.
 
 - [x] PDF del CV en español y en inglés, en `public/cv/`.
 - [x] Capturas PNG de los cuatro certificados en `src/assets/certificates/`.
@@ -201,6 +202,8 @@ El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
 - Hosting: **Cloudflare Pages Free**, conectado al repo, rama `main`.
 - Build: `npm run build` · salida: `dist` · Node 22.
 - URL pública: `https://chaggy-dev.pages.dev` (`SITE_URL` en el panel, sin secretos).
+- Publicado el 10 dic 2026 y verificado en línea (home, rutas, sitemap, `robots.txt`
+  y PDF del CV en 200). Cada push a `main` redespliega automáticamente.
 - Dominio propio: mejora futura opcional; ningún registrador vende dominios sin
   método de pago. Al tenerlo se añade como dominio personalizado y se cambia
   `SITE_URL`.
@@ -209,7 +212,7 @@ El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
 
 ## API de Postula
 
-La demo (Fase 3) consumirá `https://postula-gnrq.onrender.com`. El contrato
+La demo (Fase 3, ya construida) consume `https://postula-gnrq.onrender.com`. El contrato
 verificado, los límites y el flujo de autenticación están en
 [`docs/POSTULA-API.md`](docs/POSTULA-API.md). Los tipos se generan con
 `npm run api:types` en `src/features/postula/types.ts`.

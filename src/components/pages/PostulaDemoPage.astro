@@ -1,0 +1,48 @@
+---
+import PostulaDemo from "@/features/postula/PostulaDemo";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import type { Lang } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routes } from "@/lib/routes";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={t("demo.meta.title")}
+  description={t("demo.meta.description")}
+  lang={lang}
+  alternatePaths={routes.demo}
+>
+  <section class="section-shell pt-16">
+    <SectionTitle eyebrow={t("demo.eyebrow")} title={t("demo.title")} />
+
+    <p class="mt-4 max-w-2xl text-muted">{t("demo.lead")}</p>
+
+    <p
+      class="mt-6 max-w-2xl rounded-lg border border-accent-2 bg-surface-2 px-4 py-3 text-sm text-text"
+      role="note"
+    >
+      {t("demo.warning")}
+    </p>
+  </section>
+
+  <section class="section-shell py-10" aria-label={t("demo.title")}>
+    <PostulaDemo lang={lang} client:only="react" />
+  </section>
+
+  <section class="section-shell pb-16">
+    <a
+      href={routes.postula[lang]}
+      class="font-mono text-sm text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
+    >
+      <span aria-hidden="true">←</span> {t("demo.back")}
+    </a>
+  </section>
+</BaseLayout>
