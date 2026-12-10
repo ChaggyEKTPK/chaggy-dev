@@ -18,7 +18,6 @@ const es = {
   "nav.contact": "Contacto",
   "nav.cv": "CV",
   "nav.langSwitch": "English",
-  "nav.langSwitchLabel": "Ver la versión en inglés",
 
   "theme.toLight": "Cambiar al tema claro",
   "theme.toDark": "Cambiar al tema oscuro",
@@ -131,7 +130,6 @@ const en: Record<keyof typeof es, string> = {
   "nav.contact": "Contact",
   "nav.cv": "Resume",
   "nav.langSwitch": "Español",
-  "nav.langSwitchLabel": "View the Spanish version",
 
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
