@@ -38,37 +38,39 @@ const t = useTranslations(lang);
     eyebrow={null}
   />
 
-  <section
-    id="cursos"
-    aria-labelledby="cursos-title"
-    class="section-shell py-16"
-  >
-    <SectionTitle
-      id="cursos-title"
-      title={t("education.courses.title")}
-    />
+  {
+    profile.education.length > 0 && (
+      <section
+        id="cursos"
+        aria-labelledby="cursos-title"
+        class="section-shell py-16"
+      >
+        <SectionTitle
+          id="cursos-title"
+          title={t("education.courses.title")}
+        />
 
-    <ul class="mt-6 space-y-3">
-      {
-        profile.education.map((item) => (
-          <li class="card-surface rounded-lg p-4">
-            <p class="font-sans font-semibold text-text">{item.name[lang]}</p>
-            <p class="mt-1 font-mono text-xs text-muted">
-              {item.institution} · {item.status[lang]}
-            </p>
-            {item.url && (
-              <ExternalLink
-                href={item.url}
-                class="mt-2 inline-block font-mono text-sm text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
-              >
-                {item.url}
-              </ExternalLink>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+        <ul class="mt-6 space-y-3">
+          {profile.education.map((item) => (
+            <li class="card-surface rounded-lg p-4">
+              <p class="font-sans font-semibold text-text">{item.name[lang]}</p>
+              <p class="mt-1 font-mono text-xs text-muted">
+                {item.institution} · {item.status[lang]}
+              </p>
+              {item.url && (
+                <ExternalLink
+                  href={item.url}
+                  class="mt-2 inline-block font-mono text-sm text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
+                >
+                  {item.url}
+                </ExternalLink>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   <section
     id="idiomas"
