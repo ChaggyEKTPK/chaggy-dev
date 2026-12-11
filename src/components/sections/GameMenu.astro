@@ -1,5 +1,6 @@
 ---
 import { POSTULA_API_URL } from "@/features/postula/client";
+import AchievementCard from "@/components/ui/AchievementCard.astro";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
 import { profile } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
@@ -79,66 +80,23 @@ const items = [
       </ul>
     </nav>
 
-    <a class="achievement mt-7" href={routes.cv[lang]}>
-      <span class="achievement-inner">
-        <svg
-          class="achievement-star"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-          <path d="M4 22h16"></path>
-          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-        </svg>
-        <span class="flex-1">
-          <span
-            class="block font-mono text-[10px] uppercase tracking-[0.22em] text-accent-2"
-          >
-            {t("menu.cv.kicker")}
-          </span>
-          <span class="mt-1 block font-sans text-base font-semibold text-text">
-            {t("menu.cv.title")}
-          </span>
-        </span>
-        <span
-          class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
-        >
-          {t("menu.cv.meta")}
-        </span>
-      </span>
-    </a>
+    <AchievementCard
+      class="mt-7"
+      href={routes.cv[lang]}
+      kicker={t("menu.cv.kicker")}
+      title={t("menu.cv.title")}
+      meta={t("menu.cv.meta")}
+      icon="trophy"
+    />
 
-    <a class="achievement mt-4" href={routes.demo[lang]}>
-      <span class="achievement-inner">
-        <span class="achievement-star" aria-hidden="true">★</span>
-        <span class="flex-1">
-          <span
-            class="block font-mono text-[10px] uppercase tracking-[0.22em] text-accent-2"
-          >
-            {t("menu.demo.kicker")}
-          </span>
-          <span class="mt-1 block font-sans text-base font-semibold text-text">
-            {t("menu.demo.title")}
-          </span>
-        </span>
-        <span
-          class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
-        >
-          {t("menu.demo.meta")}
-        </span>
-      </span>
-    </a>
+    <AchievementCard
+      class="mt-4"
+      href={routes.demo[lang]}
+      kicker={t("menu.demo.kicker")}
+      title={t("menu.demo.title")}
+      meta={t("menu.demo.meta")}
+      icon="star"
+    />
 
     <p class="mt-8 text-center font-mono text-[11px] text-muted">
       {profile.availability[lang]} ·{" "}

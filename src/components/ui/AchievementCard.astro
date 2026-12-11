@@ -1,0 +1,67 @@
+---
+interface Props {
+  href: string;
+  kicker: string;
+  title: string;
+  meta: string;
+  /** Trofeo para logros (CV); estrella para llamadas a la acción jugables (demo). */
+  icon: "trophy" | "star";
+  class?: string;
+}
+
+const { href, kicker, title, meta, icon, class: className = "" } = Astro.props;
+---
+
+<a
+  class:list={["achievement", icon === "star" && "achievement--demo", className]}
+  href={href}
+>
+  <span class="achievement-inner">
+    {
+      icon === "trophy" ? (
+        <svg
+          class="achievement-star"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      ) : (
+        <span class="achievement-star" aria-hidden="true">
+          ★
+        </span>
+      )
+    }
+    <span class="flex-1">
+      <span
+        class:list={[
+          "block font-mono text-[10px] uppercase tracking-[0.22em]",
+          icon === "star" ? "text-primary" : "text-accent-2",
+        ]}
+      >
+        {kicker}
+      </span>
+      <span class="mt-1 block font-sans text-base font-semibold text-text">
+        {title}
+      </span>
+    </span>
+    <span
+      class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+    >
+      {meta}
+    </span>
+  </span>
+</a>
