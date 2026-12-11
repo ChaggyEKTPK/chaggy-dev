@@ -1,4 +1,5 @@
 ---
+import { POSTULA_API_URL } from "@/features/postula/client";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
 import { profile } from "@/data/profile";
 import type { Lang } from "@/i18n/ui";
@@ -36,7 +37,13 @@ const items = [
     <div
       class="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted"
     >
-      <p>CHAGGY <span class="text-accent">//</span> v1.0</p>
+      <div class="score-box">
+        <span class="score-inner" id="score-count" aria-hidden="true">--</span>
+        <span class="score-label" aria-hidden="true">{t("menu.score.label")}</span>
+        <span class="sr-only" role="status">
+          {t("menu.score.aria")} <span id="score-count-sr">--</span>
+        </span>
+      </div>
       <p class="hidden sm:block">{profile.location[lang]}</p>
     </div>
 
@@ -74,7 +81,26 @@ const items = [
 
     <a class="achievement mt-7" href={routes.cv[lang]}>
       <span class="achievement-inner">
-        <span class="achievement-star" aria-hidden="true">★</span>
+        <svg
+          class="achievement-star"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
         <span class="flex-1">
           <span
             class="block font-mono text-[10px] uppercase tracking-[0.22em] text-accent-2"
@@ -93,6 +119,27 @@ const items = [
       </span>
     </a>
 
+    <a class="achievement mt-4" href={routes.demo[lang]}>
+      <span class="achievement-inner">
+        <span class="achievement-star" aria-hidden="true">★</span>
+        <span class="flex-1">
+          <span
+            class="block font-mono text-[10px] uppercase tracking-[0.22em] text-accent-2"
+          >
+            {t("menu.demo.kicker")}
+          </span>
+          <span class="mt-1 block font-sans text-base font-semibold text-text">
+            {t("menu.demo.title")}
+          </span>
+        </span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+        >
+          {t("menu.demo.meta")}
+        </span>
+      </span>
+    </a>
+
     <p class="mt-8 text-center font-mono text-[11px] text-muted">
       {profile.availability[lang]} ·{" "}
       <SocialLinks
@@ -102,3 +149,21 @@ const items = [
     </p>
   </div>
 </section>
+
+<script define:vars={{ apiUrl: POSTULA_API_URL }}>
+  // Marcador en vivo: total público de postulaciones de Postula. Si la API
+  // no responde (p. ej. CORS sin configurar), el marcador queda en `--`.
+  const box = document.getElementById("score-count");
+  const sr = document.getElementById("score-count-sr");
+  if (box && sr) {
+    fetch(`${apiUrl}/public/stats`)
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((data) => {
+        if (typeof data?.postulaciones === "number") {
+          box.textContent = String(data.postulaciones);
+          sr.textContent = String(data.postulaciones);
+        }
+      })
+      .catch(() => {});
+  }
+</script>

@@ -27,6 +27,11 @@ const es = {
   "menu.cv.kicker": "Logro desbloqueado",
   "menu.cv.title": "Ver CV",
   "menu.cv.meta": "PDF · A4",
+  "menu.score.label": "Postulaciones",
+  "menu.score.aria": "Número de postulaciones registradas con Postula",
+  "menu.demo.kicker": "Pruébala en vivo",
+  "menu.demo.title": "Demo Postula",
+  "menu.demo.meta": "API real · Render",
 
   "home.meta.title": "Diego Aguilar · Desarrollador Backend Junior",
   "home.meta.description":
@@ -208,6 +213,11 @@ const en: Record<keyof typeof es, string> = {
   "menu.cv.kicker": "Achievement unlocked",
   "menu.cv.title": "View resume",
   "menu.cv.meta": "PDF · A4",
+  "menu.score.label": "Applications",
+  "menu.score.aria": "Number of applications tracked with Postula",
+  "menu.demo.kicker": "Try it live",
+  "menu.demo.title": "Postula Demo",
+  "menu.demo.meta": "Real API · Render",
 
   "home.meta.title": "Diego Aguilar · Junior Backend Developer",
   "home.meta.description":
