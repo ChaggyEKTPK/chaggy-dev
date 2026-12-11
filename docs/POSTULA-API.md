@@ -4,16 +4,16 @@ Contrato verificado contra el OpenAPI desplegado:
 
 - Base URL: `https://postula-gnrq.onrender.com`
 - Especificación: `https://postula-gnrq.onrender.com/openapi.json`
-- OpenAPI 3.1.0, versión `1.0.0`.
+- OpenAPI 3.1.0, versión `1.3.0`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-> **Alcance de este contrato:** es la versión **1.0.0 desplegada**, que es la
-> que documenta el caso de estudio de la Fase 2. El repositorio de Postula va
-> por delante (1.1.0 en desarrollo, con `DELETE /me`): esa operación **no está
-> desplegada** y no debe anunciarse como disponible hasta publicarla y
-> regenerar los tipos.
+> **Alcance de este contrato:** es la versión **1.3.0 desplegada**, que es la
+> que documenta el caso de estudio de la Fase 2, sincronizada con el
+> repositorio de Postula (incluye `DELETE /me`, el historial de estados
+> `GET /applications/{id}/events` y el contador público
+> `GET /public/counter`).
 
-## Rutas (15 paths, 22 operaciones)
+## Rutas (17 paths, 25 operaciones)
 
 | Método | Ruta | Auth | Respuestas documentadas |
 | --- | --- | --- | --- |
@@ -23,12 +23,14 @@ Contrato verificado contra el OpenAPI desplegado:
 | POST | `/auth/register` | Pública | 201, 400, 409, 429 |
 | POST | `/auth/login` | Pública | 200, 400, 401, 429 |
 | GET | `/me` | JWT | 200, 401 |
+| DELETE | `/me` | JWT | 204, 401, 403 |
 | GET | `/applications` | JWT | 200, 400, 401 |
 | POST | `/applications` | JWT | 201, 400, 401 |
 | GET | `/applications/{id}` | JWT | 200, 401, 404 |
 | PATCH | `/applications/{id}` | JWT | 200, 400, 401, 404 |
 | DELETE | `/applications/{id}` | JWT | 204, 401, 404 |
 | PATCH | `/applications/{id}/estado` | JWT | 200, 400, 401, 404 |
+| GET | `/applications/{id}/events` | JWT | 200, 400, 401, 404 |
 | GET | `/applications/{id}/contacts` | JWT | 200, 401, 404 |
 | POST | `/applications/{id}/contacts` | JWT | 201, 400, 401, 404 |
 | PATCH | `/applications/{id}/contacts/{contactId}` | JWT | 200, 400, 401, 404 |
@@ -39,6 +41,7 @@ Contrato verificado contra el OpenAPI desplegado:
 | DELETE | `/applications/{id}/interviews/{interviewId}` | JWT | 204, 401, 404 |
 | GET | `/stats` | JWT | 200, 401 |
 | GET | `/public/stats` | Pública | 200, 429 |
+| GET | `/public/counter` | Pública | 200, 429 |
 
 Las rutas «JWT» requieren `Authorization: Bearer <token>` con el token de
 `POST /auth/login`. El esquema es `bearerAuth` (`http`/`bearer`, HS256).
@@ -85,7 +88,7 @@ Errores: 400 (validación), 409 (email duplicado), 429 (rate limit).
 ## Límites y comportamiento operativo
 
 - **Rate limit en `/auth`:** 20 peticiones por IP cada 15 minutos.
-- **Rate limit en `/public/stats`:** 60 peticiones por IP por minuto.
+- **Rate limit en `/public/stats` y `/public/counter`:** 60 peticiones por IP por minuto.
 - Al superar el límite: **429** con `{ "error": "..." }`.
 - **CORS por allowlist** mediante `CORS_ORIGINS`. Un origen que no esté en la
   lista falla el preflight; hay que añadir el dominio del portafolio antes de la
@@ -94,6 +97,11 @@ Errores: 400 (validación), 409 (email duplicado), 429 (rate limit).
   inactivo. La UI debe mostrar carga y permitir reintentar.
 - **`/public/stats`** devuelve solo agregados cacheados 60 s (`Cache-Control`),
   sin nombres, correos, IDs ni empresas concretas.
+- **`/public/counter`** devuelve solo `{ "postulaciones": <número> }` (caché de
+  60 s). Es el total general de aplicaciones, salvo que el servidor fije
+  `COUNTER_USER_EMAIL` con el correo de una cuenta: en ese caso cuenta solo
+  las de esa cuenta. El correo nunca aparece en la respuesta. Alimenta el
+  marcador de la home del portafolio.
 - Cada respuesta incluye `X-Request-Id`; conviene mostrarlo al reportar errores.
 - Los ejemplos de este documento son los del OpenAPI, no datos reales.
 

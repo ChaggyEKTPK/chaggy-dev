@@ -115,7 +115,15 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar la cuenta actual
+         * @description Elimina el usuario y, en cascada, sus postulaciones, contactos,
+         *     entrevistas e historial de estados. Es irreversible: el token deja de
+         *     ser útil aunque no haya expirado. Las cuentas demo
+         *     (`@demo.postula.local`) no pueden eliminarse por API (403): la de
+         *     entrevista la retira el dueño con `npm run db:demo-interview:delete`.
+         */
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         patch?: never;
@@ -203,6 +211,31 @@ export interface paths {
         patch: operations["changeApplicationStatus"];
         trace?: never;
     };
+    "/applications/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Historial de estados
+         * @description Historial completo de la postulación, paginado con keyset. El detalle
+         *     `GET /applications/{id}` incluye como máximo los 100 eventos más
+         *     recientes; usa esta ruta para recorrer todo el historial.
+         */
+        get: operations["listApplicationEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/applications/{id}/contacts": {
         parameters: {
             query?: never;
@@ -213,7 +246,12 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Listar contactos */
+        /**
+         * Listar contactos
+         * @description Contactos de la postulación, del más antiguo al más nuevo. La
+         *     paginación es keyset: envía `nextCursor` en `cursor` para obtener la
+         *     página siguiente.
+         */
         get: operations["listContacts"];
         put?: never;
         /** Crear un contacto */
@@ -257,7 +295,11 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Listar entrevistas */
+        /**
+         * Listar entrevistas
+         * @description Entrevistas ordenadas por fecha, paginadas con keyset. Envía
+         *     `nextCursor` en `cursor` para obtener la página siguiente.
+         */
         get: operations["listInterviews"];
         put?: never;
         /** Agendar una entrevista */
@@ -327,6 +369,31 @@ export interface paths {
          *     Limitado a 60 peticiones por IP cada minuto.
          */
         get: operations["getPublicStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contador público de postulaciones
+         * @description Total de postulaciones para el marcador público de la home. Sin
+         *     configuración devuelve la suma de todas las cuentas; con
+         *     `COUNTER_USER_EMAIL` en el servidor, solo el de esa cuenta. Nunca
+         *     expone correo ni datos personales. Se puede cachear 60 segundos.
+         *
+         *     Limitado a 60 peticiones por IP cada minuto.
+         */
+        get: operations["getPublicCounter"];
         put?: never;
         post?: never;
         delete?: never;
@@ -450,7 +517,7 @@ export interface components {
             aplicado_en?: string | null;
         };
         ApplicationEvent: {
-            /** Format: uuid */
+            /** @description Identificador bigserial serializado como cadena. */
             id: string;
             /** Format: uuid */
             application_id: string;
@@ -470,7 +537,16 @@ export interface components {
         };
         ApplicationDetail: {
             application: components["schemas"]["Application"];
+            /**
+             * @description Hasta los 100 eventos más recientes, en orden ascendente. Para el
+             *     historial completo usa `GET /applications/{id}/events`.
+             */
             events: components["schemas"]["ApplicationEvent"][];
+        };
+        ApplicationEventList: {
+            events: components["schemas"]["ApplicationEvent"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
         };
         StatusUpdate: {
             estado: components["schemas"]["Estado"];
@@ -521,6 +597,8 @@ export interface components {
         };
         ContactList: {
             contacts: components["schemas"]["Contact"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
         };
         Interview: {
             /** Format: uuid */
@@ -569,6 +647,8 @@ export interface components {
         };
         InterviewList: {
             interviews: components["schemas"]["Interview"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
         };
         EstadoCounts: {
             guardada: number;
@@ -681,6 +761,20 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description La cuenta está autenticada, pero la acción está prohibida para ella (por ejemplo, topes o borrado de una cuenta demo). */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "La cuenta demo alcanzó el máximo de postulaciones"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description El recurso choca con una restricción existente. */
         Conflict: {
             headers: {
@@ -717,6 +811,10 @@ export interface components {
         ContactId: string;
         /** @description UUID de la entrevista. */
         InterviewId: string;
+        /** @description Tamaño de página (1 a 200). */
+        PaginationLimit: number;
+        /** @description Cursor opaco devuelto en `nextCursor`. */
+        PaginationCursor: string;
     };
     requestBodies: never;
     headers: never;
@@ -926,6 +1024,26 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cuenta eliminada. La respuesta no tiene cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     listApplications: {
         parameters: {
             query?: {
@@ -1024,6 +1142,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getApplication: {
@@ -1185,9 +1304,45 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listApplicationEvents: {
+        parameters: {
+            query?: {
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de eventos, del más antiguo al más reciente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationEventList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listContacts: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
             header?: never;
             path: {
                 /** @description UUID de la postulación. */
@@ -1246,6 +1401,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -1313,7 +1469,12 @@ export interface operations {
     };
     listInterviews: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
             header?: never;
             path: {
                 /** @description UUID de la postulación. */
@@ -1372,6 +1533,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -1565,6 +1727,45 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["PublicStats"];
+                };
+            };
+            /** @description Se superaron las 60 peticiones por IP en un minuto. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Demasiadas solicitudes. Intenta de nuevo más tarde."
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPublicCounter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Total de postulaciones. */
+            200: {
+                headers: {
+                    /** @description Caché pública de 60 segundos con revalidación. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 12 */
+                        postulaciones: number;
+                    };
                 };
             };
             /** @description Se superaron las 60 peticiones por IP en un minuto. */

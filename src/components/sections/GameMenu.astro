@@ -114,7 +114,7 @@ const items = [
   const box = document.getElementById("score-count");
   const sr = document.getElementById("score-count-sr");
   if (box && sr) {
-    fetch(`${apiUrl}/public/stats`)
+    fetch(`${apiUrl}/public/counter`)
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((data) => {
         if (typeof data?.postulaciones === "number") {

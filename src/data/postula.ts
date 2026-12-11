@@ -3,9 +3,9 @@ import type { Localized, LocalizedList } from "@/data/profile";
 /**
  * Contenido del caso de estudio de Postula (Fase 2).
  *
- * Documenta la API 1.0.0 realmente desplegada en Render. El repositorio va
- * por delante (1.1.0 en desarrollo, con `DELETE /me`): eso se menciona como
- * próxima versión, nunca como disponible. Ver `docs/POSTULA-API.md`.
+ * Documenta la API 1.3.0 realmente desplegada en Render, sincronizada con
+ * el repositorio (incluye `DELETE /me`, el historial de estados y el
+ * contador público). Ver `docs/POSTULA-API.md`.
  */
 export const postulaBaseUrl = "https://postula-gnrq.onrender.com";
 export const postulaSpecUrl = `${postulaBaseUrl}/openapi.json`;
@@ -72,7 +72,7 @@ export interface PostulaContractGroup {
   routes: string[];
 }
 
-/** Las 22 operaciones del OpenAPI 1.0.0 desplegado, agrupadas por recurso. */
+/** Las 25 operaciones del OpenAPI 1.3.0 desplegado, agrupadas por recurso. */
 export const postulaContract: PostulaContractGroup[] = [
   {
     title: { es: "Salud", en: "Health" },
@@ -82,7 +82,7 @@ export const postulaContract: PostulaContractGroup[] = [
   {
     title: { es: "Autenticación", en: "Authentication" },
     auth: { es: "Pública", en: "Public" },
-    routes: ["POST /auth/register", "POST /auth/login", "GET /me"],
+    routes: ["POST /auth/register", "POST /auth/login", "GET /me", "DELETE /me"],
   },
   {
     title: { es: "Postulaciones", en: "Applications" },
@@ -94,6 +94,7 @@ export const postulaContract: PostulaContractGroup[] = [
       "PATCH /applications/{id}",
       "DELETE /applications/{id}",
       "PATCH /applications/{id}/estado",
+      "GET /applications/{id}/events",
     ],
   },
   {
@@ -119,7 +120,7 @@ export const postulaContract: PostulaContractGroup[] = [
   {
     title: { es: "Estadísticas", en: "Statistics" },
     auth: { es: "JWT y pública", en: "JWT and public" },
-    routes: ["GET /stats", "GET /public/stats"],
+    routes: ["GET /stats", "GET /public/stats", "GET /public/counter"],
   },
 ];
 
@@ -210,8 +211,8 @@ export const postulaDiagramAlt: Localized = {
 };
 
 export const postulaContractNote: Localized = {
-  es: "Resumen verificado contra el OpenAPI desplegado (15 rutas y 22 operaciones). El detalle completo —respuestas, esquemas, autenticación y límites— está en `docs/POSTULA-API.md` de este repositorio y en la especificación enlazada arriba.",
-  en: "Summary verified against the deployed OpenAPI (15 paths and 22 operations). The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
+  es: "Resumen verificado contra el OpenAPI desplegado (17 rutas y 25 operaciones). El detalle completo —respuestas, esquemas, autenticación y límites— está en `docs/POSTULA-API.md` de este repositorio y en la especificación enlazada arriba.",
+  en: "Summary verified against the deployed OpenAPI (17 paths and 25 operations). The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
 };
 
 export const postulaOps: LocalizedList = {
@@ -231,11 +232,13 @@ export const postulaOps: LocalizedList = {
 
 export const postulaNext: LocalizedList = {
   es: [
-    "Esta página documenta la versión 1.0.0 desplegada. El repositorio ya contiene la 1.1.0 en desarrollo, que añade `DELETE /me` (borrado de cuenta con cascada de datos): queda como próxima versión y no se anuncia como disponible hasta desplegarla y regenerar los tipos del cliente.",
-    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.0.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
+    "Esta página documenta la versión 1.3.0 desplegada (17 rutas y 25 operaciones), ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
+    "El contador de la home se alimenta de `GET /public/counter`: devuelve el total de postulaciones, o el de una sola cuenta si el servidor fija `COUNTER_USER_EMAIL`. El correo nunca aparece en la respuesta.",
+    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.3.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
   ],
   en: [
-    "This page documents the deployed 1.0.0 release. The repository already contains 1.1.0 in development, which adds `DELETE /me` (account deletion cascading to its data): it stays a next release and is not advertised as available until deployed and the client types are regenerated.",
-    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.0.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
+    "This page documents the deployed 1.3.0 release (17 paths and 25 operations), now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
+    "The home counter is fed by `GET /public/counter`: it returns the total number of applications, or that of a single account when the server sets `COUNTER_USER_EMAIL`. The email never appears in the response.",
+    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.3.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
   ],
 };

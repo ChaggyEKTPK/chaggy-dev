@@ -48,12 +48,13 @@ describe("caso de estudio de Postula", () => {
     ]);
   });
 
-  it("lista las 22 operaciones del contrato 1.0.0 desplegado", () => {
+  it("lista las 25 operaciones del contrato 1.3.0 desplegado", () => {
     const routes = postulaContract.flatMap((group) => group.routes);
-    expect(routes).toHaveLength(22);
-    // DELETE /me es de la 1.1.0 del repositorio: no se anuncia como disponible.
-    expect(routes).not.toContain("DELETE /me");
+    expect(routes).toHaveLength(25);
+    expect(routes).toContain("DELETE /me");
+    expect(routes).toContain("GET /applications/{id}/events");
     expect(routes).toContain("GET /public/stats");
+    expect(routes).toContain("GET /public/counter");
   });
 
   it("la tarjeta de Postula enlaza al caso de estudio", () => {

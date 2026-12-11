@@ -3,7 +3,7 @@
 Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES/EN)
 construido con Astro, React y Tailwind CSS 4.
 
-> **Estado: Fase 4 en curso.** Contenido personal, caso de estudio de Postula (1.0.0)
+> **Estado: Fase 4 en curso.** Contenido personal, caso de estudio de Postula (1.3.0)
 > y QA en verde. Sitio **publicado** en `https://chaggy-dev.pages.dev` (10 dic 2026).
 > Pendiente: el CORS en Render para que la demo (Fase 3) funcione
 > desde el sitio publicado; el código ya está en producción.
@@ -172,7 +172,7 @@ fecha y enlace de verificación.
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
-| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.0.0) con arquitectura y decisiones |
+| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.3.0) con arquitectura y decisiones |
 | 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
 | 4 — QA y despliegue | 🟡 En curso | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages pendiente de crear la cuenta |
 
