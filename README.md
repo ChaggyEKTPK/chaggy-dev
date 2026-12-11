@@ -217,6 +217,16 @@ verificado, los límites y el flujo de autenticación están en
 [`docs/POSTULA-API.md`](docs/POSTULA-API.md). Los tipos se generan con
 `npm run api:types` en `src/features/postula/types.ts`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/postula-arquitectura-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/postula-arquitectura-light.svg">
+  <img alt="Diagrama de arquitectura: el visitante entra a Cloudflare Pages (Astro estático) y carga la isla demo en React y el contador de la home; ambos llaman a la API de Postula en Render (Express 5, JWT y Zod, CORS por allowlist, con retorno 401 al login), que guarda los datos en PostgreSQL en Neon (5 tablas). GitHub con CI valida cada cambio y al hacer push a main el sitio se redespliega." src="docs/assets/postula-arquitectura-light.svg">
+</picture>
+
+**En resumen:** el sitio es estático y no tiene backend propio; el navegador
+habla directamente con la API de Postula usando el token guardado en
+`sessionStorage`, y la API persiste todo en PostgreSQL.
+
 ## Convenciones
 
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`.
