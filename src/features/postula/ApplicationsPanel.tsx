@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api, messageFromApiError } from "./client";
+import { SelectField, StatItem, SubmitButton, TextField } from "./fields";
 import type { components } from "./types";
 import type { Lang, UIKey } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -44,8 +45,117 @@ const modalidadLabelKey: Record<Modalidad, UIKey> = {
   presencial: "demo.modalidad.presencial",
 };
 
-const inputClass =
-  "mt-1 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text";
+type Translate = (key: UIKey) => string;
+type Application = components["schemas"]["Application"];
+type Stats = components["schemas"]["Stats"];
+
+function SessionBar({
+  email,
+  onLogout,
+  t,
+}: {
+  email: string | undefined;
+  onLogout: () => void;
+  t: Translate;
+}) {
+  return (
+    <div className="card-surface flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4">
+      <p className="font-mono text-sm text-muted">
+        {t("demo.panel.session")}{" "}
+        <span className="text-text">{email ?? "…"}</span>
+      </p>
+      <button
+        type="button"
+        onClick={onLogout}
+        className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+      >
+        {t("demo.panel.logout")}
+      </button>
+    </div>
+  );
+}
+
+function StatsCards({ stats, t }: { stats: Stats; t: Translate }) {
+  return (
+    <dl className="grid grid-cols-3 gap-4">
+      {(
+        [
+          ["demo.panel.statsTotal", stats.resumen.total],
+          ["demo.stats.interviews", stats.entrevistas.total],
+          ["demo.panel.statsContacts", stats.contactos.total],
+        ] as Array<[UIKey, number]>
+      ).map(([labelKey, value]) => (
+        <div key={labelKey} className="card-surface rounded-lg px-4 py-3">
+          <StatItem label={t(labelKey)} value={value} />
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ApplicationRow({
+  application,
+  busy,
+  onStatusChange,
+  onDelete,
+  t,
+}: {
+  application: Application;
+  busy: boolean;
+  onStatusChange: (id: string, estado: Estado) => void;
+  onDelete: (id: string) => void;
+  t: Translate;
+}) {
+  return (
+    <li className="card-surface flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-4">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-sans font-semibold text-text">
+          {application.empresa}
+          <span className="font-normal text-muted"> — {application.puesto}</span>
+        </p>
+        <p className="mt-0.5 font-mono text-xs text-muted">
+          {application.modalidad
+            ? `${t(modalidadLabelKey[application.modalidad])} · `
+            : ""}
+          {t(estadoLabelKey[application.estado])}
+        </p>
+      </div>
+
+      <label className="sr-only" htmlFor={`demo-estado-${application.id}`}>
+        {t("demo.panel.changeStatusPrefix")} {application.empresa}
+      </label>
+      <select
+        id={`demo-estado-${application.id}`}
+        className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-xs text-text"
+        value={application.estado}
+        disabled={busy}
+        onChange={(event) =>
+          onStatusChange(application.id, event.target.value as Estado)
+        }
+      >
+        {ESTADOS.map((estado) => (
+          <option key={estado} value={estado}>
+            {t(estadoLabelKey[estado])}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent disabled:opacity-50"
+        disabled={busy}
+        aria-label={`${t("demo.panel.delete")} ${application.empresa}`}
+        onClick={() => {
+          if (window.confirm(t("demo.panel.deleteConfirm"))) {
+            onDelete(application.id);
+          }
+        }}
+      >
+        {t("demo.panel.delete")}
+      </button>
+    </li>
+  );
+}
 
 export default function ApplicationsPanel({ lang, onLogout }: Props) {
   const t = useTranslations(lang);
@@ -196,38 +306,9 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="card-surface flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4">
-        <p className="font-mono text-sm text-muted">
-          {t("demo.panel.session")}{" "}
-          <span className="text-text">{me.data?.email ?? "…"}</span>
-        </p>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
-        >
-          {t("demo.panel.logout")}
-        </button>
-      </div>
+      <SessionBar email={me.data?.email} onLogout={onLogout} t={t} />
 
-      {stats.data && (
-        <dl className="grid grid-cols-3 gap-4">
-          {(
-            [
-              ["demo.panel.statsTotal", stats.data.resumen.total],
-              ["demo.stats.interviews", stats.data.entrevistas.total],
-              ["demo.panel.statsContacts", stats.data.contactos.total],
-            ] as Array<[UIKey, number]>
-          ).map(([labelKey, value]) => (
-            <div key={labelKey} className="card-surface rounded-lg px-4 py-3">
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                {t(labelKey)}
-              </dt>
-              <dd className="mt-1 font-display text-lg text-primary">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {stats.data && <StatsCards stats={stats.data} t={t} />}
 
       <form
         className="card-surface rounded-xl p-6"
@@ -239,76 +320,50 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         </h3>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="demo-empresa" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              {t("demo.panel.company")}
-            </label>
-            <input
-              id="demo-empresa"
-              className={inputClass}
-              aria-invalid={!!createForm.formState.errors.empresa}
-              {...createForm.register("empresa")}
-            />
-            {createForm.formState.errors.empresa && (
-              <p className="mt-1 text-sm text-accent" role="alert">
-                {createForm.formState.errors.empresa.message}
-              </p>
-            )}
-          </div>
+          <TextField
+            id="demo-empresa"
+            label={t("demo.panel.company")}
+            error={createForm.formState.errors.empresa?.message}
+            fieldProps={createForm.register("empresa")}
+          />
 
-          <div>
-            <label htmlFor="demo-puesto" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              {t("demo.panel.role")}
-            </label>
-            <input
-              id="demo-puesto"
-              className={inputClass}
-              aria-invalid={!!createForm.formState.errors.puesto}
-              {...createForm.register("puesto")}
-            />
-            {createForm.formState.errors.puesto && (
-              <p className="mt-1 text-sm text-accent" role="alert">
-                {createForm.formState.errors.puesto.message}
-              </p>
-            )}
-          </div>
+          <TextField
+            id="demo-puesto"
+            label={t("demo.panel.role")}
+            error={createForm.formState.errors.puesto?.message}
+            fieldProps={createForm.register("puesto")}
+          />
 
-          <div>
-            <label htmlFor="demo-modalidad" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              {t("demo.panel.modality")}
-            </label>
-            <select id="demo-modalidad" className={inputClass} {...createForm.register("modalidad")}>
-              <option value="">{t("demo.panel.modalityNone")}</option>
-              {MODALIDADES.map((modalidad) => (
-                <option key={modalidad} value={modalidad}>
-                  {t(modalidadLabelKey[modalidad])}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            id="demo-modalidad"
+            label={t("demo.panel.modality")}
+            fieldProps={createForm.register("modalidad")}
+          >
+            <option value="">{t("demo.panel.modalityNone")}</option>
+            {MODALIDADES.map((modalidad) => (
+              <option key={modalidad} value={modalidad}>
+                {t(modalidadLabelKey[modalidad])}
+              </option>
+            ))}
+          </SelectField>
 
-          <div>
-            <label htmlFor="demo-estado" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              {t("demo.panel.status")}
-            </label>
-            <select id="demo-estado" className={inputClass} {...createForm.register("estado")}>
-              <option value="">{t("demo.panel.modalityNone")}</option>
-              {ESTADOS.map((estado) => (
-                <option key={estado} value={estado}>
-                  {t(estadoLabelKey[estado])}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            id="demo-estado"
+            label={t("demo.panel.status")}
+            fieldProps={createForm.register("estado")}
+          >
+            <option value="">{t("demo.panel.modalityNone")}</option>
+            {ESTADOS.map((estado) => (
+              <option key={estado} value={estado}>
+                {t(estadoLabelKey[estado])}
+              </option>
+            ))}
+          </SelectField>
         </div>
 
-        <button
-          type="submit"
-          disabled={createApplication.isPending}
-          className="mt-5 rounded-lg bg-primary px-5 py-2.5 font-mono text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
+        <SubmitButton className="mt-5" disabled={createApplication.isPending}>
           {createApplication.isPending ? t("demo.loading") : t("demo.panel.create")}
-        </button>
+        </SubmitButton>
         {createApplication.isError && (
           <p className="mt-3 text-sm text-accent" role="alert">
             {createApplication.error.message}
@@ -344,59 +399,16 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
 
         <ul className="mt-4 space-y-3">
           {applications.data?.map((application) => (
-            <li
+            <ApplicationRow
               key={application.id}
-              className="card-surface flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-4"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-sans font-semibold text-text">
-                  {application.empresa}
-                  <span className="font-normal text-muted"> — {application.puesto}</span>
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-muted">
-                  {application.modalidad
-                    ? `${t(modalidadLabelKey[application.modalidad])} · `
-                    : ""}
-                  {t(estadoLabelKey[application.estado])}
-                </p>
-              </div>
-
-              <label className="sr-only" htmlFor={`demo-estado-${application.id}`}>
-                {t("demo.panel.changeStatusPrefix")} {application.empresa}
-              </label>
-              <select
-                id={`demo-estado-${application.id}`}
-                className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-xs text-text"
-                value={application.estado}
-                disabled={busyId === application.id}
-                onChange={(event) =>
-                  changeStatus.mutate({
-                    id: application.id,
-                    estado: event.target.value as Estado,
-                  })
-                }
-              >
-                {ESTADOS.map((estado) => (
-                  <option key={estado} value={estado}>
-                    {t(estadoLabelKey[estado])}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent disabled:opacity-50"
-                disabled={busyId === application.id}
-                aria-label={`${t("demo.panel.delete")} ${application.empresa}`}
-                onClick={() => {
-                  if (window.confirm(t("demo.panel.deleteConfirm"))) {
-                    deleteApplication.mutate(application.id);
-                  }
-                }}
-              >
-                {t("demo.panel.delete")}
-              </button>
-            </li>
+              application={application}
+              busy={busyId === application.id}
+              onStatusChange={(id, estado) =>
+                changeStatus.mutate({ id, estado })
+              }
+              onDelete={(id) => deleteApplication.mutate(id)}
+              t={t}
+            />
           ))}
         </ul>
 

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api, messageFromApiError } from "./client";
+import { StatItem, SubmitButton, TextField } from "./fields";
 import type { Lang, UIKey } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -20,9 +21,6 @@ type RegisterValues = { nombre: string; email: string; password: string };
 
 type Translate = (key: UIKey) => string;
 
-const inputClass =
-  "mt-1 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-muted";
-
 /**
  * Campos email/contraseña de cada formulario. Van separados por tipo porque
  * login y registro son dos `useForm` distintos y React Hook Form no permite
@@ -31,43 +29,22 @@ const inputClass =
 function LoginFields({ form, t }: { form: UseFormReturn<LoginValues>; t: Translate }) {
   return (
     <>
-      <div>
-        <label htmlFor="demo-email" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-          {t("demo.auth.email")}
-        </label>
-        <input
-          id="demo-email"
-          type="email"
-          className={inputClass}
-          autoComplete="email"
-          aria-invalid={!!form.formState.errors.email}
-          {...form.register("email")}
-        />
-        {form.formState.errors.email && (
-          <p className="mt-1 text-sm text-accent" role="alert">
-            {form.formState.errors.email.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="demo-password" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-          {t("demo.auth.password")}
-        </label>
-        <input
-          id="demo-password"
-          type="password"
-          className={inputClass}
-          autoComplete="current-password"
-          aria-invalid={!!form.formState.errors.password}
-          {...form.register("password")}
-        />
-        {form.formState.errors.password && (
-          <p className="mt-1 text-sm text-accent" role="alert">
-            {form.formState.errors.password.message}
-          </p>
-        )}
-      </div>
+      <TextField
+        id="demo-email"
+        label={t("demo.auth.email")}
+        type="email"
+        autoComplete="email"
+        error={form.formState.errors.email?.message}
+        fieldProps={form.register("email")}
+      />
+      <TextField
+        id="demo-password"
+        label={t("demo.auth.password")}
+        type="password"
+        autoComplete="current-password"
+        error={form.formState.errors.password?.message}
+        fieldProps={form.register("password")}
+      />
     </>
   );
 }
@@ -75,61 +52,29 @@ function LoginFields({ form, t }: { form: UseFormReturn<LoginValues>; t: Transla
 function RegisterFields({ form, t }: { form: UseFormReturn<RegisterValues>; t: Translate }) {
   return (
     <>
-      <div>
-        <label htmlFor="demo-nombre" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-          {t("demo.auth.name")}
-        </label>
-        <input
-          id="demo-nombre"
-          className={inputClass}
-          autoComplete="name"
-          aria-invalid={!!form.formState.errors.nombre}
-          {...form.register("nombre")}
-        />
-        {form.formState.errors.nombre && (
-          <p className="mt-1 text-sm text-accent" role="alert">
-            {form.formState.errors.nombre.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="demo-email" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-          {t("demo.auth.email")}
-        </label>
-        <input
-          id="demo-email"
-          type="email"
-          className={inputClass}
-          autoComplete="email"
-          aria-invalid={!!form.formState.errors.email}
-          {...form.register("email")}
-        />
-        {form.formState.errors.email && (
-          <p className="mt-1 text-sm text-accent" role="alert">
-            {form.formState.errors.email.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="demo-password" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-          {t("demo.auth.password")}
-        </label>
-        <input
-          id="demo-password"
-          type="password"
-          className={inputClass}
-          autoComplete="new-password"
-          aria-invalid={!!form.formState.errors.password}
-          {...form.register("password")}
-        />
-        {form.formState.errors.password && (
-          <p className="mt-1 text-sm text-accent" role="alert">
-            {form.formState.errors.password.message}
-          </p>
-        )}
-      </div>
+      <TextField
+        id="demo-nombre"
+        label={t("demo.auth.name")}
+        autoComplete="name"
+        error={form.formState.errors.nombre?.message}
+        fieldProps={form.register("nombre")}
+      />
+      <TextField
+        id="demo-email"
+        label={t("demo.auth.email")}
+        type="email"
+        autoComplete="email"
+        error={form.formState.errors.email?.message}
+        fieldProps={form.register("email")}
+      />
+      <TextField
+        id="demo-password"
+        label={t("demo.auth.password")}
+        type="password"
+        autoComplete="new-password"
+        error={form.formState.errors.password?.message}
+        fieldProps={form.register("password")}
+      />
     </>
   );
 }
@@ -268,15 +213,11 @@ export default function AuthPanel({ lang, onLogin }: Props) {
           onSubmit={loginForm.handleSubmit(handleLogin)}
         >
           <LoginFields form={loginForm} t={t} />
-          <button
-            type="submit"
-            disabled={loginForm.formState.isSubmitting}
-            className="w-full rounded-lg bg-primary px-5 py-2.5 font-mono text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
-          >
+          <SubmitButton wide disabled={loginForm.formState.isSubmitting}>
             {loginForm.formState.isSubmitting
               ? t("demo.loading")
               : t("demo.auth.submitSignIn")}
-          </button>
+          </SubmitButton>
         </form>
       ) : (
         <form
@@ -285,15 +226,11 @@ export default function AuthPanel({ lang, onLogin }: Props) {
           onSubmit={registerForm.handleSubmit(handleRegister)}
         >
           <RegisterFields form={registerForm} t={t} />
-          <button
-            type="submit"
-            disabled={registerForm.formState.isSubmitting}
-            className="w-full rounded-lg bg-primary px-5 py-2.5 font-mono text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
-          >
+          <SubmitButton wide disabled={registerForm.formState.isSubmitting}>
             {registerForm.formState.isSubmitting
               ? t("demo.loading")
               : t("demo.auth.submitSignUp")}
-          </button>
+          </SubmitButton>
         </form>
       )}
 
@@ -334,12 +271,7 @@ export default function AuthPanel({ lang, onLogin }: Props) {
                 ["demo.stats.companies", publicStats.data.empresas],
               ] as Array<[UIKey, number]>
             ).map(([labelKey, value]) => (
-              <div key={labelKey}>
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                  {t(labelKey)}
-                </dt>
-                <dd className="mt-1 font-display text-lg text-primary">{value}</dd>
-              </div>
+              <StatItem key={labelKey} label={t(labelKey)} value={value} />
             ))}
           </dl>
         )}
