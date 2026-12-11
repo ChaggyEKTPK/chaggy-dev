@@ -185,8 +185,14 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
   const onCreate = (values: CreateValues) =>
     createApplication.mutate(values);
 
-  const busyId =
-    changeStatus.variables?.id ?? deleteApplication.variables;
+  // Solo las mutaciones en curso bloquean la fila: TanStack conserva
+  // `variables` tras terminar, y usarlas sin `isPending` dejaba el botón
+  // de borrar deshabilitado para siempre en esa postulación.
+  const busyId = changeStatus.isPending
+    ? changeStatus.variables?.id
+    : deleteApplication.isPending
+      ? deleteApplication.variables
+      : undefined;
 
   return (
     <div className="space-y-6">
