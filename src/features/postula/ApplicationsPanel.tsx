@@ -4,6 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api, messageFromApiError } from "./client";
+import {
+  ChecklistPanel,
+  DocumentsPanel,
+  JobPostingsPanel,
+} from "./AssistedPanels";
 import { SelectField, StatItem, SubmitButton, TextField } from "./fields";
 import type { components } from "./types";
 import type { Lang, UIKey } from "@/i18n/ui";
@@ -99,12 +104,14 @@ function ApplicationRow({
   onStatusChange,
   onDelete,
   t,
+  lang,
 }: {
   application: Application;
   busy: boolean;
   onStatusChange: (id: string, estado: Estado) => void;
   onDelete: (id: string) => void;
   t: Translate;
+  lang: Lang;
 }) {
   return (
     <li className="card-surface flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-4">
@@ -153,6 +160,26 @@ function ApplicationRow({
       >
         {t("demo.panel.delete")}
       </button>
+
+      <div className="w-full space-y-4 border-t border-border pt-4">
+        <details>
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.checklist.title")}
+          </summary>
+          <div className="mt-3">
+            <ChecklistPanel applicationId={application.id} lang={lang} />
+          </div>
+        </details>
+
+        <details>
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.documents.title")}
+          </summary>
+          <div className="mt-3">
+            <DocumentsPanel applicationId={application.id} lang={lang} />
+          </div>
+        </details>
+      </div>
     </li>
   );
 }
@@ -408,6 +435,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
               }
               onDelete={(id) => deleteApplication.mutate(id)}
               t={t}
+              lang={lang}
             />
           ))}
         </ul>
@@ -418,6 +446,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           </p>
         )}
       </section>
+
+      <JobPostingsPanel lang={lang} />
     </div>
   );
 }
