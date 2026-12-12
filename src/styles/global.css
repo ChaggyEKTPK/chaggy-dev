@@ -62,6 +62,7 @@ html[data-theme="light"] {
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
@@ -96,7 +97,7 @@ html[data-theme="light"] {
   .section-shell {
     margin-inline: auto;
     max-width: 64rem;
-    padding-inline: 1.5rem;
+    padding-inline: clamp(1.25rem, 4vw, 1.5rem);
   }
 
   /* Superficie de tarjeta (sustituye a `rounded-xl border … bg-surface`). */
@@ -470,6 +471,29 @@ html[data-theme="light"] {
   }
 
   /* Marcador de la home: número en vivo dentro de dos recuadros anidados. */
+  /* Tarjeta destacada de Postula en /proyectos: degradado índigo→rosa estilo
+     logro de juego, sin animación continua. */
+  .postula-card {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(
+          120deg,
+          var(--color-indigo),
+          var(--color-primary) 45%,
+          var(--scene-horizon-hot)
+        )
+        border-box;
+    box-shadow:
+      0 0 18px color-mix(in oklab, var(--color-primary) 28%, transparent);
+    transition: box-shadow 200ms ease;
+  }
+
+  .postula-card:hover {
+    box-shadow:
+      0 0 30px color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+
   .score-box {
     display: inline-flex;
     flex-direction: column;

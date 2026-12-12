@@ -70,7 +70,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
         href={postulaDocsUrl}
         class="text-muted underline-offset-4 transition-colors hover:text-primary hover:underline"
       >
-        {t("projects.demo")} · /docs
+        Swagger · /docs
       </ExternalLink>
       <a
         href={routes.demo[lang]}
@@ -94,7 +94,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
     class="section-shell py-12"
   >
     <SectionTitle id="postula-contexto-title" title={t("postula.context.title")} />
-    <div class="mt-4 max-w-3xl space-y-4 text-muted">
+    <div class="mt-4 mx-auto max-w-3xl space-y-4 text-muted">
       {postulaContext[lang].map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </section>
@@ -233,7 +233,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
       </svg>
     </figure>
 
-    <div class="mt-6 max-w-3xl space-y-4 text-muted">
+    <div class="mt-6 mx-auto max-w-3xl space-y-4 text-muted">
       {postulaArchitecture[lang].map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </section>
@@ -268,7 +268,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
       title={t("postula.assisted.title")}
     />
 
-    <div class="mt-6 max-w-3xl space-y-4 text-muted">
+    <div class="mt-6 mx-auto max-w-3xl space-y-4 text-muted">
       {postulaAssisted[lang].map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </section>
@@ -300,7 +300,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
       }
     </ul>
 
-    <p class="mt-5 max-w-3xl text-sm text-muted">{postulaContractNote[lang]}</p>
+    <p class="mt-5 mx-auto max-w-3xl text-sm text-muted">{postulaContractNote[lang]}</p>
 
     <p class="mt-3 font-mono text-xs break-all text-muted">{postulaBaseUrl}</p>
   </section>
@@ -325,7 +325,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
               </span>
               {decision.title[lang]}
             </h3>
-            <p class="mt-2 max-w-3xl text-sm text-muted">{decision.body[lang]}</p>
+            <p class="mt-2 mx-auto max-w-3xl text-sm text-muted">{decision.body[lang]}</p>
           </li>
         ))
       }
@@ -339,7 +339,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
   >
     <SectionTitle id="postula-operacion-title" title={t("postula.ops.title")} />
 
-    <ul class="mt-6 max-w-3xl list-disc space-y-3 pl-5 text-muted marker:text-accent">
+    <ul class="mt-6 mx-auto max-w-3xl list-disc space-y-3 pl-5 text-muted marker:text-accent">
       {postulaOps[lang].map((item) => <li>{item}</li>)}
     </ul>
   </section>
@@ -351,7 +351,7 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
   >
     <SectionTitle id="postula-siguiente-title" title={t("postula.next.title")} />
 
-    <div class="mt-4 max-w-3xl space-y-4 text-muted">
+    <div class="mt-4 mx-auto max-w-3xl space-y-4 text-muted">
       {postulaNext[lang].map((paragraph) => <p>{paragraph}</p>)}
     </div>
 

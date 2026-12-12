@@ -13,7 +13,7 @@ const { id, eyebrow, title, class: className } = Astro.props;
   {
     eyebrow && (
       <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent-2">
-        {eyebrow}
+        <span aria-hidden="true">▶</span> {eyebrow}
       </p>
     )
   }
