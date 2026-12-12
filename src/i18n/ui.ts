@@ -202,7 +202,7 @@ const en: Record<keyof typeof es, string> = {
   "nav.projects": "Projects",
   "nav.education": "Education",
   "nav.contact": "Contact",
-  "nav.cv": "Resume",
+  "nav.cv": "CV",
   "nav.langSwitch": "Español",
 
   "theme.toLight": "Switch to light theme",
@@ -211,7 +211,7 @@ const en: Record<keyof typeof es, string> = {
   "menu.nav": "Main menu",
   "menu.pressStart": "PRESS START DEV",
   "menu.cv.kicker": "Achievement unlocked",
-  "menu.cv.title": "View resume",
+  "menu.cv.title": "View CV",
   "menu.cv.meta": "PDF · A4",
   "menu.score.label": "Applications",
   "menu.score.aria": "Number of applications tracked with Postula",
@@ -288,8 +288,8 @@ const en: Record<keyof typeof es, string> = {
   "contact.github": "GitHub",
   "contact.linkedin": "LinkedIn",
 
-  "cv.meta.title": "Resume · Diego Aguilar",
-  "cv.meta.description": "Resume of Diego Aguilar, junior backend developer.",
+  "cv.meta.title": "CV · Diego Aguilar",
+  "cv.meta.description": "CV of Diego Aguilar, junior backend developer.",
   "cv.print": "Print or save as PDF",
   "cv.download": "Download PDF",
   "cv.note":
