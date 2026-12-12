@@ -9,7 +9,7 @@ import {
 
 /**
  * Base de la API. `PUBLIC_API_URL` es pública por contrato (variable de Vite
- * sin secretos); el respaldo es la URL desplegada de Postula 1.3.0.
+ * sin secretos); el respaldo es la URL desplegada de Postula 1.6.0.
  */
 export const POSTULA_API_URL =
   ((import.meta.env.PUBLIC_API_URL as string | undefined) ?? "").replace(
@@ -18,7 +18,7 @@ export const POSTULA_API_URL =
   ) || "https://postula-gnrq.onrender.com";
 
 /**
- * Cliente tipado contra el contrato 1.3.0 (`types.ts`, generado con
+ * Cliente tipado contra el contrato 1.6.0 (`types.ts`, generado con
  * `npm run api:types`). Dos middlewares:
  *
  * - `onRequest`: adjunta el JWT guardado como Bearer.

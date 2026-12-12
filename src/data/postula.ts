@@ -208,8 +208,8 @@ export const postulaDecisions: PostulaDecision[] = [
       en: "Two-level ownership and 404",
     },
     body: {
-      es: "Toda consulta filtra por el usuario autenticado, y los recursos anidados (contactos y entrevistas) verifican además que la postulación sea suya. Si algo no existe o no es tuyo, la API responde 404: no se filtra la existencia de datos ajenos.",
-      en: "Every query filters by the authenticated user, and nested resources (contacts and interviews) also check that the application belongs to them. If something does not exist or is not yours, the API answers 404: other people's data existence is never leaked.",
+      es: "Toda consulta filtra por el usuario autenticado, y los recursos anidados (contactos, entrevistas, documentos y checklist) verifican además que la postulación sea suya. Si algo no existe o no es tuyo, la API responde 404: no se filtra la existencia de datos ajenos.",
+      en: "Every query filters by the authenticated user, and nested resources (contacts, interviews, documents, and checklist) also check that the application belongs to them. If something does not exist or is not yours, the API answers 404: other people's data existence is never leaked.",
     },
   },
   {
@@ -286,11 +286,11 @@ export const postulaNext: LocalizedList = {
   es: [
     "Esta página documenta la versión 1.6.0 desplegada (25 rutas y 37 operaciones), ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
     "El contador de la home se alimenta de `GET /public/counter`: devuelve el total de postulaciones, o el de una sola cuenta si el servidor fija `COUNTER_USER_EMAIL`. El correo nunca aparece en la respuesta.",
-    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.3.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
+    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.6.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
   ],
   en: [
     "This page documents the deployed 1.6.0 release (25 paths and 37 operations), now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
     "The home counter is fed by `GET /public/counter`: it returns the total number of applications, or that of a single account when the server sets `COUNTER_USER_EMAIL`. The email never appears in the response.",
-    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.3.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
+    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.6.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
   ],
 };
