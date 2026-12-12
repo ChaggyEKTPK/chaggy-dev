@@ -3,10 +3,9 @@
 Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES/EN)
 construido con Astro, React y Tailwind CSS 4.
 
-> **Estado: Fase 4 en curso.** Contenido personal, caso de estudio de Postula (1.3.0)
-> y QA en verde. Sitio **publicado** en `https://chaggy-dev.pages.dev` (10 dic 2026).
-> Pendiente: el CORS en Render para que la demo (Fase 3) funcione
-> desde el sitio publicado; el código ya está en producción.
+> **Estado: todas las fases cerradas.** Contenido personal, caso de estudio
+> de Postula (1.6.0), demo interactiva y QA en verde. Sitio **publicado** en
+> `https://chaggy-dev.pages.dev` (10 dic 2026), sin analítica ni tracking.
 
 ## Stack
 
@@ -172,9 +171,9 @@ fecha y enlace de verificación.
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
-| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.3.0) con arquitectura y decisiones |
-| 3 — Demo de Postula | ⏳ Pendiente | Registro, login y panel con datos reales |
-| 4 — QA y despliegue | 🟡 En curso | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages pendiente de crear la cuenta |
+| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.6.0) con arquitectura y decisiones |
+| 3 — Demo interactiva | ✅ Hecha | Registro, login y panel contra la API real; contador público en la home |
+| 4 — QA y despliegue | ✅ Hecha | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages, sin analítica |
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).
 
@@ -207,8 +206,9 @@ El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
 - Dominio propio: mejora futura opcional; ningún registrador vende dominios sin
   método de pago. Al tenerlo se añade como dominio personalizado y se cambia
   `SITE_URL`.
-- Para la demo de Postula (Fase 3) hay que añadir `https://chaggy-dev.pages.dev` y
-  `http://localhost:4321` a `CORS_ORIGINS` en Render.
+- CORS de Postula: `https://chaggy-dev.pages.dev` ya está en `CORS_ORIGINS`
+  de Render (verificado en producción). `http://localhost:4321` solo hace falta
+  para probar la demo en desarrollo local.
 
 ## API de Postula
 
@@ -220,7 +220,7 @@ verificado, los límites y el flujo de autenticación están en
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/postula-arquitectura-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/postula-arquitectura-light.svg">
-  <img alt="Diagrama de arquitectura: el visitante entra a Cloudflare Pages (Astro estático) y carga la isla demo en React y el contador de la home; ambos llaman a la API de Postula en Render (Express 5, JWT y Zod, CORS por allowlist, con retorno 401 al login), que guarda los datos en PostgreSQL en Neon (5 tablas). GitHub con CI valida cada cambio y al hacer push a main el sitio se redespliega." src="docs/assets/postula-arquitectura-light.svg">
+  <img alt="Diagrama de arquitectura: el visitante entra a Cloudflare Pages (Astro estático) y carga la isla demo en React y el contador de la home; ambos llaman a la API de Postula en Render (Express 5, JWT y Zod, CORS por allowlist, con retorno 401 al login), que guarda los datos en PostgreSQL en Neon (8 tablas). GitHub con CI valida cada cambio y al hacer push a main el sitio se redespliega." src="docs/assets/postula-arquitectura-light.svg">
 </picture>
 
 **En resumen:** el sitio es estático y no tiene backend propio; el navegador

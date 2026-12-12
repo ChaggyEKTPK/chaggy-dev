@@ -84,7 +84,7 @@ en `/proyectos/postula/demo/` y `/en/projects/postula/demo/`.
 Sin eso, el navegador bloquea las llamadas desde el portafolio y la demo
 muestra su estado de error con reintento.
 
-## Fase 4 — QA y despliegue 🟡
+## Fase 4 — QA y despliegue ✅
 
 **Alcance:** pulido y publicación.
 
@@ -98,9 +98,11 @@ muestra su estado de error con reintento.
 - [x] Sitemap y `robots.txt` generados con la URL pública gratuita.
 - [x] `SITE_URL` configurado: `https://chaggy-dev.pages.dev` (Cloudflare Pages Free).
       Dominio propio: mejora futura, requiere método de pago en cualquier registrador.
-- [ ] CORS de Postula con el origen público (añadir `https://chaggy-dev.pages.dev`
-      y `http://localhost:4321` a `CORS_ORIGINS` en Render; lo hace Diego).
-- [ ] Analítica solo si se decide y se documenta (Fase 0 no incluye ninguna).
+- [x] CORS de Postula con el origen público: `https://chaggy-dev.pages.dev`
+      añadido a `CORS_ORIGINS` en Render y verificado en producción
+      (preflight 204). `http://localhost:4321` queda solo para desarrollo local.
+- [x] Analítica: decidido **sin tracking**. El sitio no incluye ninguna
+      herramienta de analítica, por privacidad y simplicidad.
 - [x] Verificación completa en verde y despliegue realizado con aprobación de Diego:
       cuenta y proyecto de Cloudflare Pages creados el 10 dic 2026 y
       `https://chaggy-dev.pages.dev` en línea (verificado: home, rutas, sitemap,

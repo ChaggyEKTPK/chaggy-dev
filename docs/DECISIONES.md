@@ -432,3 +432,24 @@ se titula «AI-assisted development».
 **Alternativa descartada:** Listar herramientas comerciales concretas.
 Quedan obsoletas rápido y suenan a publicidad; MCP, harness y `AGENTS.md` ya
 describen el método sin marca.
+
+## 29. El contrato sincronizado es la 1.6.0 y la analítica se descarta
+
+**Decisión:** El caso de estudio, `docs/POSTULA-API.md` y los tipos del cliente
+documentan la API **1.6.0 realmente desplegada** en Render (25 rutas, 37
+operaciones), verificada contra `GET /openapi.json` el 11 dic 2026. El repo de
+Postula avanzó por su cuenta (documentos y checklist por postulación,
+importación y búsqueda de vacantes, y el contador público de la Fase 3), así
+que el portafolio se resincroniza contra el contrato vivo en vez de afirmar
+versiones viejas. La Fase 4 se cierra además con decisión explícita: **sin
+analítica ni tracking**, ni siquiera herramientas sin cookies.
+
+**Motivo:** Documentar una versión que producción ya superó induce a error a
+quien lea el caso de estudio o reuse los tipos. Y un portafolio personal no
+necesita medir visitas para cumplir su objetivo; cada script de terceros es
+superficie innecesaria.
+
+**Alternativa descartada:** Mantener la 1.3.0 «porque era la verificada al
+escribir la página» y añadir analítica gratuita «por si acaso». Ambas
+decisiones se revisan contra evidencia (OpenAPI vivo) y contra el propósito
+del sitio, no por inercia.

@@ -333,6 +333,213 @@ export interface paths {
         patch: operations["updateInterview"];
         trace?: never;
     };
+    "/applications/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Listar documentos de la postulación
+         * @description Documentos de la postulación asistida, del más antiguo al más nuevo.
+         *     La paginación es keyset: envía `nextCursor` en `cursor`.
+         */
+        get: operations["listDocuments"];
+        put?: never;
+        /**
+         * Crear un documento asistido
+         * @description Crea un documento (`cv`, `carta` u `otro`). Si no envías `contenido`,
+         *     el servidor genera una plantilla determinista con los datos guardados
+         *     de la postulación (y la descripción de la vacante si vino de una
+         *     importación); los huecos personales quedan como marcadores para
+         *     editar. Sin `titulo`, se deriva del tipo y el puesto/empresa.
+         */
+        post: operations["createDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{id}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar un documento */
+        delete: operations["deleteDocument"];
+        options?: never;
+        head?: never;
+        /**
+         * Editar un documento
+         * @description Actualiza `titulo` y/o `contenido`. El `tipo` no se edita; para otro tipo se crea otro documento.
+         */
+        patch: operations["updateDocument"];
+        trace?: never;
+    };
+    "/applications/{id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Listar el checklist de la postulación
+         * @description Pasos completos de la postulación, ordenados por `orden`. Sin
+         *     paginación: un checklist humano es corto y se devuelve entero.
+         */
+        get: operations["listChecklistItems"];
+        put?: never;
+        /**
+         * Agregar un paso al checklist
+         * @description Sin `orden`, el paso se agrega al final.
+         */
+        post: operations["createChecklistItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{id}/checklist/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del paso del checklist. */
+                itemId: components["parameters"]["ChecklistItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar un paso del checklist */
+        delete: operations["deleteChecklistItem"];
+        options?: never;
+        head?: never;
+        /**
+         * Editar un paso del checklist
+         * @description Actualiza `texto`, `completado` y/o `orden` (al menos un campo).
+         */
+        patch: operations["updateChecklistItem"];
+        trace?: never;
+    };
+    "/job-postings/import-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar una vacante por URL
+         * @description Descarga la página pública indicada (con guardas anti-SSRF: solo
+         *     http/https sin credenciales, host con DNS público, redirects
+         *     revalidados, timeout de 8 s y tope de 512 KB), extrae título,
+         *     empresa, modalidad, salario y descripción desde JSON-LD u OpenGraph
+         *     y guarda el borrador. Reimportar la misma URL actualiza el borrador
+         *     existente (`200`) en vez de duplicarlo. Los portales que exigen
+         *     JavaScript o bloquean bots pueden responder `422`.
+         */
+        post: operations["importJobPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-postings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar vacantes importadas
+         * @description Borradores importados del usuario, del más reciente al más antiguo,
+         *     con filtros opcionales. La paginación es keyset: envía `nextCursor`
+         *     en `cursor` para obtener la página siguiente.
+         */
+        get: operations["listJobPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-postings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la vacante importada. */
+                id: components["parameters"]["JobPostingId"];
+            };
+            cookie?: never;
+        };
+        /** Obtener una vacante importada */
+        get: operations["getJobPosting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-postings/{id}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la vacante importada. */
+                id: components["parameters"]["JobPostingId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convertir una vacante en postulación
+         * @description Crea la postulación desde el borrador importado (título→puesto,
+         *     empresa, URL final de la vacante, modalidad, ubicación, salario) con
+         *     estado inicial `guardada` y su evento de historial. Si el borrador
+         *     no trae empresa, se usa el host de la URL. Convertir dos veces no
+         *     duplica: la segunda respuesta es `200` con la misma postulación.
+         */
+        post: operations["convertJobPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/stats": {
         parameters: {
             query?: never;
@@ -478,6 +685,11 @@ export interface components {
             notas: string | null;
             /** Format: date */
             aplicado_en: string | null;
+            /**
+             * Format: uuid
+             * @description Borrador importado del que nació esta postulación, o `null` si se creó a mano.
+             */
+            job_posting_id: string | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -717,6 +929,129 @@ export interface components {
             /** @description Detalle opcional, por ejemplo los errores de validación de Zod. */
             details?: unknown;
         };
+        JobPosting: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            user_id: string;
+            /**
+             * Format: uri
+             * @description URL normalizada indicada por el cliente (sin fragmento).
+             */
+            url: string;
+            /**
+             * Format: uri
+             * @description URL final tras seguir los redirects.
+             */
+            final_url: string | null;
+            title: string;
+            company: string | null;
+            location: string | null;
+            /** @enum {string|null} */
+            modality: "remoto" | "hibrido" | "presencial" | null;
+            employment_type: string | null;
+            description: string | null;
+            salary_min: number | null;
+            salary_max: number | null;
+            currency: string | null;
+            /** Format: date-time */
+            posted_at: string | null;
+            /**
+             * @description Fuente de datos usada al extraer la vacante.
+             * @enum {string}
+             */
+            origin: "json-ld" | "open-graph";
+            /**
+             * Format: date-time
+             * @description Cuándo se convirtió en postulación, o `null` si sigue siendo borrador.
+             */
+            converted_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        JobPostingImport: {
+            /**
+             * Format: uri
+             * @description URL pública http/https de la vacante, sin credenciales.
+             */
+            url: string;
+        };
+        JobPostingResponse: {
+            jobPosting: components["schemas"]["JobPosting"];
+        };
+        JobPostingList: {
+            jobPostings: components["schemas"]["JobPosting"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
+        };
+        Document: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            application_id: string;
+            /** @enum {string} */
+            tipo: "cv" | "carta" | "otro";
+            titulo: string;
+            contenido: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DocumentCreate: {
+            /**
+             * @default otro
+             * @enum {string}
+             */
+            tipo: "cv" | "carta" | "otro";
+            /** @description Si se omite, se deriva del tipo y la postulación. */
+            titulo?: string;
+            /** @description Si se omite, el servidor genera la plantilla del tipo. */
+            contenido?: string;
+        };
+        DocumentUpdate: {
+            titulo?: string;
+            contenido?: string;
+        };
+        DocumentResponse: {
+            document: components["schemas"]["Document"];
+        };
+        DocumentList: {
+            documents: components["schemas"]["Document"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
+        };
+        ChecklistItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            application_id: string;
+            texto: string;
+            completado: boolean;
+            orden: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ChecklistCreate: {
+            texto: string;
+            /** @description Si se omite, el paso va al final. */
+            orden?: number;
+        };
+        ChecklistUpdate: {
+            texto?: string;
+            completado?: boolean;
+            orden?: number;
+        };
+        ChecklistItemResponse: {
+            item: components["schemas"]["ChecklistItem"];
+        };
+        ChecklistList: {
+            checklistItems: components["schemas"]["ChecklistItem"][];
+        };
     };
     responses: {
         /** @description Datos de entrada inválidos. */
@@ -803,6 +1138,34 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description El contenido recibido no se puede procesar (por ejemplo, la página no trae una vacante reconocible). */
+        Unprocessable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "No se encontró información de vacante en la URL"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description No se pudo obtener el recurso externo (descarga fallida, timeout o respuesta de error del sitio). */
+        BadGateway: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "No se pudo descargar la URL indicada"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
     parameters: {
         /** @description UUID de la postulación. */
@@ -811,6 +1174,12 @@ export interface components {
         ContactId: string;
         /** @description UUID de la entrevista. */
         InterviewId: string;
+        /** @description UUID de la vacante importada. */
+        JobPostingId: string;
+        /** @description UUID del documento. */
+        DocumentId: string;
+        /** @description UUID del paso del checklist. */
+        ChecklistItemId: string;
         /** @description Tamaño de página (1 a 200). */
         PaginationLimit: number;
         /** @description Cursor opaco devuelto en `nextCursor`. */
@@ -1597,6 +1966,437 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDocuments: {
+        parameters: {
+            query?: {
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de documentos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCreate"];
+            };
+        };
+        responses: {
+            /** @description Documento creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Documento eliminado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Documento actualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listChecklistItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Checklist completo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createChecklistItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "texto": "Enviar segunda carta de seguimiento"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ChecklistCreate"];
+            };
+        };
+        responses: {
+            /** @description Paso creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteChecklistItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del paso del checklist. */
+                itemId: components["parameters"]["ChecklistItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paso eliminado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateChecklistItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del paso del checklist. */
+                itemId: components["parameters"]["ChecklistItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "completado": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["ChecklistUpdate"];
+            };
+        };
+        responses: {
+            /** @description Paso actualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    importJobPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "url": "https://empleos.example.com/vacantes/123"
+                 *     }
+                 */
+                "application/json": components["schemas"]["JobPostingImport"];
+            };
+        };
+        responses: {
+            /** @description Borrador actualizado (la URL ya estaba importada). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Borrador creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "jobPosting": {
+                     *         "id": "22222222-2222-4222-8222-222222222222",
+                     *         "user_id": "11111111-1111-4111-8111-111111111111",
+                     *         "url": "https://empleos.example.com/vacantes/123",
+                     *         "final_url": "https://empleos.example.com/vacantes/123",
+                     *         "title": "Backend Developer",
+                     *         "company": "Acme",
+                     *         "location": "CDMX",
+                     *         "modality": "remoto",
+                     *         "employment_type": "FULL_TIME",
+                     *         "description": "Buscamos backend con Node.",
+                     *         "salary_min": 40000,
+                     *         "salary_max": 60000,
+                     *         "currency": "MXN",
+                     *         "posted_at": "2026-12-01T00:00:00.000Z",
+                     *         "origin": "json-ld",
+                     *         "converted_at": null,
+                     *         "created_at": "2026-12-11T12:00:00.000Z",
+                     *         "updated_at": "2026-12-11T12:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            502: components["responses"]["BadGateway"];
+        };
+    };
+    listJobPostings: {
+        parameters: {
+            query?: {
+                /** @description Texto libre buscado en título, empresa y descripción. */
+                q?: string;
+                /** @description Búsqueda parcial por empresa. */
+                empresa?: string;
+                /** @description Filtra por modalidad detectada al importar. */
+                modalidad?: "remoto" | "hibrido" | "presencial";
+                /** @description Búsqueda parcial por ubicación. */
+                ubicacion?: string;
+                /** @description Fecha mínima de importación (`YYYY-MM-DD`). */
+                desde?: string;
+                /** @description Fecha máxima de importación (`YYYY-MM-DD`). */
+                hasta?: string;
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de vacantes importadas. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getJobPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la vacante importada. */
+                id: components["parameters"]["JobPostingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Borrador de vacante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    convertJobPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la vacante importada. */
+                id: components["parameters"]["JobPostingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El borrador ya estaba convertido; se devuelve la postulación existente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+            /** @description Postulación creada desde el borrador. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "application": {
+                     *         "id": "33333333-3333-4333-8333-333333333333",
+                     *         "empresa": "Acme",
+                     *         "puesto": "Backend Developer",
+                     *         "url": "https://empleos.example.com/vacantes/123",
+                     *         "modalidad": "remoto",
+                     *         "ubicacion": "CDMX",
+                     *         "salario_min": 40000,
+                     *         "salario_max": 60000,
+                     *         "moneda": "MXN",
+                     *         "estado": "guardada",
+                     *         "fuente": "Importada por URL",
+                     *         "notas": "Buscamos backend con Node.",
+                     *         "aplicado_en": null,
+                     *         "job_posting_id": "22222222-2222-4222-8222-222222222222",
+                     *         "created_at": "2026-12-11T12:00:00.000Z",
+                     *         "updated_at": "2026-12-11T12:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };

@@ -4,16 +4,17 @@ Contrato verificado contra el OpenAPI desplegado:
 
 - Base URL: `https://postula-gnrq.onrender.com`
 - Especificación: `https://postula-gnrq.onrender.com/openapi.json`
-- OpenAPI 3.1.0, versión `1.3.0`.
+- OpenAPI 3.1.0, versión `1.6.0`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-> **Alcance de este contrato:** es la versión **1.3.0 desplegada**, que es la
+> **Alcance de este contrato:** es la versión **1.6.0 desplegada**, que es la
 > que documenta el caso de estudio de la Fase 2, sincronizada con el
 > repositorio de Postula (incluye `DELETE /me`, el historial de estados
-> `GET /applications/{id}/events` y el contador público
+> `GET /applications/{id}/events`, documentos y checklist por postulación,
+> la importación y búsqueda de vacantes, y el contador público
 > `GET /public/counter`).
 
-## Rutas (17 paths, 25 operaciones)
+## Rutas (25 paths, 37 operaciones)
 
 | Método | Ruta | Auth | Respuestas documentadas |
 | --- | --- | --- | --- |
@@ -39,6 +40,18 @@ Contrato verificado contra el OpenAPI desplegado:
 | POST | `/applications/{id}/interviews` | JWT | 201, 400, 401, 404 |
 | PATCH | `/applications/{id}/interviews/{interviewId}` | JWT | 200, 400, 401, 404 |
 | DELETE | `/applications/{id}/interviews/{interviewId}` | JWT | 204, 401, 404 |
+| GET | `/applications/{id}/documents` | JWT | 200, 400, 401, 404 |
+| POST | `/applications/{id}/documents` | JWT | 201, 400, 401, 403, 404 |
+| PATCH | `/applications/{id}/documents/{documentId}` | JWT | 200, 400, 401, 404 |
+| DELETE | `/applications/{id}/documents/{documentId}` | JWT | 204, 401, 404 |
+| GET | `/applications/{id}/checklist` | JWT | 200, 401, 404 |
+| POST | `/applications/{id}/checklist` | JWT | 201, 400, 401, 403, 404 |
+| PATCH | `/applications/{id}/checklist/{itemId}` | JWT | 200, 400, 401, 404 |
+| DELETE | `/applications/{id}/checklist/{itemId}` | JWT | 204, 401, 404 |
+| POST | `/job-postings/import-url` | JWT | 200, 201, 400, 401, 403, 422, 502 |
+| GET | `/job-postings` | JWT | 200, 400, 401 |
+| GET | `/job-postings/{id}` | JWT | 200, 401, 404 |
+| POST | `/job-postings/{id}/applications` | JWT | 200, 201, 400, 401, 403, 404 |
 | GET | `/stats` | JWT | 200, 401 |
 | GET | `/public/stats` | Pública | 200, 429 |
 | GET | `/public/counter` | Pública | 200, 429 |
