@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   postulaArchitecture,
+  postulaAssisted,
   postulaContext,
   postulaContract,
   postulaDecisions,
@@ -26,6 +27,7 @@ function expectLocalizedList(list: Record<Lang, string[]>, minItems: number) {
 describe("caso de estudio de Postula", () => {
   it("tiene textos completos en ambos idiomas", () => {
     expectLocalizedList(postulaContext, 2);
+    expectLocalizedList(postulaAssisted, 3);
     expectLocalizedList(postulaArchitecture, 3);
     expectLocalizedList(postulaOps, 4);
     expectLocalizedList(postulaNext, 2);

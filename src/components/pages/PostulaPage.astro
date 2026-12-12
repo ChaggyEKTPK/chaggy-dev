@@ -4,6 +4,7 @@ import ExternalLink from "@/components/ui/ExternalLink.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import {
   postulaArchitecture,
+  postulaAssisted,
   postulaBaseUrl,
   postulaContext,
   postulaContract,
@@ -254,6 +255,22 @@ const project = profile.projects.find((item) => item.slug === "postula")!;
         ))
       }
     </ul>
+  </section>
+
+
+  <section
+    id="asistida"
+    aria-labelledby="postula-asistida-title"
+    class="section-shell py-12"
+  >
+    <SectionTitle
+      id="postula-asistida-title"
+      title={t("postula.assisted.title")}
+    />
+
+    <div class="mt-6 max-w-3xl space-y-4 text-muted">
+      {postulaAssisted[lang].map((paragraph) => <p>{paragraph}</p>)}
+    </div>
   </section>
 
   <section

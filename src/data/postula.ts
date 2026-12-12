@@ -95,6 +95,24 @@ export interface PostulaContractGroup {
 }
 
 /** Las 37 operaciones del OpenAPI 1.6.0 desplegado, agrupadas por recurso. */
+/**
+ * Postulación asistida (1.6.0): documentos con plantillas del servidor,
+ * checklist por postulación e importación de vacantes con protecciones
+ * anti-SSRF. Sin IA: las plantillas se rellenan con datos ya guardados.
+ */
+export const postulaAssisted: LocalizedList = {
+  es: [
+    "Cada postulación puede llevar documentos generados en el servidor (CV, carta de presentación u otro): al crearlos, la API rellena una plantilla determinista con los datos ya guardados —empresa, puesto, modalidad y el extracto de la vacante importada— sin usar IA ni inventar experiencia. Lo que falta queda marcado con huecos como «[Completa: …]» para que la persona lo revise y complete; después puede editar el título y el contenido. En la cuenta demo el tope es de 5 documentos por postulación.",
+    "El checklist convierte el seguimiento en pasos concretos por postulación: crearlos, marcarlos como completados y borrarlos, siempre dentro de la cuenta dueña de la postulación. En la demo caben hasta 20 ítems por postulación. Documentos y checklist son recursos anidados con propiedad en dos niveles: si la postulación no es tuya, la API responde 404 y no revela que exista.",
+    "Las vacantes se importan desde una URL pública sin ejecutar el JavaScript de la página: el servidor descarga el HTML con protecciones anti-SSRF —solo http/https sin credenciales embebidas, resolución DNS rechazando cualquier IP privada, de loopback o reservada, redirecciones manuales revalidadas (máx. 3), timeout de 8 segundos y tope de 512 KB— y extrae el título con JSON-LD `JobPosting`, OpenGraph o el `<title>`; si no encuentra título, responde 422. La ventana residual de DNS rebinding queda reconocida en el código. La vacante guardada (máx. 20 en la demo) se convierte en postulación con un clic, sin duplicar si ya estaba convertida.",
+  ],
+  en: [
+    "Each application can carry server-generated documents (résumé, cover letter, or other): when creating them, the API fills a deterministic template with already stored data — company, role, modality, and the imported posting excerpt — without using AI or inventing experience. Whatever is missing is flagged with gaps like “[Completa: …]” for the person to review and complete; the title and content can then be edited. On the demo account the limit is 5 documents per application.",
+    "The checklist turns follow-up into concrete steps per application: create them, mark them as completed, and delete them, always within the account that owns the application. The demo allows up to 20 items per application. Documents and checklist are nested resources with two-level ownership: if the application is not yours, the API answers 404 and does not reveal it exists.",
+    "Job postings are imported from a public URL without running the page's JavaScript: the server downloads the HTML with anti-SSRF protections — http/https only with no embedded credentials, DNS resolution rejecting any private, loopback, or reserved IP, re-validated manual redirects (max. 3), an 8-second timeout, and a 512 KB cap — and extracts the title from JSON-LD `JobPosting`, OpenGraph, or the `<title>`; if it finds no title, it answers 422. The residual DNS-rebinding window is acknowledged in the code. The stored posting (max. 20 on the demo) converts into an application with one click, without duplicating if it was already converted.",
+  ],
+};
+
 export const postulaContract: PostulaContractGroup[] = [
   {
     title: { es: "Salud", en: "Health" },
@@ -246,12 +264,12 @@ export const postulaDecisions: PostulaDecision[] = [
 
 export const postulaArchitecture: LocalizedList = {
   es: [
-    "La aplicación Express separa `app.ts` (montaje de rutas, middlewares y errores) de `server.ts` (apertura del puerto y apagado limpio): los tests pueden importar la app sin escuchar en un puerto real. Cada recurso vive en su módulo (`auth`, `applications`, `contacts`, `interviews`, `stats`) con rutas finas y un servicio con la lógica.",
+    "La aplicación Express separa `app.ts` (montaje de rutas, middlewares y errores) de `server.ts` (apertura del puerto y apagado limpio): los tests pueden importar la app sin escuchar en un puerto real. Cada recurso vive en su módulo (`auth`, `applications`, `contacts`, `interviews`, `documents`, `checklist`, `job-postings`, `stats`) con rutas finas y un servicio con la lógica.",
     "Antes de llegar a la lógica, cada petición pasa por Helmet, CORS con allowlist, límite de tamaño de JSON, rate limiting en auth, validación Zod de variables de entorno y de cada esquema. Cada respuesta lleva `X-Request-Id` y los logs JSON con `pino` redactan credenciales.",
     "Los datos viven en PostgreSQL (Neon en producción) con migraciones SQL propias mediante un runner casero que guarda checksums en `schema_migrations`. La API corre en Render; el arranque en frío tras inactividad puede tardar, y los chequeos `/health` y `/ready` existen para distinguir «proceso vivo» de «base disponible».",
   ],
   en: [
-    "The Express application separates `app.ts` (route mounting, middleware, and errors) from `server.ts` (port binding and graceful shutdown): tests can import the app without listening on a real port. Each resource lives in its own module (`auth`, `applications`, `contacts`, `interviews`, `stats`) with thin routes and a service holding the logic.",
+    "The Express application separates `app.ts` (route mounting, middleware, and errors) from `server.ts` (port binding and graceful shutdown): tests can import the app without listening on a real port. Each resource lives in its own module (`auth`, `applications`, `contacts`, `interviews`, `documents`, `checklist`, `job-postings`, `stats`) with thin routes and a service holding the logic.",
     "Before reaching the logic, every request passes Helmet, allowlist CORS, a JSON body size limit, rate limiting on auth, and Zod validation of environment variables and each schema. Every response carries `X-Request-Id`, and JSON logs via `pino` redact credentials.",
     "Data lives in PostgreSQL (Neon in production) with hand-written SQL migrations run by a small custom runner that stores checksums in `schema_migrations`. The API runs on Render; a cold start after inactivity can take a while, and the `/health` and `/ready` checks exist to tell «process alive» from «database available» apart.",
   ],
@@ -264,7 +282,7 @@ export const postulaDiagramAlt: Localized = {
 
 export const postulaContractNote: Localized = {
   es: "Resumen verificado contra el OpenAPI desplegado (25 rutas y 37 operaciones). El detalle completo —respuestas, esquemas, autenticación y límites— está en `docs/POSTULA-API.md` de este repositorio y en la especificación enlazada arriba.",
-  en: "Summary verified against the deployed OpenAPI (17 paths and 25 operations). The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
+  en: "Summary verified against the deployed OpenAPI (25 paths and 37 operations). The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
 };
 
 export const postulaOps: LocalizedList = {
