@@ -371,6 +371,23 @@ export default function AccountPanel({
         </button>
       </div>
 
+      {isDemo && (
+        <div className="mt-6 space-y-2 border-t border-border pt-5">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.account.passwordTitle")}
+          </p>
+          <p className="text-sm text-muted">
+            {t("demo.account.passwordDemoNote")}
+          </p>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+            {t("demo.account.deleteTitle")}
+          </p>
+          <p className="text-sm text-muted">
+            {t("demo.account.deleteDemoNote")}
+          </p>
+        </div>
+      )}
+
       {!isDemo && (
         <>
           <form

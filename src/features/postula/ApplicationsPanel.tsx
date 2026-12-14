@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -643,6 +643,11 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
     void queryClient.invalidateQueries({ queryKey: ["postula", "stats"] });
   };
 
+  // Llave de idempotencia estable por intento de alta: si la respuesta se
+  // pierde y se reenvía el mismo formulario, la API devuelve la postulación
+  // ya creada (200) sin duplicar. Se regenera tras cada alta exitosa.
+  const createIdempotencyKey = useRef(crypto.randomUUID());
+
   const createApplication = useMutation({
     mutationFn: async (values: CreateValues) => {
       const { data, error, response } = await api.POST("/applications", {
@@ -664,6 +669,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           ...(values.notas ? { notas: values.notas } : {}),
           ...(values.aplicado_en ? { aplicado_en: values.aplicado_en } : {}),
         },
+        headers: { "Idempotency-Key": createIdempotencyKey.current },
       });
       if (error || !data) {
         throw new Error(
@@ -675,6 +681,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       return data.application;
     },
     onSuccess: () => {
+      createIdempotencyKey.current = crypto.randomUUID();
       createForm.reset();
       invalidate();
     },

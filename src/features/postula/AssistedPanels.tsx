@@ -348,6 +348,120 @@ const DOCUMENT_TYPE_KEYS: Record<DocumentTipo, UIKey> = {
  * desde una plantilla con los datos guardados (sin IA). Se pueden ver el
  * contenido, editar título/contenido y borrar.
  */
+/**
+ * Versiones anteriores de un documento (Fase 7): cada edición guarda una
+ * copia; restaurar una versión reemplaza el contenido actual (la API crea
+ * a su vez una versión nueva con el contenido sustituido).
+ */
+function DocumentVersions({
+  applicationId,
+  documentId,
+  lang,
+}: {
+  applicationId: string;
+  documentId: string;
+  lang: Lang;
+}) {
+  const t = useTranslations(lang);
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const queryKey = ["postula", "document-versions", applicationId, documentId] as const;
+  const versions = useQuery({
+    queryKey,
+    enabled: open,
+    queryFn: async () => {
+      const { data, error, response } = await api.GET(
+        "/applications/{id}/documents/{documentId}/versions",
+        { params: { path: { id: applicationId, documentId } } },
+      );
+      if (error) throw new Error(apiErrorText(response.status, error, t));
+      return data.versions;
+    },
+  });
+
+  const restore = useMutation({
+    mutationFn: (versionId: string) =>
+      api.POST(
+        "/applications/{id}/documents/{documentId}/versions/{versionId}/restore",
+        { params: { path: { id: applicationId, documentId, versionId } } },
+      ),
+    onSuccess: ({ error, response }) => {
+      if (error) {
+        setServerError(apiErrorText(response.status, error, t));
+        return;
+      }
+      setServerError(null);
+      queryClient.invalidateQueries({
+        queryKey: ["postula", "documents", applicationId],
+      });
+      queryClient.invalidateQueries({ queryKey });
+    },
+    onError: () => setServerError(t("demo.auth.genericError")),
+  });
+
+  return (
+    <details
+      className="mt-2"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+        {t("demo.documents.versions")}
+      </summary>
+      {open && (
+        <div className="mt-2">
+          <QueryStates
+            isPending={versions.isPending}
+            isError={versions.isError}
+            onRetry={() => versions.refetch()}
+            t={t}
+          />
+          {versions.data && versions.data.length === 0 && (
+            <p className="text-sm text-muted">
+              {t("demo.documents.versionsEmpty")}
+            </p>
+          )}
+          {versions.data && versions.data.length > 0 && (
+            <ul className="space-y-2">
+              {versions.data.map((version) => (
+                <li
+                  key={version.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
+                >
+                  <span className="min-w-0 text-sm text-text">
+                    <span className="truncate font-semibold">{version.titulo}</span>{" "}
+                    <span className="font-mono text-xs text-muted">
+                      {formatDateTime(version.created_at, lang)}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+                    disabled={restore.isPending}
+                    onClick={() => {
+                      if (window.confirm(t("demo.documents.restoreConfirm"))) {
+                        restore.mutate(version.id);
+                      }
+                    }}
+                  >
+                    {t("demo.documents.restore")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {serverError && (
+            <p className="mt-2 text-sm text-accent" role="alert">
+              {serverError}
+            </p>
+          )}
+        </div>
+      )}
+    </details>
+  );
+}
+
 export function DocumentsPanel({
   applicationId,
   lang,
@@ -612,6 +726,11 @@ export function DocumentsPanel({
                   </pre>
                 </details>
               )}
+              <DocumentVersions
+                applicationId={applicationId}
+                documentId={doc.id}
+                lang={lang}
+              />
             </li>
           ))}
         </ul>
