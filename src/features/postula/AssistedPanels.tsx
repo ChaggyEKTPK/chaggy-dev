@@ -32,7 +32,7 @@ const smallDangerClass =
   "rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent disabled:opacity-50";
 
 /** Errores de la demo: 403 = límite de la cuenta demo; 422 = sin título legible. */
-function apiErrorText(
+export function apiErrorText(
   status: number | undefined,
   error: unknown,
   t: Translate,

@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { z } from "zod";
 
+import AccountPanel from "./AccountPanel";
 import { api, messageFromApiError } from "./client";
 import {
   ApplicationDetailPanel,
@@ -750,6 +751,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
   return (
     <div className="space-y-6">
       <SessionBar email={me.data?.email} onLogout={onLogout} t={t} />
+
+      <AccountPanel email={me.data?.email} lang={lang} onLogout={onLogout} />
 
       {stats.data && <StatsCards stats={stats.data} t={t} />}
 

@@ -46,3 +46,14 @@ export function clearToken(): void {
 export function resolveDemoView(token: string | null): "auth" | "panel" {
   return token ? "panel" : "auth";
 }
+
+/**
+ * ¿Es una cuenta de demostración? Se detecta por el sufijo del correo
+ * (`@demo.postula.local`). Es solo cosmético (decisión 31): el backend
+ * sigue siendo la autoridad y rechaza con 403 las acciones sensibles.
+ */
+export function isDemoAccountEmail(
+  email: string | null | undefined,
+): boolean {
+  return (email ?? "").trim().toLowerCase().endsWith("@demo.postula.local");
+}

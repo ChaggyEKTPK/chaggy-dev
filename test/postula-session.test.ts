@@ -6,6 +6,7 @@ import {
 } from "@/features/postula/client";
 import {
   clearToken,
+  isDemoAccountEmail,
   getToken,
   resolveDemoView,
   SESSION_EXPIRED_EVENT,
@@ -31,6 +32,17 @@ describe("sesión de la demo", () => {
 
     expect(getToken()).toBeNull();
     expect(window.sessionStorage.getItem(TOKEN_KEY)).toBeNull();
+  });
+
+  it("isDemoAccountEmail detecta el sufijo demo sin importar mayúsculas", () => {
+    expect(isDemoAccountEmail("entrevista@demo.postula.local")).toBe(true);
+    expect(isDemoAccountEmail("Entrevista@DEMO.POSTULA.LOCAL")).toBe(true);
+    expect(isDemoAccountEmail("  demo@demo.postula.local  ")).toBe(true);
+    expect(isDemoAccountEmail("diego@correo.dev")).toBe(false);
+    expect(isDemoAccountEmail("demo")).toBe(false);
+    expect(isDemoAccountEmail("")).toBe(false);
+    expect(isDemoAccountEmail(null)).toBe(false);
+    expect(isDemoAccountEmail(undefined)).toBe(false);
   });
 
   it("resolveDemoView elige panel solo con token", () => {
