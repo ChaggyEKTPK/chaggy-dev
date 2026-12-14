@@ -6,6 +6,8 @@ construido con Astro, React y Tailwind CSS 4.
 > **Estado: todas las fases cerradas.** Contenido personal, caso de estudio
 > de Postula (1.6.0), demo interactiva y QA en verde. Sitio **publicado** en
 > `https://chaggy-dev.pages.dev` (10 dic 2026), sin analítica ni tracking.
+>
+> Actualizado el 13 dic 2026. La demo cubre las 37 operaciones de la API.
 
 ## Stack
 
@@ -55,13 +57,13 @@ la caché de Playwright (`~/.cache/ms-playwright`), sin añadir Playwright al
 proyecto:
 
 ```sh
-BIN="$HOME/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell"
+BIN="$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell"
 "$BIN" --headless --no-sandbox --disable-gpu --hide-scrollbars \
   --virtual-time-budget=3000 --no-pdf-header-footer \
   --print-to-pdf="$PWD/public/cv/diego-aguilar-cv-es.pdf" http://127.0.0.1:4322/cv
 ```
 
-La impresión usa `@page { size: A4; margin: 0 }` y un relleno interno de 14 mm en
+La impresión usa `@page { size: A4; margin: 0 }` y un relleno interno de 10 mm en
 `.cv-sheet`: con margen de página el contenido se recortaba por la derecha.
 
 Verificación completa antes de cerrar una fase:
@@ -86,18 +88,19 @@ npm run check && npm test && npm run build
 │   │   ├── cards/               # ProjectCard y CertificationCard
 │   │   ├── layout/              # Header y Footer
 │   │   ├── pages/               # HomePage, AboutPage, ProjectsPage,
-│   │   │                        # EducationPage y CvPage
+│   │   │                        # EducationPage, PostulaPage,
+│   │   │                        # PostulaDemoPage y CvPage
 │   │   ├── sections/            # GameMenu, habilidades, certificaciones,
 │   │   │                        # contacto
 │   │   └── ui/                  # Button, Badge, SectionTitle,
-│   │                              # ExternalLink y SocialLinks
+│   │                              # ExternalLink, SocialLinks y AchievementCard
 │   ├── data/profile.ts          # Fuente única del contenido personal
-│   ├── features/postula/        # types.ts generado desde OpenAPI
+│   ├── features/postula/        # cliente tipado, sesión en el navegador, paneles de la demo y types.ts generado
 │   ├── i18n/                    # Diccionario ES/EN y helpers de rutas
 │   ├── layouts/                 # BaseLayout con head, hreflang y skip-link
 │   ├── lib/                     # format.ts, routes.ts y routes-data.ts
 │   ├── pages/                   # Rutas finas: index, sobre-mi, proyectos,
-│   │                            # formacion, cv, 404 y sus versiones /en/
+│   │                            # formacion, proyectos/postula y proyectos/postula/demo, cv, 404 y sus versiones /en/
 │   └── styles/global.css        # Tailwind 4, tokens @theme y temas
 ├── test/                        # Tests de Vitest + setup de jest-dom
 ├── astro.config.mjs             # site, i18n, integraciones y Vite
@@ -113,7 +116,7 @@ npm run check && npm test && npm run build
 - Las rutas son finas y delegan en componentes compartidos: `src/pages/index.astro`
   y `src/pages/en/index.astro` solo renderizan `HomePage` con su `lang`.
 - Los slugs traducidos viven en `src/lib/routes.ts`: `/sobre-mi` ↔ `/en/about`,
-  `/proyectos` ↔ `/en/projects`, `/formacion` ↔ `/en/education` y `/cv` ↔
+  `/proyectos` ↔ `/en/projects`, `/formacion` ↔ `/en/education`, `/proyectos/postula` ↔ `/en/projects/postula`, `/proyectos/postula/demo` ↔ `/en/projects/postula/demo` y `/cv` ↔
   `/en/cv`. `BaseLayout` y el selector de idioma usan ese mapa para canonical,
   hreflang y el cambio de idioma.
 - `BaseLayout` genera canonical, `hreflang` es/en/x-default y metadatos OG.
@@ -133,10 +136,10 @@ fecha y enlace de verificación.
 
 `/` y `/en/` son una única pantalla de menú, sin secciones apiladas debajo:
 
-- HUD superior (`CHAGGY // v1.0` y ubicación), nombre en Press Start 2P, línea
+- Contador superior tipo marcador (`.score-box`): número de postulaciones arriba y «Postulaciones» debajo, en vivo desde `GET /public/counter`. Nombre en Press Start 2P, línea
   `· dev ·`, titular y el detalle decorativo «PRESS START DEV».
-- Cuatro accesos reales —Sobre mí, Proyectos, Formación y Contacto— y una
-  tarjeta de «logro desbloqueado» que lleva al CV. No hay anclas internas: cada
+- Cuatro accesos reales —Sobre mí, Proyectos, Formación y Contacto— y dos
+  tarjetas de «logro desbloqueado»: el CV (trofeo) y la Demo Postula (estrella). No hay anclas internas: cada
   opción abre su página.
 - Las opciones no llevan caja: muestran `▶` al pasar el ratón o al enfocar con
   teclado, y el foco visible mantiene el contraste.
@@ -172,7 +175,7 @@ fecha y enlace de verificación.
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
 | 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.6.0) con arquitectura y decisiones |
-| 3 — Demo interactiva | ✅ Hecha | Registro, login y panel contra la API real; contador público en la home |
+| 3 — Demo interactiva | ✅ Hecha | Registro, login y panel completo contra la API 1.6.0 (postulaciones, contactos, entrevistas, documentos, checklist, historial y vacantes); contador público en la home vía `/public/counter` |
 | 4 — QA y despliegue | ✅ Hecha | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages, sin analítica |
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).
@@ -194,7 +197,7 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 
 - [x] Revisión de la traducción al inglés.
 
-El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
+El sitio está **publicado** en `https://chaggy-dev.pages.dev` (10 dic 2026); cada push a `main` lo redespliega en Cloudflare Pages.
 
 ## Despliegue (gratuito)
 
@@ -212,7 +215,7 @@ El sitio funciona y **no se despliega** hasta que Diego apruebe la publicación.
 
 ## API de Postula
 
-La demo (Fase 3, ya construida) consume `https://postula-gnrq.onrender.com`. El contrato
+La demo (Fase 3, ya construida) consume `https://postula-gnrq.onrender.com` y cubre las 37 operaciones de la API: postulaciones (crear, editar, cambiar estado y borrar), contactos, entrevistas, documentos, checklist, historial de eventos y vacantes importadas (importar por URL, listar y convertir). El contrato
 verificado, los límites y el flujo de autenticación están en
 [`docs/POSTULA-API.md`](docs/POSTULA-API.md). Los tipos se generan con
 `npm run api:types` en `src/features/postula/types.ts`.
@@ -220,7 +223,7 @@ verificado, los límites y el flujo de autenticación están en
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/postula-arquitectura-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/postula-arquitectura-light.svg">
-  <img alt="Diagrama de arquitectura: el visitante entra a Cloudflare Pages (Astro estático) y carga la isla demo en React y el contador de la home; ambos llaman a la API de Postula en Render (Express 5, JWT y Zod, CORS por allowlist, con retorno 401 al login), que guarda los datos en PostgreSQL en Neon (8 tablas). GitHub con CI valida cada cambio y al hacer push a main el sitio se redespliega." src="docs/assets/postula-arquitectura-light.svg">
+  <img alt="Diagrama de arquitectura: el visitante entra a Cloudflare Pages (Astro estático) y carga el panel completo de la demo y el contador de postulaciones de la home; ambos llaman a la API de Postula en Render (Express 5, JWT y Zod, CORS por allowlist, con retorno 401 al login), que guarda los datos en PostgreSQL en Neon (8 tablas). GitHub con CI valida cada cambio y al hacer push a main el sitio se redespliega." src="docs/assets/postula-arquitectura-light.svg">
 </picture>
 
 **En resumen:** el sitio es estático y no tiene backend propio; el navegador
