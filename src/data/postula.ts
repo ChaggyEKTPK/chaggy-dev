@@ -3,7 +3,7 @@ import type { Localized, LocalizedList } from "@/data/profile";
 /**
  * Contenido del caso de estudio de Postula (Fase 2).
  *
- * Documenta la API 1.6.0 realmente desplegada en Render, sincronizada con
+ * Documenta la API 1.6.1 realmente desplegada en Render, sincronizada con
  * el repositorio (incluye `DELETE /me`, el historial de estados, documentos
  * y checklist por postulación, importación de vacantes y el contador
  * público). Ver `docs/POSTULA-API.md`.
@@ -94,9 +94,9 @@ export interface PostulaContractGroup {
   routes: string[];
 }
 
-/** Las 37 operaciones del OpenAPI 1.6.0 desplegado, agrupadas por recurso. */
+/** Las 37 operaciones del OpenAPI 1.6.1 desplegado, agrupadas por recurso. */
 /**
- * Postulación asistida (1.6.0): documentos con plantillas del servidor,
+ * Postulación asistida (1.6.1): documentos con plantillas del servidor,
  * checklist por postulación e importación de vacantes con protecciones
  * anti-SSRF. Sin IA: las plantillas se rellenan con datos ya guardados.
  */
@@ -281,8 +281,8 @@ export const postulaDiagramAlt: Localized = {
 };
 
 export const postulaContractNote: Localized = {
-  es: "Resumen verificado contra el OpenAPI desplegado (25 rutas y 37 operaciones). El detalle completo —respuestas, esquemas, autenticación y límites— está en `docs/POSTULA-API.md` de este repositorio y en la especificación enlazada arriba.",
-  en: "Summary verified against the deployed OpenAPI (25 paths and 37 operations). The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
+  es: "Resumen verificado contra el OpenAPI desplegado (25 rutas y 37 operaciones). Tanto `/public/stats` como `/public/counter` se acotan a la cuenta fijada en el servidor (`COUNTER_USER_EMAIL`); sin esa variable, muestran el total general.. El detalle completo —respuestas, esquemas, autenticación y límites— está en `docs/POSTULA-API.md` de este repositorio y en la especificación enlazada arriba.",
+  en: "Summary verified against the deployed OpenAPI (25 paths and 37 operations). Both `/public/stats` and `/public/counter` are scoped to the account pinned on the server (`COUNTER_USER_EMAIL`); without that variable, they show the overall total.. The full detail — responses, schemas, authentication, and limits — lives in `docs/POSTULA-API.md` of this repository and in the linked specification above.",
 };
 
 export const postulaOps: LocalizedList = {
@@ -302,13 +302,13 @@ export const postulaOps: LocalizedList = {
 
 export const postulaNext: LocalizedList = {
   es: [
-    "Esta página documenta la versión 1.6.0 desplegada (25 rutas y 37 operaciones), ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
+    "Esta página documenta la versión 1.6.1 desplegada (25 rutas y 37 operaciones). Tanto `/public/stats` como `/public/counter` se acotan a la cuenta fijada en el servidor (`COUNTER_USER_EMAIL`); sin esa variable, muestran el total general., ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
     "El contador de la home se alimenta de `GET /public/counter`: devuelve el total de postulaciones, o el de una sola cuenta si el servidor fija `COUNTER_USER_EMAIL`. El correo nunca aparece en la respuesta.",
-    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.6.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
+    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.6.1 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
   ],
   en: [
-    "This page documents the deployed 1.6.0 release (25 paths and 37 operations), now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
+    "This page documents the deployed 1.6.1 release (25 paths and 37 operations). Both `/public/stats` and `/public/counter` are scoped to the account pinned on the server (`COUNTER_USER_EMAIL`); without that variable, they show the overall total., now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
     "The home counter is fed by `GET /public/counter`: it returns the total number of applications, or that of a single account when the server sets `COUNTER_USER_EMAIL`. The email never appears in the response.",
-    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.6.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
+    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.6.1 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
   ],
 };

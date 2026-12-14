@@ -4,7 +4,7 @@ Portafolio personal de Diego Aguilar («Chaggy»). Sitio estático bilingüe (ES
 construido con Astro, React y Tailwind CSS 4.
 
 > **Estado: todas las fases cerradas.** Contenido personal, caso de estudio
-> de Postula (1.6.0), demo interactiva y QA en verde. Sitio **publicado** en
+> de Postula (1.6.1), demo interactiva y QA en verde. Sitio **publicado** en
 > `https://chaggy-dev.pages.dev` (10 dic 2026), sin analítica ni tracking.
 >
 > Actualizado el 13 dic 2026. La demo cubre las 37 operaciones de la API.
@@ -174,8 +174,8 @@ fecha y enlace de verificación.
 | --- | --- | --- |
 | 0 — Fundaciones | ✅ Hecha | Scaffold, diseño base, i18n, tests, CI, docs |
 | 1 — Contenido personal | ✅ Hecha | Bio, proyectos, certificaciones, CV, PDF y home arcade con temas |
-| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.6.0) con arquitectura y decisiones |
-| 3 — Demo interactiva | ✅ Hecha | Registro, login y panel completo contra la API 1.6.0 (postulaciones, contactos, entrevistas, documentos, checklist, historial y vacantes); contador público en la home vía `/public/counter` |
+| 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.6.1) con arquitectura y decisiones |
+| 3 — Demo interactiva | ✅ Hecha | Registro, login y panel completo contra la API 1.6.1 (postulaciones, contactos, entrevistas, documentos, checklist, historial y vacantes); contador público en la home vía `/public/counter` |
 | 4 — QA y despliegue | ✅ Hecha | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages, sin analítica |
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).

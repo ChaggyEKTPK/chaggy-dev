@@ -4,10 +4,10 @@ Contrato verificado contra el OpenAPI desplegado:
 
 - Base URL: `https://postula-gnrq.onrender.com`
 - Especificación: `https://postula-gnrq.onrender.com/openapi.json`
-- OpenAPI 3.1.0, versión `1.6.0`.
+- OpenAPI 3.1.0, versión `1.6.1`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-> **Alcance de este contrato:** es la versión **1.6.0 desplegada**, que es la
+> **Alcance de este contrato:** es la versión **1.6.1 desplegada**, que es la
 > que documenta el caso de estudio de la Fase 2, sincronizada con el
 > repositorio de Postula (incluye `DELETE /me`, el historial de estados
 > `GET /applications/{id}/events`, documentos y checklist por postulación,
@@ -104,12 +104,14 @@ Errores: 400 (validación), 409 (email duplicado), 429 (rate limit).
 - **Rate limit en `/public/stats` y `/public/counter`:** 60 peticiones por IP por minuto.
 - Al superar el límite: **429** con `{ "error": "..." }`.
 - **CORS por allowlist** mediante `CORS_ORIGINS`. Un origen que no esté en la
-  lista falla el preflight; hay que añadir el dominio del portafolio antes de la
-  demo.
+  lista falla el preflight; el origen del portafolio (`https://chaggy-dev.pages.dev`) ya está añadido en
+  producción; `http://localhost:4321` solo se usa en desarrollo local.
 - **Cold start de Render:** el servicio puede tardar en responder tras un periodo
   inactivo. La UI debe mostrar carga y permitir reintentar.
 - **`/public/stats`** devuelve solo agregados cacheados 60 s (`Cache-Control`),
-  sin nombres, correos, IDs ni empresas concretas.
+  sin nombres, correos, IDs ni empresas concretas. Desde la 1.6.1, si el servidor fija `COUNTER_USER_EMAIL`, los agregados
+  se acotan a esa cuenta (igual que `/public/counter`); sin la variable, son el
+  total general.
 - **`/public/counter`** devuelve solo `{ "postulaciones": <número> }` (caché de
   60 s). Es el total general de aplicaciones, salvo que el servidor fije
   `COUNTER_USER_EMAIL` con el correo de una cuenta: en ese caso cuenta solo
