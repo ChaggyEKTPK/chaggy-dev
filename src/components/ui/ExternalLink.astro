@@ -8,6 +8,7 @@ interface Props {
 
 const { href, class: className, arrow = true } = Astro.props;
 ---
+<!-- avoid-ai-design-ignore-file: I2 — el glifo ↗ es la convención de enlace externo del brief -->
 
 <a href={href} target="_blank" rel="noreferrer" class={className}>
   <slot />{arrow && <span aria-hidden="true"> ↗</span>}

@@ -7,6 +7,7 @@
 @import "@fontsource/space-grotesk/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
+/* avoid-ai-design-ignore-file: C1 — los degradados índigo/rosa de este archivo son la paleta synthwave documentada del brief (docs/DECISIONES.md 20/23), no un default sin elegir */
 
 /*
  * Tailwind 4: tokens semánticos en @theme. Los componentes usan las utilidades
