@@ -114,6 +114,16 @@ export default function AuthPanel({ lang, onLogin }: Props) {
 
   // Estadísticas públicas: sirven además de «calentamiento» del arranque en
   // frío de Render, porque el navegador ya habrá contactado con la API.
+  const health = useQuery({
+    queryKey: ["postula", "ready"],
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/ready");
+      if (error || !data) throw new Error("ready");
+      return data;
+    },
+  });
+
   const publicStats = useQuery({
     queryKey: ["postula", "public-stats"],
     retry: 1,
@@ -275,6 +285,13 @@ export default function AuthPanel({ lang, onLogin }: Props) {
             ))}
           </dl>
         )}
+        <p className="mt-4 font-mono text-xs text-muted" role="status">
+          {health.isPending
+            ? "…"
+            : health.isError
+              ? t("demo.health.down")
+              : t("demo.health.ok")}
+        </p>
       </div>
     </div>
   );

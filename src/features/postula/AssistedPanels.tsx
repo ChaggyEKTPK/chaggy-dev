@@ -1,11 +1,22 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api, messageFromApiError } from "./client";
-import { SubmitButton, TextField, inputClass, labelClass } from "./fields";
+import {
+  SubmitButton,
+  TextField,
+  inputClass,
+  isSalaryRangeInvalid,
+  labelClass,
+} from "./fields";
 import type { components } from "./types";
 import type { Lang, UIKey } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -72,6 +83,9 @@ export function ChecklistPanel({
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftTexto, setDraftTexto] = useState("");
+  const [draftOrden, setDraftOrden] = useState("");
 
   const queryKey = ["postula", "checklist", applicationId] as const;
   const checklist = useQuery({
@@ -147,8 +161,29 @@ export function ChecklistPanel({
     onError: () => setServerError(t("demo.auth.genericError")),
   });
 
+  const updateItem = useMutation({
+    mutationFn: (values: { id: string; texto: string; orden: number }) =>
+      api.PATCH("/applications/{id}/checklist/{itemId}", {
+        params: { path: { id: applicationId, itemId: values.id } },
+        body: { texto: values.texto, orden: values.orden },
+      }),
+    onSuccess: ({ error, response }) => {
+      if (error) {
+        setServerError(apiErrorText(response.status, error, t));
+        return;
+      }
+      setServerError(null);
+      setEditingId(null);
+      invalidate();
+    },
+    onError: () => setServerError(t("demo.auth.genericError")),
+  });
+
   const busy =
-    createItem.isPending || toggleItem.isPending || deleteItem.isPending;
+    createItem.isPending ||
+    toggleItem.isPending ||
+    deleteItem.isPending ||
+    updateItem.isPending;
 
   return (
     <div>
@@ -190,6 +225,76 @@ export function ChecklistPanel({
                   {item.texto}
                 </span>
               </label>
+              {editingId === item.id && (
+                <div className="flex w-full flex-wrap items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <label
+                      htmlFor={`demo-checklist-edit-${item.id}`}
+                      className={labelClass}
+                    >
+                      {t("demo.checklist.text")}
+                    </label>
+                    <input
+                      id={`demo-checklist-edit-${item.id}`}
+                      className={inputClass}
+                      value={draftTexto}
+                      onChange={(event) => setDraftTexto(event.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`demo-checklist-orden-${item.id}`}
+                      className={labelClass}
+                    >
+                      {t("demo.checklist.order")}
+                    </label>
+                    <input
+                      id={`demo-checklist-orden-${item.id}`}
+                      type="number"
+                      className={inputClass}
+                      value={draftOrden}
+                      onChange={(event) => setDraftOrden(event.target.value)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={editButtonClass}
+                    disabled={busy || updateItem.isPending}
+                    onClick={() =>
+                      updateItem.mutate({
+                        id: item.id,
+                        texto: draftTexto.trim(),
+                        orden: Number(draftOrden) || 0,
+                      })
+                    }
+                  >
+                    {t("demo.checklist.save")}
+                  </button>
+                  <button
+                    type="button"
+                    className={cancelButtonClass}
+                    disabled={busy}
+                    onClick={() => setEditingId(null)}
+                  >
+                    {t("demo.checklist.cancel")}
+                  </button>
+                </div>
+              )}
+              {editingId !== item.id && (
+                <button
+                  type="button"
+                  className={editButtonClass}
+                  disabled={busy}
+                  onClick={() => {
+                    setEditingId(item.id);
+                    setDraftTexto(item.texto);
+                    setDraftOrden(String(item.orden));
+                    setServerError(null);
+                  }}
+                >
+                  {t("demo.checklist.edit")}
+                </button>
+              )}
               <button
                 type="button"
                 className={smallDangerClass}
@@ -253,22 +358,37 @@ export function DocumentsPanel({
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [ownTitle, setOwnTitle] = useState("");
+  const [ownContent, setOwnContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftContent, setDraftContent] = useState("");
 
   const queryKey = ["postula", "documents", applicationId] as const;
-  const documents = useQuery({
+  const documents = useInfiniteQuery({
     queryKey,
-    queryFn: async () => {
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
       const { data, error, response } = await api.GET(
         "/applications/{id}/documents",
-        { params: { path: { id: applicationId } } },
+        {
+          params: {
+            path: { id: applicationId },
+            query: {
+              limit: 20,
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
+          },
+        },
       );
       if (error) throw new Error(apiErrorText(response.status, error, t));
-      return data.documents;
+      return data;
     },
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+  const documentItems =
+    documents.data?.pages.flatMap((page) => page.documents) ?? [];
 
   const form = useForm<{ tipo: DocumentTipo }>({
     resolver: zodResolver(
@@ -281,10 +401,18 @@ export function DocumentsPanel({
     queryClient.invalidateQueries({ queryKey });
 
   const createDocument = useMutation({
-    mutationFn: (tipo: DocumentTipo) =>
+    mutationFn: (values: {
+      tipo: DocumentTipo;
+      titulo?: string;
+      contenido?: string;
+    }) =>
       api.POST("/applications/{id}/documents", {
         params: { path: { id: applicationId } },
-        body: { tipo },
+        body: {
+          tipo: values.tipo,
+          ...(values.titulo ? { titulo: values.titulo } : {}),
+          ...(values.contenido ? { contenido: values.contenido } : {}),
+        },
       }),
     onSuccess: ({ error, response }) => {
       if (error) {
@@ -292,6 +420,8 @@ export function DocumentsPanel({
         return;
       }
       setServerError(null);
+      setOwnTitle("");
+      setOwnContent("");
       invalidate();
     },
     onError: () => setServerError(t("demo.auth.genericError")),
@@ -351,13 +481,13 @@ export function DocumentsPanel({
         t={t}
       />
 
-      {documents.data && documents.data.length === 0 && (
+      {documents.data && documentItems.length === 0 && (
         <p className="text-sm text-muted">{t("demo.documents.empty")}</p>
       )}
 
-      {documents.data && documents.data.length > 0 && (
+      {documents.data && documentItems.length > 0 && (
         <ul className="space-y-3">
-          {documents.data.map((doc) => (
+          {documentItems.map((doc) => (
             <li
               key={doc.id}
               className="rounded-md border border-border bg-bg p-3"
@@ -370,6 +500,38 @@ export function DocumentsPanel({
                   </span>
                 </p>
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={editButtonClass}
+                    disabled={busy}
+                    onClick={() => {
+                      void navigator.clipboard
+                        ?.writeText(doc.contenido)
+                        .then(() => setCopiedId(doc.id));
+                    }}
+                  >
+                    {copiedId === doc.id
+                      ? t("demo.documents.copied")
+                      : t("demo.documents.copy")}
+                  </button>
+                  <button
+                    type="button"
+                    className={editButtonClass}
+                    disabled={busy}
+                    onClick={() => {
+                      const blob = new Blob([doc.contenido], {
+                        type: "text/plain;charset=utf-8",
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const link = document.createElement("a");
+                      link.href = url;
+                      link.download = `${doc.titulo || doc.tipo}.txt`;
+                      link.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    {t("demo.documents.download")}
+                  </button>
                   {editingId !== doc.id && (
                     <button
                       type="button"
@@ -455,11 +617,26 @@ export function DocumentsPanel({
         </ul>
       )}
 
+      {documents.hasNextPage && (
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+          disabled={documents.isFetchingNextPage}
+          onClick={() => documents.fetchNextPage()}
+        >
+          {t("demo.loadMore")}
+        </button>
+      )}
+
       <form
         className="mt-4 flex flex-wrap items-end gap-3"
         noValidate
         onSubmit={form.handleSubmit((values) =>
-          createDocument.mutate(values.tipo),
+          createDocument.mutate({
+            tipo: values.tipo,
+            ...(ownTitle.trim() ? { titulo: ownTitle.trim() } : {}),
+            ...(ownContent.trim() ? { contenido: ownContent.trim() } : {}),
+          }),
         )}
       >
         <div>
@@ -477,6 +654,29 @@ export function DocumentsPanel({
               </option>
             ))}
           </select>
+        </div>
+        <div className="w-full">
+          <label htmlFor={`demo-doc-own-title-${applicationId}`} className={labelClass}>
+            {t("demo.documents.ownTitle")}
+          </label>
+          <input
+            id={`demo-doc-own-title-${applicationId}`}
+            className={inputClass}
+            value={ownTitle}
+            onChange={(event) => setOwnTitle(event.target.value)}
+          />
+        </div>
+        <div className="w-full">
+          <label htmlFor={`demo-doc-own-content-${applicationId}`} className={labelClass}>
+            {t("demo.documents.ownContent")}
+          </label>
+          <textarea
+            id={`demo-doc-own-content-${applicationId}`}
+            className={inputClass}
+            rows={4}
+            value={ownContent}
+            onChange={(event) => setOwnContent(event.target.value)}
+          />
         </div>
         <SubmitButton disabled={form.formState.isSubmitting || busy}>
           {form.formState.isSubmitting
@@ -505,20 +705,153 @@ const MODALITY_KEYS: Record<string, UIKey> = {
  * anti-SSRF y las parsea sin ejecutar JavaScript. Cada vacante se puede
  * convertir en postulación (la API responde 200 si ya lo estaba).
  */
-export function JobPostingsPanel({ lang }: { lang: Lang }) {
+function JobPostingDetail({
+  postingId,
+  lang,
+}: {
+  postingId: string;
+  lang: Lang;
+}) {
+  const t = useTranslations(lang);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+        {t("demo.jobpostings.detail")}
+      </summary>
+      <div className="mt-3">
+        {open && <JobPostingDetailBody postingId={postingId} lang={lang} />}
+      </div>
+    </details>
+  );
+}
+
+function JobPostingDetailBody({
+  postingId,
+  lang,
+}: {
+  postingId: string;
+  lang: Lang;
+}) {
+  const t = useTranslations(lang);
+  const detail = useQuery({
+    queryKey: ["postula", "job-postings", postingId, "detail"],
+    queryFn: async () => {
+      const { data, error, response } = await api.GET("/job-postings/{id}", {
+        params: { path: { id: postingId } },
+      });
+      if (error) throw new Error(apiErrorText(response.status, error, t));
+      return data.jobPosting;
+    },
+  });
+
+  return (
+    <div>
+      <QueryStates
+        isPending={detail.isPending}
+        isError={detail.isError}
+        onRetry={() => detail.refetch()}
+        t={t}
+      />
+      {detail.data && (
+        <dl className="grid gap-2 text-sm text-muted sm:grid-cols-2">
+          <div>
+            <dt className={labelClass}>{t("demo.panel.company")}</dt>
+            <dd className="mt-1 text-text">{detail.data.company ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className={labelClass}>{t("demo.panel.location")}</dt>
+            <dd className="mt-1 text-text">{detail.data.location ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className={labelClass}>{t("demo.panel.modality")}</dt>
+            <dd className="mt-1 text-text">
+              {detail.data.modality
+                ? t(MODALITY_KEYS[detail.data.modality])
+                : "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className={labelClass}>{t("demo.panel.salaryMin")}</dt>
+            <dd className="mt-1 text-text">
+              {detail.data.salary_min ?? "—"}
+              {detail.data.salary_max ? ` – ${detail.data.salary_max}` : ""}
+              {detail.data.currency ? ` ${detail.data.currency}` : ""}
+            </dd>
+          </div>
+          {detail.data.description && (
+            <div className="sm:col-span-2">
+              <dt className={labelClass}>{t("demo.panel.notes")}</dt>
+              <dd className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap text-text">
+                {detail.data.description}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+export function JobPostingsPanel({
+  lang,
+  onConverted,
+}: {
+  lang: Lang;
+  onConverted?: (applicationId: string) => void;
+}) {
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const emptyFilters = {
+    q: "",
+    empresa: "",
+    modalidad: "",
+    ubicacion: "",
+    desde: "",
+    hasta: "",
+  };
+  const [filterDraft, setFilterDraft] = useState(emptyFilters);
+  const [appliedFilters, setAppliedFilters] = useState(emptyFilters);
 
-  const queryKey = ["postula", "job-postings"] as const;
-  const postings = useQuery({
+  const queryKey = ["postula", "job-postings", appliedFilters] as const;
+  const postings = useInfiniteQuery({
     queryKey,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/job-postings");
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data, error, response } = await api.GET("/job-postings", {
+        params: {
+          query: {
+            limit: 20,
+            ...(pageParam ? { cursor: pageParam } : {}),
+            ...(appliedFilters.q ? { q: appliedFilters.q } : {}),
+            ...(appliedFilters.empresa
+              ? { empresa: appliedFilters.empresa }
+              : {}),
+            ...(appliedFilters.modalidad
+              ? {
+                  modalidad: appliedFilters.modalidad as
+                    | "remoto"
+                    | "hibrido"
+                    | "presencial",
+                }
+              : {}),
+            ...(appliedFilters.ubicacion
+              ? { ubicacion: appliedFilters.ubicacion }
+              : {}),
+            ...(appliedFilters.desde ? { desde: appliedFilters.desde } : {}),
+            ...(appliedFilters.hasta ? { hasta: appliedFilters.hasta } : {}),
+          },
+        },
+      });
       if (error) throw new Error(apiErrorText(response.status, error, t));
-      return data.jobPostings;
+      return data;
     },
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+  const postingItems =
+    postings.data?.pages.flatMap((page) => page.jobPostings) ?? [];
 
   const form = useForm<{ url: string }>({
     resolver: zodResolver(
@@ -547,7 +880,7 @@ export function JobPostingsPanel({ lang }: { lang: Lang }) {
       api.POST("/job-postings/{id}/applications", {
         params: { path: { id: postingId } },
       }),
-    onSuccess: ({ error, response }) => {
+    onSuccess: ({ data, error, response }) => {
       if (error) {
         setServerError(apiErrorText(response.status, error, t));
         return;
@@ -556,6 +889,7 @@ export function JobPostingsPanel({ lang }: { lang: Lang }) {
       queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["postula", "applications"] });
       queryClient.invalidateQueries({ queryKey: ["postula", "stats"] });
+      if (data?.application?.id) onConverted?.(data.application.id);
     },
     onError: () => setServerError(t("demo.auth.genericError")),
   });
@@ -580,13 +914,121 @@ export function JobPostingsPanel({ lang }: { lang: Lang }) {
           t={t}
         />
 
-        {postings.data && postings.data.length === 0 && (
+        <form
+          className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            setAppliedFilters(filterDraft);
+          }}
+        >
+          <div>
+            <label htmlFor="demo-jp-filtro-q" className={labelClass}>
+              {t("demo.filters.search")}
+            </label>
+            <input
+              id="demo-jp-filtro-q"
+              className={inputClass}
+              value={filterDraft.q}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, q: event.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="demo-jp-filtro-empresa" className={labelClass}>
+              {t("demo.panel.company")}
+            </label>
+            <input
+              id="demo-jp-filtro-empresa"
+              className={inputClass}
+              value={filterDraft.empresa}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, empresa: event.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="demo-jp-filtro-modalidad" className={labelClass}>
+              {t("demo.panel.modality")}
+            </label>
+            <select
+              id="demo-jp-filtro-modalidad"
+              className={inputClass}
+              value={filterDraft.modalidad}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, modalidad: event.target.value })
+              }
+            >
+              <option value="">{t("demo.panel.modalityNone")}</option>
+              <option value="remoto">{t("demo.modalidad.remoto")}</option>
+              <option value="hibrido">{t("demo.modalidad.hibrido")}</option>
+              <option value="presencial">{t("demo.modalidad.presencial")}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="demo-jp-filtro-ubicacion" className={labelClass}>
+              {t("demo.filters.location")}
+            </label>
+            <input
+              id="demo-jp-filtro-ubicacion"
+              className={inputClass}
+              value={filterDraft.ubicacion}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, ubicacion: event.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="demo-jp-filtro-desde" className={labelClass}>
+              {t("demo.filters.from")}
+            </label>
+            <input
+              id="demo-jp-filtro-desde"
+              type="date"
+              className={inputClass}
+              value={filterDraft.desde}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, desde: event.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="demo-jp-filtro-hasta" className={labelClass}>
+              {t("demo.filters.to")}
+            </label>
+            <input
+              id="demo-jp-filtro-hasta"
+              type="date"
+              className={inputClass}
+              value={filterDraft.hasta}
+              onChange={(event) =>
+                setFilterDraft({ ...filterDraft, hasta: event.target.value })
+              }
+            />
+          </div>
+          <div className="flex items-end gap-2">
+            <SubmitButton>{t("demo.filters.apply")}</SubmitButton>
+            <button
+              type="button"
+              className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+              onClick={() => {
+                setFilterDraft(emptyFilters);
+                setAppliedFilters(emptyFilters);
+              }}
+            >
+              {t("demo.filters.clear")}
+            </button>
+          </div>
+        </form>
+
+        {postings.data && postingItems.length === 0 && (
           <p className="text-sm text-muted">{t("demo.jobpostings.empty")}</p>
         )}
 
-        {postings.data && postings.data.length > 0 && (
+        {postings.data && postingItems.length > 0 && (
           <ul className="space-y-3">
-            {postings.data.map((posting) => (
+            {postingItems.map((posting) => (
               <li
                 key={posting.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-bg p-4"
@@ -629,9 +1071,23 @@ export function JobPostingsPanel({ lang }: { lang: Lang }) {
                     {t("demo.jobpostings.convert")}
                   </button>
                 )}
+                <div className="w-full">
+                  <JobPostingDetail postingId={posting.id} lang={lang} />
+                </div>
               </li>
             ))}
           </ul>
+        )}
+
+        {postings.hasNextPage && (
+          <button
+            type="button"
+            className="mt-3 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+            disabled={postings.isFetchingNextPage}
+            onClick={() => postings.fetchNextPage()}
+          >
+            {t("demo.loadMore")}
+          </button>
         )}
 
         <form
@@ -703,18 +1159,30 @@ export function ContactsPanel({
   });
 
   const queryKey = ["postula", "contacts", applicationId] as const;
-  const contacts = useQuery({
+  const contacts = useInfiniteQuery({
     queryKey,
     enabled,
-    queryFn: async () => {
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
       const { data, error, response } = await api.GET(
         "/applications/{id}/contacts",
-        { params: { path: { id: applicationId } } },
+        {
+          params: {
+            path: { id: applicationId },
+            query: {
+              limit: 20,
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
+          },
+        },
       );
       if (error) throw new Error(apiErrorText(response.status, error, t));
-      return data.contacts;
+      return data;
     },
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+  const contactItems =
+    contacts.data?.pages.flatMap((page) => page.contacts) ?? [];
 
   const form = useForm<{
     nombre: string;
@@ -835,13 +1303,13 @@ export function ContactsPanel({
         t={t}
       />
 
-      {contacts.data && contacts.data.length === 0 && (
+      {contacts.data && contactItems.length === 0 && (
         <p className="text-sm text-muted">{t("demo.contacts.empty")}</p>
       )}
 
-      {contacts.data && contacts.data.length > 0 && (
+      {contacts.data && contactItems.length > 0 && (
         <ul className="space-y-3">
-          {contacts.data.map((contact) => (
+          {contactItems.map((contact) => (
             <li
               key={contact.id}
               className="rounded-md border border-border bg-bg p-3"
@@ -985,6 +1453,18 @@ export function ContactsPanel({
         </ul>
       )}
 
+      {contacts.hasNextPage && (
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+          disabled={contacts.isFetchingNextPage}
+          onClick={() => contacts.fetchNextPage()}
+        >
+          {t("demo.loadMore")}
+        </button>
+      )}
+
+
       <form
         className="mt-4 space-y-3"
         noValidate
@@ -1096,18 +1576,30 @@ export function InterviewsPanel({
   });
 
   const queryKey = ["postula", "interviews", applicationId] as const;
-  const interviews = useQuery({
+  const interviews = useInfiniteQuery({
     queryKey,
     enabled,
-    queryFn: async () => {
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
       const { data, error, response } = await api.GET(
         "/applications/{id}/interviews",
-        { params: { path: { id: applicationId } } },
+        {
+          params: {
+            path: { id: applicationId },
+            query: {
+              limit: 20,
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
+          },
+        },
       );
       if (error) throw new Error(apiErrorText(response.status, error, t));
-      return data.interviews;
+      return data;
     },
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+  const interviewItems =
+    interviews.data?.pages.flatMap((page) => page.interviews) ?? [];
 
   const form = useForm<{
     etapa: string;
@@ -1238,13 +1730,13 @@ export function InterviewsPanel({
         t={t}
       />
 
-      {interviews.data && interviews.data.length === 0 && (
+      {interviews.data && interviewItems.length === 0 && (
         <p className="text-sm text-muted">{t("demo.interviews.empty")}</p>
       )}
 
-      {interviews.data && interviews.data.length > 0 && (
+      {interviews.data && interviewItems.length > 0 && (
         <ul className="space-y-3">
-          {interviews.data.map((interview) => (
+          {interviewItems.map((interview) => (
             <li
               key={interview.id}
               className="rounded-md border border-border bg-bg p-3"
@@ -1418,6 +1910,18 @@ export function InterviewsPanel({
         </ul>
       )}
 
+      {interviews.hasNextPage && (
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+          disabled={interviews.isFetchingNextPage}
+          onClick={() => interviews.fetchNextPage()}
+        >
+          {t("demo.loadMore")}
+        </button>
+      )}
+
+
       <form
         className="mt-4 space-y-3"
         noValidate
@@ -1523,18 +2027,30 @@ export function EventsPanel({
 }) {
   const t = useTranslations(lang);
 
-  const events = useQuery({
+  const events = useInfiniteQuery({
     queryKey: ["postula", "events", applicationId],
     enabled,
-    queryFn: async () => {
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
       const { data, error, response } = await api.GET(
         "/applications/{id}/events",
-        { params: { path: { id: applicationId } } },
+        {
+          params: {
+            path: { id: applicationId },
+            query: {
+              limit: 20,
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
+          },
+        },
       );
       if (error) throw new Error(apiErrorText(response.status, error, t));
-      return data.events;
+      return data;
     },
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+  const eventItems =
+    events.data?.pages.flatMap((page) => page.events) ?? [];
 
   const estadoLabel = (estado: ApplicationEventItem["estado_nuevo"]) =>
     t(ESTADO_LABEL_KEYS[estado] ?? "demo.estado.guardada");
@@ -1548,13 +2064,13 @@ export function EventsPanel({
         t={t}
       />
 
-      {events.data && events.data.length === 0 && (
+      {events.data && eventItems.length === 0 && (
         <p className="text-sm text-muted">{t("demo.events.empty")}</p>
       )}
 
-      {events.data && events.data.length > 0 && (
+      {events.data && eventItems.length > 0 && (
         <ol className="space-y-2">
-          {events.data.map((event) => (
+          {eventItems.map((event) => (
             <li key={event.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
               <span className="font-mono text-xs text-muted">
                 {event.estado_anterior
@@ -1575,6 +2091,18 @@ export function EventsPanel({
           ))}
         </ol>
       )}
+
+      {events.hasNextPage && (
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+          disabled={events.isFetchingNextPage}
+          onClick={() => events.fetchNextPage()}
+        >
+          {t("demo.loadMore")}
+        </button>
+      )}
+
     </div>
   );
 }
@@ -1609,6 +2137,11 @@ export function EditApplicationPanel({
     ubicacion: string;
     url: string;
     notas: string;
+    salario_min: string;
+    salario_max: string;
+    moneda: string;
+    fuente: string;
+    aplicado_en: string;
   }>({
     resolver: zodResolver(
       z.object({
@@ -1626,6 +2159,29 @@ export function EditApplicationPanel({
         ubicacion: z.string().trim(),
         url: z.string().trim(),
         notas: z.string().trim(),
+        salario_min: z
+          .string()
+          .trim()
+          .refine(
+            (v) => v === "" || Number.isFinite(Number(v)),
+            t("demo.auth.invalidData"),
+          ),
+        salario_max: z
+          .string()
+          .trim()
+          .refine(
+            (v) => v === "" || Number.isFinite(Number(v)),
+            t("demo.auth.invalidData"),
+          ),
+        moneda: z.string().trim().min(1, t("demo.auth.invalidData")).max(10),
+        fuente: z.string().trim().max(120, t("demo.auth.invalidData")),
+        aplicado_en: z
+          .string()
+          .trim()
+          .refine(
+            (v) => v === "" || !Number.isNaN(Date.parse(v)),
+            t("demo.auth.invalidData"),
+          ),
       }),
     ),
     defaultValues: {
@@ -1635,6 +2191,13 @@ export function EditApplicationPanel({
       ubicacion: application.ubicacion ?? "",
       url: application.url ?? "",
       notas: application.notas ?? "",
+      salario_min:
+        application.salario_min != null ? String(application.salario_min) : "",
+      salario_max:
+        application.salario_max != null ? String(application.salario_max) : "",
+      moneda: application.moneda ?? "MXN",
+      fuente: application.fuente ?? "",
+      aplicado_en: application.aplicado_en ?? "",
     },
   });
 
@@ -1646,6 +2209,11 @@ export function EditApplicationPanel({
       ubicacion: string;
       url: string;
       notas: string;
+      salario_min: string;
+      salario_max: string;
+      moneda: string;
+      fuente: string;
+      aplicado_en: string;
     }) =>
       api.PATCH("/applications/{id}", {
         params: { path: { id: application.id } },
@@ -1656,6 +2224,13 @@ export function EditApplicationPanel({
           ubicacion: values.ubicacion === "" ? null : values.ubicacion,
           url: values.url === "" ? null : values.url,
           notas: values.notas === "" ? null : values.notas,
+          salario_min:
+            values.salario_min === "" ? null : Number(values.salario_min),
+          salario_max:
+            values.salario_max === "" ? null : Number(values.salario_max),
+          moneda: values.moneda || "MXN",
+          fuente: values.fuente === "" ? null : values.fuente,
+          aplicado_en: values.aplicado_en === "" ? null : values.aplicado_en,
         },
       }),
     onSuccess: ({ error, response }) => {
@@ -1673,7 +2248,15 @@ export function EditApplicationPanel({
     <form
       className="space-y-3"
       noValidate
-      onSubmit={form.handleSubmit((values) => updateApplication.mutate(values))}
+      onSubmit={form.handleSubmit((values) => {
+        const min = values.salario_min ? Number(values.salario_min) : null;
+        const max = values.salario_max ? Number(values.salario_max) : null;
+        if (isSalaryRangeInvalid(min, max)) {
+          setServerError(t("demo.panel.salaryRangeError"));
+          return;
+        }
+        updateApplication.mutate(values);
+      })}
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
@@ -1719,6 +2302,41 @@ export function EditApplicationPanel({
         error={form.formState.errors.url?.message}
         fieldProps={form.register("url")}
       />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField
+          id={`demo-edit-salario-min-${application.id}`}
+          label={t("demo.panel.salaryMin")}
+          type="number"
+          error={form.formState.errors.salario_min?.message}
+          fieldProps={form.register("salario_min")}
+        />
+        <TextField
+          id={`demo-edit-salario-max-${application.id}`}
+          label={t("demo.panel.salaryMax")}
+          type="number"
+          error={form.formState.errors.salario_max?.message}
+          fieldProps={form.register("salario_max")}
+        />
+        <TextField
+          id={`demo-edit-moneda-${application.id}`}
+          label={t("demo.panel.currency")}
+          error={form.formState.errors.moneda?.message}
+          fieldProps={form.register("moneda")}
+        />
+        <TextField
+          id={`demo-edit-fuente-${application.id}`}
+          label={t("demo.panel.source")}
+          error={form.formState.errors.fuente?.message}
+          fieldProps={form.register("fuente")}
+        />
+        <TextField
+          id={`demo-edit-aplicado-${application.id}`}
+          label={t("demo.panel.appliedOn")}
+          type="date"
+          error={form.formState.errors.aplicado_en?.message}
+          fieldProps={form.register("aplicado_en")}
+        />
+      </div>
       <div>
         <label htmlFor={`demo-edit-notas-${application.id}`} className={labelClass}>
           {t("demo.contacts.notes")}
@@ -1744,5 +2362,109 @@ export function EditApplicationPanel({
         </p>
       )}
     </form>
+  );
+}
+
+/** Detalle completo de una postulación (incluye los eventos recientes). */
+export function ApplicationDetailPanel({
+  applicationId,
+  lang,
+}: {
+  applicationId: string;
+  lang: Lang;
+}) {
+  const t = useTranslations(lang);
+  const detail = useQuery({
+    queryKey: ["postula", "application-detail", applicationId],
+    queryFn: async () => {
+      const { data, error, response } = await api.GET("/applications/{id}", {
+        params: { path: { id: applicationId } },
+      });
+      if (error) throw new Error(apiErrorText(response.status, error, t));
+      return data;
+    },
+  });
+
+  if (detail.isPending) {
+    return <p className="font-mono text-xs text-muted">{t("demo.coldStart")}</p>;
+  }
+  if (detail.isError || !detail.data) {
+    return (
+      <p className="font-mono text-xs text-muted">
+        {t("demo.auth.genericError")}{" "}
+        <button
+          type="button"
+          onClick={() => detail.refetch()}
+          className="text-primary underline underline-offset-4 hover:text-accent"
+        >
+          {t("demo.retry")}
+        </button>
+      </p>
+    );
+  }
+
+  const app = detail.data.application;
+  const rows: Array<[string, string]> = [
+    [t("demo.panel.company"), app.empresa],
+    [t("demo.panel.role"), app.puesto],
+    [t("demo.filters.status"), t(ESTADO_LABEL_KEYS[app.estado])],
+    [
+      t("demo.panel.modality"),
+      app.modalidad ? t(MODALITY_KEYS[app.modalidad]) : "—",
+    ],
+    [t("demo.panel.location"), app.ubicacion ?? "—"],
+    [t("demo.panel.source"), app.fuente ?? "—"],
+    [t("demo.panel.appliedOn"), app.aplicado_en ?? "—"],
+    [
+      t("demo.panel.salaryMin"),
+      app.salario_min != null
+        ? `${app.salario_min}${app.salario_max ? ` – ${app.salario_max}` : ""} ${app.moneda}`
+        : "—",
+    ],
+    [t("demo.panel.notes"), app.notas ?? "—"],
+  ];
+
+  return (
+    <div>
+      <dl className="grid gap-3 text-sm text-muted sm:grid-cols-2">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt className={labelClass}>{label}</dt>
+            <dd className="mt-1 break-words text-text">{value}</dd>
+          </div>
+        ))}
+        <div>
+          <dt className={labelClass}>{t("demo.panel.url")}</dt>
+          <dd className="mt-1 break-all text-text">
+            {app.url ? (
+              <a
+                href={app.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary underline-offset-4 hover:text-accent hover:underline"
+              >
+                {app.url}
+              </a>
+            ) : (
+              "—"
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      {detail.data.events.length > 0 && (
+        <ul className="mt-4 space-y-1 text-sm text-muted">
+          {detail.data.events.slice(-5).map((event) => (
+            <li key={event.id} className="flex flex-wrap gap-x-2">
+              <span className="font-mono text-xs text-primary">
+                {t(ESTADO_LABEL_KEYS[event.estado_nuevo])}
+              </span>
+              <span>{formatDateTime(event.created_at, lang)}</span>
+              {event.nota && <span>— {event.nota}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -133,3 +133,11 @@ export function StatItem({ label, value }: { label: string; value: string | numb
     </div>
   );
 }
+
+/** True si hay rango salarial completo y el mínimo supera al máximo. */
+export function isSalaryRangeInvalid(
+  min: number | null | undefined,
+  max: number | null | undefined,
+): boolean {
+  return min != null && max != null && min > max;
+}
