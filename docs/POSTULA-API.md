@@ -4,17 +4,17 @@ Contrato verificado contra el OpenAPI desplegado:
 
 - Base URL: `https://postula-gnrq.onrender.com`
 - Especificación: `https://postula-gnrq.onrender.com/openapi.json`
-- OpenAPI 3.1.0, versión `1.6.1`.
+- OpenAPI 3.1.0, versión `1.7.0`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-> **Alcance de este contrato:** es la versión **1.6.1 desplegada**, que es la
+> **Alcance de este contrato:** es la versión **1.7.0 desplegada**, que es la
 > que documenta el caso de estudio de la Fase 2, sincronizada con el
 > repositorio de Postula (incluye `DELETE /me`, el historial de estados
 > `GET /applications/{id}/events`, documentos y checklist por postulación,
 > la importación y búsqueda de vacantes, y el contador público
 > `GET /public/counter`).
 
-## Rutas (25 paths, 37 operaciones)
+## Rutas (28 paths, 41 operaciones)
 
 | Método | Ruta | Auth | Respuestas documentadas |
 | --- | --- | --- | --- |
@@ -25,6 +25,10 @@ Contrato verificado contra el OpenAPI desplegado:
 | POST | `/auth/login` | Pública | 200, 400, 401, 429 |
 | GET | `/me` | JWT | 200, 401 |
 | DELETE | `/me` | JWT | 204, 401, 403 |
+| GET | `/me/profile` | JWT | 200, 401 |
+| PUT | `/me/profile` | JWT | 200, 400, 401 |
+| POST | `/me/password` | JWT | 204, 400, 401, 403 |
+| GET | `/applications/export.csv` | JWT | 200, 401 |
 | GET | `/applications` | JWT | 200, 400, 401 |
 | POST | `/applications` | JWT | 201, 400, 401 |
 | GET | `/applications/{id}` | JWT | 200, 401, 404 |

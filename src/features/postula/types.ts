@@ -129,6 +129,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cambiar la contraseña actual
+         * @description Exige la contraseña actual y la reemplaza por la nueva (hasheada con
+         *     bcrypt). Las cuentas demo no pueden cambiarla por API (403). Los JWT
+         *     ya emitidos siguen válidos hasta expirar: inicia sesión de nuevo con
+         *     la contraseña nueva si quieres un token fresco.
+         */
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Perfil profesional del usuario actual
+         * @description Devuelve el perfil profesional que alimenta las plantillas de
+         *     documentos. Si aún no existe, `profile` es `null` (estado normal,
+         *     no un error).
+         */
+        get: operations["getProfile"];
+        /**
+         * Crear o reemplazar el perfil profesional
+         * @description Reemplazo completo (PUT): los campos omitidos o vacíos se guardan
+         *     como `null`. Debe venir al menos un campo.
+         */
+        put: operations["putProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar postulaciones a CSV
+         * @description Descarga todas las postulaciones del usuario autenticado como CSV
+         *     (RFC 4180), en orden cronológico ascendente y sin paginación.
+         */
+        get: operations["exportApplicationsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/applications": {
         parameters: {
             query?: never;
@@ -1054,6 +1125,46 @@ export interface components {
         ChecklistList: {
             checklistItems: components["schemas"]["ChecklistItem"][];
         };
+        Profile: {
+            /** Format: uuid */
+            user_id: string;
+            titulo: string | null;
+            resumen: string | null;
+            experiencia: string | null;
+            habilidades: string | null;
+            formacion: string | null;
+            ubicacion: string | null;
+            telefono: string | null;
+            /** Format: uri */
+            enlace_portafolio: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ProfilePut: {
+            titulo?: string | null;
+            resumen?: string | null;
+            experiencia?: string | null;
+            habilidades?: string | null;
+            formacion?: string | null;
+            ubicacion?: string | null;
+            telefono?: string | null;
+            /** Format: uri */
+            enlace_portafolio?: string | null;
+        };
+        ProfileResponse: {
+            profile: components["schemas"]["Profile"] | null;
+        };
+        PasswordChange: {
+            /** Format: password */
+            password_actual: string;
+            /**
+             * Format: password
+             * @description Debe cumplir las mismas reglas que la contraseña de registro.
+             */
+            password_nueva: string;
+        };
     };
     responses: {
         /** @description Datos de entrada inválidos. */
@@ -1413,6 +1524,109 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Contraseña actualizada. La respuesta no tiene cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Perfil profesional o `null`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    putProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "titulo": "Backend Developer",
+                 *       "resumen": "APIs con Node.js y PostgreSQL.",
+                 *       "experiencia": "Tres años en servicios financieros.",
+                 *       "habilidades": "Node.js, TypeScript, PostgreSQL"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ProfilePut"];
+            };
+        };
+        responses: {
+            /** @description Perfil guardado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    exportApplicationsCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo CSV con las postulaciones propias. */
+            200: {
+                headers: {
+                    /** @description Adjunto con nombre de archivo `postula-export.csv`. */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     listApplications: {
