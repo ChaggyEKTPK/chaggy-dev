@@ -4,17 +4,17 @@ Contrato verificado contra el OpenAPI desplegado:
 
 - Base URL: `https://postula-gnrq.onrender.com`
 - Especificación: `https://postula-gnrq.onrender.com/openapi.json`
-- OpenAPI 3.1.0, versión `1.7.0`.
+- OpenAPI 3.1.0, versión `1.8.0`.
 - Tipos del cliente: `npm run api:types` → `src/features/postula/types.ts`.
 
-> **Alcance de este contrato:** es la versión **1.7.0 desplegada**, que es la
+> **Alcance de este contrato:** es la versión **1.8.0 desplegada**, que es la
 > que documenta el caso de estudio de la Fase 2, sincronizada con el
 > repositorio de Postula (incluye `DELETE /me`, el historial de estados
 > `GET /applications/{id}/events`, documentos y checklist por postulación,
 > la importación y búsqueda de vacantes, y el contador público
 > `GET /public/counter`).
 
-## Rutas (28 paths, 41 operaciones)
+## Rutas (30 paths, 43 operaciones)
 
 | Método | Ruta | Auth | Respuestas documentadas |
 | --- | --- | --- | --- |
@@ -48,6 +48,8 @@ Contrato verificado contra el OpenAPI desplegado:
 | POST | `/applications/{id}/documents` | JWT | 201, 400, 401, 403, 404 |
 | PATCH | `/applications/{id}/documents/{documentId}` | JWT | 200, 400, 401, 404 |
 | DELETE | `/applications/{id}/documents/{documentId}` | JWT | 204, 401, 404 |
+| GET | `/applications/{id}/documents/{documentId}/versions` | JWT | 200, 400, 401, 404 |
+| POST | `/applications/{id}/documents/{documentId}/versions/{versionId}/restore` | JWT | 200, 401, 404 |
 | GET | `/applications/{id}/checklist` | JWT | 200, 401, 404 |
 | POST | `/applications/{id}/checklist` | JWT | 201, 400, 401, 403, 404 |
 | PATCH | `/applications/{id}/checklist/{itemId}` | JWT | 200, 400, 401, 404 |

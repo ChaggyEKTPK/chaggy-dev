@@ -53,14 +53,16 @@ describe("caso de estudio de Postula", () => {
     ]);
   });
 
-  it("lista las 41 operaciones del contrato 1.7.0 desplegado", () => {
+  it("lista las 43 operaciones del contrato 1.8.0 desplegado", () => {
     const routes = postulaContract.flatMap((group) => group.routes);
-    expect(routes).toHaveLength(41);
+    expect(routes).toHaveLength(43);
     expect(routes).toContain("DELETE /me");
     expect(routes).toContain("GET /applications/{id}/events");
     expect(routes).toContain("GET /public/stats");
     expect(routes).toContain("GET /public/counter");
     expect(routes).toContain("POST /applications/{id}/documents");
+    expect(routes).toContain("GET /applications/{id}/documents/{documentId}/versions");
+    expect(routes).toContain("POST /applications/{id}/documents/{documentId}/versions/{versionId}/restore");
     expect(routes).toContain("DELETE /applications/{id}/checklist/{itemId}");
     expect(routes).toContain("POST /job-postings/import-url");
     expect(routes).toContain("POST /job-postings/{id}/applications");

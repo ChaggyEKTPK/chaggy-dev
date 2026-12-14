@@ -171,12 +171,12 @@ export const profile: Profile = {
       },
       highlights: {
         es: [
-          "41 operaciones: postulaciones, contactos, entrevistas, documentos, checklist y vacantes.",
+          "43 operaciones: postulaciones, contactos, entrevistas, documentos, checklist y vacantes.",
           "JWT, Zod, OpenAPI 3.1, rate limiting, tests y CI.",
           "Desplegada en Render.",
         ],
         en: [
-          "41 operations: applications, contacts, interviews, documents, checklist, and job postings.",
+          "43 operations: applications, contacts, interviews, documents, checklist, and job postings.",
           "JWT, Zod, OpenAPI 3.1, rate limiting, tests, and CI.",
           "Deployed on Render.",
         ],

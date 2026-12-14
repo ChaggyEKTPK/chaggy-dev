@@ -218,6 +218,9 @@ export interface paths {
         /**
          * Crear una postulación
          * @description Crea la postulación y registra el evento inicial en una transacción.
+         *     Con la cabecera opcional `Idempotency-Key`, un reintento con el mismo
+         *     cuerpo devuelve la misma postulación con `200` en vez de duplicarla;
+         *     la misma llave con otro cuerpo responde `409`.
          */
         post: operations["createApplication"];
         delete?: never;
@@ -460,6 +463,62 @@ export interface paths {
          * @description Actualiza `titulo` y/o `contenido`. El `tipo` no se edita; para otro tipo se crea otro documento.
          */
         patch: operations["updateDocument"];
+        trace?: never;
+    };
+    "/applications/{id}/documents/{documentId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Historial de versiones de un documento
+         * @description Snapshots anteriores del documento, de la más reciente a la más
+         *     antigua. Cada edición que cambia título o contenido guarda la
+         *     versión anterior. Paginación keyset descendente.
+         */
+        get: operations["listDocumentVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{id}/documents/{documentId}/versions/{versionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+                /** @description UUID de la versión (snapshot) a restaurar. */
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restaurar una versión de documento
+         * @description Vuelve el documento al título/contenido de la versión indicada. El
+         *     estado reemplazado queda a su vez como versión nueva, así que
+         *     restaurar también es reversible.
+         */
+        post: operations["restoreDocumentVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/applications/{id}/checklist": {
@@ -1165,6 +1224,24 @@ export interface components {
              */
             password_nueva: string;
         };
+        DocumentVersion: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            document_id: string;
+            titulo: string;
+            contenido: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se guardó esta versión (al editar el documento).
+             */
+            created_at: string;
+        };
+        DocumentVersionList: {
+            versions: components["schemas"]["DocumentVersion"][];
+            /** @description Cursor para la siguiente página, o `null` si no hay más. */
+            nextCursor: string | null;
+        };
     };
     responses: {
         /** @description Datos de entrada inválidos. */
@@ -1291,6 +1368,8 @@ export interface components {
         JobPostingId: string;
         /** @description UUID del documento. */
         DocumentId: string;
+        /** @description UUID de la versión (snapshot) a restaurar. */
+        VersionId: string;
         /** @description UUID del paso del checklist. */
         ChecklistItemId: string;
         /** @description Tamaño de página (1 a 200). */
@@ -1693,7 +1772,10 @@ export interface operations {
     createApplication: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Llave opcional de idempotencia (1–255 caracteres `[A-Za-z0-9_-]`). */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1716,6 +1798,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Esta llave de idempotencia ya creó la postulación; se devuelve la misma sin duplicar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
             /** @description Postulación creada. */
             201: {
                 headers: {
@@ -1728,6 +1819,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getApplication: {
@@ -2300,6 +2392,68 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDocumentVersions: {
+        parameters: {
+            query?: {
+                /** @description Tamaño de página (1 a 200). */
+                limit?: components["parameters"]["PaginationLimit"];
+                /** @description Cursor opaco devuelto en `nextCursor`. */
+                cursor?: components["parameters"]["PaginationCursor"];
+            };
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de versiones. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVersionList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    restoreDocumentVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la postulación. */
+                id: components["parameters"]["ApplicationId"];
+                /** @description UUID del documento. */
+                documentId: components["parameters"]["DocumentId"];
+                /** @description UUID de la versión (snapshot) a restaurar. */
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Documento restaurado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
         };
