@@ -1,7 +1,8 @@
 # Fases del proyecto
 
-Cinco fases. Cada una termina cuando se cumplen sus criterios de aceptación y
-`npm run check && npm test && npm run build` pasa.
+Cinco fases cerradas (0-4) y tres posteriores (5-7) definidas en la auditoría
+de la demo del 13 dic 2026. Cada una termina cuando se cumplen sus criterios de
+aceptación y `npm run check && npm test && npm run build` pasa.
 
 ## Fase 0 — Fundaciones ✅
 
@@ -107,3 +108,80 @@ muestra su estado de error con reintento.
       cuenta y proyecto de Cloudflare Pages creados el 10 dic 2026 y
       `https://chaggy-dev.pages.dev` en línea (verificado: home, rutas, sitemap,
       `robots.txt` y PDF del CV responden 200).
+
+## Fase 5 — Demo completa sobre la 1.6.0 ⏳
+
+**Alcance:** paridad de la demo con operaciones y campos que la API 1.6.0 ya
+expone (auditoría del 13 dic 2026; decisiones 30 y 32). Solo cambia
+`src/features/postula/**`, las claves `demo.*` de i18n y sus tests. Postula no
+se toca, salvo su siembra de la cuenta de entrevista.
+
+**Criterios de aceptación:**
+
+- [ ] Aplicaciones con filtros (`q`, empresa, estado, desde/hasta) y
+      paginación por cursor («cargar más»); `limit=20` inicial se conserva.
+- [ ] Crear y editar con todos los campos de la API (url, ubicación, salarios,
+      moneda con `MXN` por defecto, fuente, notas, `aplicado_en`); vacío a
+      `null` donde el esquema lo admite y rango salarial validado en cliente.
+- [ ] Detalle de postulación (`GET /applications/{id}`) al expandir la fila.
+- [ ] Cambio de estado con `nota` opcional antes de confirmar.
+- [ ] Dashboard de estadísticas: por estado/modalidad, embudo de conversión,
+      entrevistas próximas/pasadas/por resultado, serie de 6 meses y
+      `dias_hasta_aplicar`.
+- [ ] Checklist con edición de texto y de orden; documentos con título y
+      contenido propios al crear, copiar y descargar desde el navegador;
+      «cargar más» en contactos, entrevistas, documentos, eventos y vacantes.
+- [ ] Vacantes con filtros, detalle (`GET /job-postings/{id}`) y apertura de la
+      postulación creada al convertir; la importación en vivo es extra tras
+      ensayo previo (decisión 32).
+- [ ] Checklist y documentos con montaje lazy, como contactos y entrevistas.
+- [ ] Ruta guiada de la demostración y estado de salud (`GET /ready`) sin
+      bloquear el login.
+- [ ] i18n ES/EN al día (misma claves en ambos idiomas) y verificación
+      completa en verde (`npm run check && npm test && npm run build`).
+- [ ] QA manual con la cuenta de entrevista sembrada; nunca con la cuenta
+      personal (decisión 7).
+
+**Fuera de alcance (a propósito):** backend nuevo en Postula, perfil,
+exportación, contraseña, borrado de cuenta y cualquier cambio en `profile.ts`,
+home, CV, rutas, temas o `astro.config.mjs`.
+
+## Fase 6 — Cuenta y uso propio completo ⏳
+
+**Alcance:** panel de cuenta y perfil profesional (decisiones 30 y 31).
+Depende de la Fase 4 post-v1 de Postula (perfil, CSV, cambio de contraseña)
+desplegada antes en Render/Neon; solo entonces se regeneran los tipos con
+`npm run api:types` y se construye esta UI.
+
+**Criterios de aceptación:**
+
+- [ ] Panel de cuenta con nombre y correo de `GET /me`, diferenciando cuenta
+      demo de normal (solo cosmético; manda el backend).
+- [ ] Perfil profesional editable (`GET/PUT /me/profile`) con textos ES/EN.
+- [ ] Descarga de la exportación CSV de las propias postulaciones.
+- [ ] Cambio de contraseña autenticado con re-login posterior; oculto en
+      cuentas demo.
+- [ ] Borrado de cuenta solo en cuentas normales, con confirmación escribiendo
+      `ELIMINAR`; en demo se muestra la explicación del 403, sin botón.
+- [ ] Aviso de datos de la demo adaptado a cuenta normal/demo.
+- [ ] Tipos regenerados desde el OpenAPI desplegado y verificación completa en
+      verde en ambos repos.
+
+## Fase 7 — Potencial y proveedores ⏳
+
+**Alcance:** opcional, tras cerrar la 6. Versionado de documentos e
+idempotencia en la UI cuando existan en Postula, y correo real (recuperación,
+verificación, notificaciones) con un proveedor contratado.
+
+**Criterios de aceptación (a concretar al abrir la fase):**
+
+- [ ] Historial de versiones de documento con restauración desde la demo.
+- [ ] `POST /applications` con `Idempotency-Key` por intento de formulario.
+- [ ] Alta en un proveedor de correo (dominio autenticado, claves solo en
+      Render) y flujos de recuperación/verificación/notificaciones.
+- [ ] Refresh tokens con revocación solo si se decide tratar la sesión como
+      producto; requiere rediseñar el flujo 7 días actual de la demo.
+
+**Fuera de alcance (a propósito):** IA externa para redactar, envío automático
+a portales, retención de cuentas normales y reglas duras de transición de
+estado, que Postula mantiene fuera en sus decisiones.

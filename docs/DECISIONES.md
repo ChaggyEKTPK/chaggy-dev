@@ -453,3 +453,70 @@ superficie innecesaria.
 escribir la página» y añadir analítica gratuita «por si acaso». Ambas
 decisiones se revisan contra evidencia (OpenAPI vivo) y contra el propósito
 del sitio, no por inercia.
+
+## 30. La demo se completa por capas: paridad UI, cuenta propia y potencial
+
+**Decisión (auditoría del 13 dic 2026):** La demo actual llama a 31 de las 37
+operaciones de la 1.6.0, pero varias a medias (filtros y cursor sin consumir,
+formularios sin campos que la API ya acepta, estadísticas casi sin mostrar).
+Se completa en tres capas, en este orden:
+
+1. **Fase 5 — paridad sobre la 1.6.0**: solo frontend en `src/features/postula/**`.
+   Sin tocar Postula: filtros y paginación con cursor, formularios completos
+   con los valores por defecto actuales, detalle de postulación y de vacante,
+   dashboard de estadísticas, edición de texto/orden en checklist, copiar y
+   descargar documentos, montaje lazy de paneles y ruta guiada.
+2. **Fase 6 — cuenta y uso propio**: panel de cuenta y de perfil profesional.
+   Depende de backend nuevo en Postula (perfil, exportación CSV y cambio de
+   contraseña), desplegado antes de regenerar los tipos con `npm run api:types`.
+3. **Fase 7 — potencial**: versionado de documentos, idempotencia opcional y
+   proveedor de correo (recuperación, verificación, notificaciones). Opcional
+   y posterior; nada de esto se resuelve solo con frontend.
+
+**Motivo:** Todo lo que la Fase 5 necesita ya existe en la API: tocar el
+backend primero retrasaría la demostración sin aportar nada nuevo que enseñar.
+Separar la cuenta propia evita que el panel público se convierta en el cliente
+personal de Diego, que ya decidió no introducir datos sensibles en la demo
+(decisión 7).
+
+**Alternativa descartada:** Ampliar la API antes de completar la UI, o mezclar
+las tres capas en un solo cambio. La primera oculta el valor que ya hay; la
+segunda haría imposible atribuir una regresión a una causa.
+
+## 31. Borrar la cuenta solo se ofrece a cuentas normales, nunca en la demo
+
+**Decisión:** El panel de cuenta (Fase 6) classifica la sesión como demo o
+normal por el sufijo `@demo.postula.local` del correo de `GET /me`. Es solo
+cosmético: la autoridad es el backend, que responde 403 a `DELETE /me` en
+cuentas demo (`src/modules/auth/routes.ts` de Postula). Por eso:
+
+- En cuentas demo el borrado de cuenta ni se muestra; se explica que la cuenta
+  de entrevista la retira el dueño con `db:demo-interview:delete`.
+- En cuentas normales se ofrece con confirmación escribiendo `ELIMINAR`, y al
+  éxito se limpia la sesión igual que en un logout.
+
+**Motivo:** Un botón siempre visible enseñaría un 403 a mitad de entrevista. Y
+uno sin fricción, en una página pública, es un riesgo de borrado accidental de
+la cuenta personal si Diego inicia sesión ahí.
+
+**Alternativa descartada:** Botón siempre visible «por completitud» (error
+garantizado en demo) o no ofrecer nunca el borrado (la Fase 6 dejaría de ser
+un ciclo de vida completo para el uso propio).
+
+## 32. La demostración guiada no depende de sitios de terceros
+
+**Decisión:** La ruta guiada de la demo (panel «Ruta de la demostración» de la
+Fase 5) recorre el dataset que el dueño siembra en la cuenta de entrevista,
+que se enriquece en Postula con una vacante borrador, una vacante ya
+convertida, un CV y una carta de ejemplo y un checklist iniciado. Importar una
+URL en vivo se muestra solo como extra si el ensayo previo confirma que esa
+página responde con JSON-LD/OpenGraph.
+
+**Motivo:** La importación descarga la URL sin ejecutar JavaScript y con
+guardas anti-SSRF (8 s, 512 KB): muchos portales bloquean o no exponen esos
+metadatos, y un 422 a mitad de entrevista ensucia lo que se viene a demostrar.
+El dato sembrado permite enseñar el mismo flujo sin red de terceros.
+
+**Alternativa descartada:** Depender de una URL pública «que funcione hoy» como
+paso principal, o crear los datos a mano durante la demostración. La primera
+caducará sin avisar; la segunda consume el tiempo de quien mira.
