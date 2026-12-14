@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,11 @@ import { z } from "zod";
 import { api, messageFromApiError } from "./client";
 import {
   ChecklistPanel,
+  ContactsPanel,
   DocumentsPanel,
+  EditApplicationPanel,
+  EventsPanel,
+  InterviewsPanel,
   JobPostingsPanel,
 } from "./AssistedPanels";
 import { SelectField, StatItem, SubmitButton, TextField } from "./fields";
@@ -113,6 +118,8 @@ function ApplicationRow({
   t: Translate;
   lang: Lang;
 }) {
+  const [openSection, setOpenSection] = useState<string | null>(null);
+
   return (
     <li className="card-surface flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-4">
       <div className="min-w-0 flex-1">
@@ -177,6 +184,66 @@ function ApplicationRow({
           </summary>
           <div className="mt-3">
             <DocumentsPanel applicationId={application.id} lang={lang} />
+          </div>
+        </details>
+
+        <details
+          onToggle={(event) =>
+            setOpenSection(event.currentTarget.open ? "contacts" : null)
+          }
+        >
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.contacts.title")}
+          </summary>
+          <div className="mt-3">
+            {openSection === "contacts" && (
+              <ContactsPanel applicationId={application.id} lang={lang} />
+            )}
+          </div>
+        </details>
+
+        <details
+          onToggle={(event) =>
+            setOpenSection(event.currentTarget.open ? "interviews" : null)
+          }
+        >
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.interviews.title")}
+          </summary>
+          <div className="mt-3">
+            {openSection === "interviews" && (
+              <InterviewsPanel applicationId={application.id} lang={lang} />
+            )}
+          </div>
+        </details>
+
+        <details
+          onToggle={(event) =>
+            setOpenSection(event.currentTarget.open ? "events" : null)
+          }
+        >
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.events.title")}
+          </summary>
+          <div className="mt-3">
+            {openSection === "events" && (
+              <EventsPanel applicationId={application.id} lang={lang} />
+            )}
+          </div>
+        </details>
+
+        <details
+          onToggle={(event) =>
+            setOpenSection(event.currentTarget.open ? "edit" : null)
+          }
+        >
+          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+            {t("demo.panel.editTitle")}
+          </summary>
+          <div className="mt-3">
+            {openSection === "edit" && (
+              <EditApplicationPanel application={application} lang={lang} />
+            )}
           </div>
         </details>
       </div>
