@@ -109,7 +109,7 @@ muestra su estado de error con reintento.
       `https://chaggy-dev.pages.dev` en línea (verificado: home, rutas, sitemap,
       `robots.txt` y PDF del CV responden 200).
 
-## Fase 5 — Demo completa sobre la 1.6.0 ⏳
+## Fase 5 — Demo completa sobre la 1.6.0 ✅
 
 **Alcance:** paridad de la demo con operaciones y campos que la API 1.6.0 ya
 expone (auditoría del 13 dic 2026; decisiones 30 y 32). Solo cambia
@@ -118,29 +118,31 @@ se toca, salvo su siembra de la cuenta de entrevista.
 
 **Criterios de aceptación:**
 
-- [ ] Aplicaciones con filtros (`q`, empresa, estado, desde/hasta) y
+- [x] Aplicaciones con filtros (`q`, empresa, estado, desde/hasta) y
       paginación por cursor («cargar más»); `limit=20` inicial se conserva.
-- [ ] Crear y editar con todos los campos de la API (url, ubicación, salarios,
+- [x] Crear y editar con todos los campos de la API (url, ubicación, salarios,
       moneda con `MXN` por defecto, fuente, notas, `aplicado_en`); vacío a
       `null` donde el esquema lo admite y rango salarial validado en cliente.
-- [ ] Detalle de postulación (`GET /applications/{id}`) al expandir la fila.
-- [ ] Cambio de estado con `nota` opcional antes de confirmar.
-- [ ] Dashboard de estadísticas: por estado/modalidad, embudo de conversión,
+- [x] Detalle de postulación (`GET /applications/{id}`) al expandir la fila.
+- [x] Cambio de estado con `nota` opcional antes de confirmar.
+- [x] Dashboard de estadísticas: por estado/modalidad, embudo de conversión,
       entrevistas próximas/pasadas/por resultado, serie de 6 meses y
       `dias_hasta_aplicar`.
-- [ ] Checklist con edición de texto y de orden; documentos con título y
+- [x] Checklist con edición de texto y de orden; documentos con título y
       contenido propios al crear, copiar y descargar desde el navegador;
       «cargar más» en contactos, entrevistas, documentos, eventos y vacantes.
-- [ ] Vacantes con filtros, detalle (`GET /job-postings/{id}`) y apertura de la
+- [x] Vacantes con filtros, detalle (`GET /job-postings/{id}`) y apertura de la
       postulación creada al convertir; la importación en vivo es extra tras
       ensayo previo (decisión 32).
-- [ ] Checklist y documentos con montaje lazy, como contactos y entrevistas.
-- [ ] Ruta guiada de la demostración y estado de salud (`GET /ready`) sin
+- [x] Checklist y documentos con montaje lazy, como contactos y entrevistas.
+- [x] Ruta guiada de la demostración y estado de salud (`GET /ready`) sin
       bloquear el login.
-- [ ] i18n ES/EN al día (misma claves en ambos idiomas) y verificación
+- [x] i18n ES/EN al día (misma claves en ambos idiomas) y verificación
       completa en verde (`npm run check && npm test && npm run build`).
-- [ ] QA manual con la cuenta de entrevista sembrada; nunca con la cuenta
-      personal (decisión 7).
+- [x] QA manual con la cuenta de entrevista sembrada; nunca con la cuenta
+      personal (decisión 7). Hecha en local el 13 dic 2026 contra el seed
+      enriquecido (documentos, checklist y vacantes visibles); en producción
+      se repite al recrear la cuenta con `db:demo-interview` de la 1.6.1.
 
 **Fuera de alcance (a propósito):** backend nuevo en Postula, perfil,
 exportación, contraseña, borrado de cuenta y cualquier cambio en `profile.ts`,

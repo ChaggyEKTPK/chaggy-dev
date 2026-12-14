@@ -570,8 +570,10 @@ export interface paths {
         };
         /**
          * Agregados públicos
-         * @description Solo devuelve conteos globales, sin nombres, correos, IDs ni empresas
-         *     concretas. La respuesta se puede cachear 60 segundos.
+         * @description Solo devuelve conteos agregados, sin nombres, correos, IDs ni empresas
+         *     concretas. Si el servidor tiene `COUNTER_USER_EMAIL`, los conteos son
+         *     solo de esa cuenta (igual que `/public/counter`); si no, son globales.
+         *     La respuesta se puede cachear 60 segundos.
          *
          *     Limitado a 60 peticiones por IP cada minuto.
          */
