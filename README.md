@@ -177,6 +177,9 @@ fecha y enlace de verificación.
 | 2 — Caso de estudio | ✅ Hecha | Página de Postula (1.8.0) con arquitectura y decisiones |
 | 3 — Demo interactiva | ✅ Hecha | Registro, login y panel completo contra la API 1.8.0 (postulaciones, contactos, entrevistas, documentos, checklist, historial y vacantes); contador público en la home vía `/public/counter` |
 | 4 — QA y despliegue | ✅ Hecha | QA en verde (Lighthouse 99–100); despliegue gratuito en Cloudflare Pages, sin analítica |
+| 5 — Demo completa (1.6.0) | ✅ Hecha | Paridad UI con Postula: filtros, detalle, dashboard, checklist/documentos, vacantes y ruta guiada |
+| 6 — Cuenta y uso propio | ✅ Hecha | Panel de cuenta (perfil profesional, CSV, contraseña) contra la API 1.7.0, con aviso demo/normal |
+| 7 — Potencial y proveedores | 🟡 Parcial | Versionado de documentos e `Idempotency-Key` realizados (1.8.0, costo $0); correo con proveedor y refresh tokens fuera por costo/alcance |
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).
 

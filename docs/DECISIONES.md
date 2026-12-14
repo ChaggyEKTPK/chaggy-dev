@@ -520,3 +520,11 @@ El dato sembrado permite enseñar el mismo flujo sin red de terceros.
 **Alternativa descartada:** Depender de una URL pública «que funcione hoy» como
 paso principal, o crear los datos a mano durante la demostración. La primera
 caducará sin avisar; la segunda consume el tiempo de quien mira.
+
+## 33. La Fase 7 se cierra en lo aplicable: versionado e idempotencia hechos; correo y refresh tokens fuera
+
+**Decisión:** El versionado de documentos con restauración y la `Idempotency-Key` (solo en `POST /applications`) se dan por realizados: ya existen en Postula 1.8.0 (`d618ea8`, migraciones 008/009) y en la demo del portafolio (`f01418d`). El correo real con proveedor contratado y los refresh tokens quedan fuera de esta fase.
+
+**Motivo:** Ambas funciones ya existían en el backend y solo faltaba la UI; cuestan $0 y no cambian el uso personal (el versionado solo añade historial y restauración; la idempotencia evita duplicados en reintentos del alta). El correo con proveedor implicaría costo y un dominio propio autenticado, que hoy no están disponibles (despliegue gratuito, sin método de pago); los refresh tokens no aportan sin tratar la sesión como producto y obligarían a rediseñar el flujo actual de 7 días.
+
+**Alternativa descartada:** Contratar un proveedor de correo ahora o implementar refresh tokens en esta fase. Se revisará si aparece dominio/presupuesto o una razón de producto; mientras tanto, la Fase 7 queda cerrada en lo aplicable.

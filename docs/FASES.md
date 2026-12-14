@@ -169,16 +169,18 @@ desplegada antes en Render/Neon; solo entonces se regeneran los tipos con
 - [ ] Tipos regenerados desde el OpenAPI desplegado y verificación completa en
       verde en ambos repos.
 
-## Fase 7 — Potencial y proveedores ⏳
+## Fase 7 — Potencial y proveedores 🟡
 
-**Alcance:** opcional, tras cerrar la 6. Versionado de documentos e
-idempotencia en la UI cuando existan en Postula, y correo real (recuperación,
-verificación, notificaciones) con un proveedor contratado.
+**Alcance:** tras cerrar la 6. El versionado de documentos y la idempotencia
+ya existen en Postula 1.8.0 (`d618ea8`, migraciones 008/009) y en la demo
+(`f01418d`); correo real (recuperación, verificación, notificaciones) con un
+proveedor contratado y refresh tokens quedan fuera por costo/alcance (ver
+decisión 33).
 
 **Criterios de aceptación (a concretar al abrir la fase):**
 
-- [ ] Historial de versiones de documento con restauración desde la demo.
-- [ ] `POST /applications` con `Idempotency-Key` por intento de formulario.
+- [x] Historial de versiones de documento con restauración desde la demo.
+- [x] `POST /applications` con `Idempotency-Key` por intento de formulario.
 - [ ] Alta en un proveedor de correo (dominio autenticado, claves solo en
       Render) y flujos de recuperación/verificación/notificaciones.
 - [ ] Refresh tokens con revocación solo si se decide tratar la sesión como
