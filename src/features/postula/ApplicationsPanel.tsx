@@ -77,10 +77,12 @@ type Stats = components["schemas"]["Stats"];
 function SessionBar({
   email,
   onLogout,
+  onSettings,
   t,
 }: {
   email: string | undefined;
   onLogout: () => void;
+  onSettings?: () => void;
   t: Translate;
 }) {
   return (
@@ -89,13 +91,24 @@ function SessionBar({
         {t("demo.panel.session")}{" "}
         <span className="text-text">{email ?? "…"}</span>
       </p>
-      <button
-        type="button"
-        onClick={onLogout}
-        className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
-      >
-        {t("demo.panel.logout")}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {onSettings && (
+          <button
+            type="button"
+            onClick={onSettings}
+            className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+          >
+            {t("demo.account.settingsButton")}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onLogout}
+          className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+        >
+          {t("demo.panel.logout")}
+        </button>
+      </div>
     </div>
   );
 }
@@ -736,6 +749,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
     createApplication.mutate(values);
 
   const handleConverted = (id: string) => {
+    setCreateTab("new");
+    setView("main");
     setFilterDraft(emptyFilters);
     setAppliedFilters(emptyFilters);
     setHighlightedId(id);
@@ -755,24 +770,77 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       ? deleteApplication.variables
       : undefined;
 
+  const [view, setView] = useState<"main" | "account">("main");
+  const [createTab, setCreateTab] = useState<"new" | "postings">("new");
+
   return (
     <div className="space-y-6">
-      <SessionBar email={me.data?.email} onLogout={onLogout} t={t} />
+      <SessionBar
+        email={me.data?.email}
+        onLogout={onLogout}
+        onSettings={() => setView("account")}
+        t={t}
+      />
 
-      <AccountPanel email={me.data?.email} lang={lang} onLogout={onLogout} />
+      {view === "account" ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setView("main")}
+            className="self-start rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+          >
+            {t("demo.account.backToPanel")}
+          </button>
 
-      {stats.data && <StatsCards stats={stats.data} t={t} />}
+          <AccountPanel email={me.data?.email} lang={lang} onLogout={onLogout} />
+        </>
+      ) : (
+        <>
+          <GuidedTour t={t} />
 
-      <GuidedTour t={t} />
-
-      <form
+      <section
         className="card-surface rounded-xl p-6"
-        noValidate
-        onSubmit={createForm.handleSubmit(onCreate)}
+        aria-label={t("demo.panel.createTitle")}
       >
-        <h3 className="font-sans text-base font-semibold text-text">
-          {t("demo.panel.createTitle")}
-        </h3>
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label={t("demo.panel.createTitle")}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={createTab === "new"}
+            onClick={() => setCreateTab("new")}
+            className={
+              createTab === "new"
+                ? "rounded-md bg-primary px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-white"
+                : "rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary"
+            }
+          >
+            {t("demo.panel.createTitle")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={createTab === "postings"}
+            onClick={() => setCreateTab("postings")}
+            className={
+              createTab === "postings"
+                ? "rounded-md bg-primary px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-white"
+                : "rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary"
+            }
+          >
+            {t("demo.jobpostings.title")}
+          </button>
+        </div>
+
+        {createTab === "new" ? (
+        <form
+          className="mt-5"
+          noValidate
+          onSubmit={createForm.handleSubmit(onCreate)}
+        >
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <TextField
@@ -890,18 +958,24 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           </p>
         )}
       </form>
+        ) : (
+          <JobPostingsPanel lang={lang} onConverted={handleConverted} />
+        )}
+      </section>
 
-      <form
-        className="card-surface rounded-xl p-6"
-        noValidate
-        onSubmit={(event) => {
+      <details className="card-surface rounded-xl p-6">
+        <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
+          {t("demo.filters.title")}
+        </summary>
+
+        <form
+          className="mt-5"
+          noValidate
+          onSubmit={(event) => {
           event.preventDefault();
           setAppliedFilters(filterDraft);
         }}
       >
-        <h3 className="font-sans text-base font-semibold text-text">
-          {t("demo.filters.title")}
-        </h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label htmlFor="demo-filtro-q" className={labelClass}>
@@ -991,7 +1065,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
             {t("demo.filters.clear")}
           </button>
         </div>
-      </form>
+        </form>
+      </details>
 
       <section aria-labelledby="demo-list-title">
         <h3 id="demo-list-title" className="font-sans text-base font-semibold text-text">
@@ -1054,7 +1129,9 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         )}
       </section>
 
-      <JobPostingsPanel lang={lang} onConverted={handleConverted} />
+      {stats.data && <StatsCards stats={stats.data} t={t} />}
+        </>
+      )}
     </div>
   );
 }
