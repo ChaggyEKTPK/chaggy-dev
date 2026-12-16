@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import AccountPanel from "./AccountPanel";
 import { api, messageFromApiError } from "./client";
+import { clearToken, isDemoAccountEmail } from "./session";
 import {
   ApplicationDetailPanel,
   ChecklistPanel,
@@ -20,6 +21,7 @@ import {
   EventsPanel,
   InterviewsPanel,
   JobPostingsPanel,
+  apiErrorText,
 } from "./AssistedPanels";
 import {
   SelectField,
@@ -78,11 +80,13 @@ function SessionBar({
   email,
   onLogout,
   onSettings,
+  onDeleteAccount,
   t,
 }: {
   email: string | undefined;
   onLogout: () => void;
   onSettings?: () => void;
+  onDeleteAccount?: () => void;
   t: Translate;
 }) {
   return (
@@ -99,6 +103,15 @@ function SessionBar({
             className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
           >
             {t("demo.account.settingsButton")}
+          </button>
+        )}
+        {onDeleteAccount && (
+          <button
+            type="button"
+            onClick={onDeleteAccount}
+            className="rounded-md border border-accent px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent hover:text-white"
+          >
+            {t("demo.account.deleteAccountButton")}
           </button>
         )}
         <button
@@ -752,6 +765,24 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
     "crear",
   );
   const [createTab, setCreateTab] = useState<"new" | "postings">("new");
+  const [showDeleteConfig, setShowDeleteConfig] = useState(false);
+  const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const expectedDeleteWord = lang === "es" ? "ELIMINAR" : "DELETE";
+  const isDemoAccount = isDemoAccountEmail(me.data?.email);
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: () => api.DELETE("/me"),
+    onSuccess: ({ error, response }) => {
+      if (error) {
+        setDeleteError(apiErrorText(response.status, error, t));
+        return;
+      }
+      clearToken();
+      onLogout();
+    },
+    onError: () => setDeleteError(t("demo.auth.genericError")),
+  });
 
   return (
     <div className="space-y-6">
@@ -759,10 +790,76 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         email={me.data?.email}
         onLogout={onLogout}
         onSettings={() => setSessionOpen((open) => !open)}
+        onDeleteAccount={
+          !isDemoAccount && me.data
+            ? () => {
+                setDeleteError(null);
+                setShowDeleteConfig(true);
+              }
+            : undefined
+        }
         t={t}
       />
 
-      {sessionOpen && (
+      {showDeleteConfig && (
+        <section
+          className="card-surface rounded-xl p-5 sm:p-6"
+          aria-labelledby="demo-delete-title"
+        >
+          <h3
+            id="demo-delete-title"
+            className="font-sans text-base font-semibold text-accent"
+          >
+            {t("demo.account.deleteConfigTitle")}
+          </h3>
+          <p className="mt-2 text-sm text-muted">
+            {t("demo.account.deleteConfigWarning")}
+          </p>
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="demo-cuenta-delete-confirm" className={labelClass}>
+                {t("demo.account.typeToConfirm")}
+              </label>
+              <input
+                id="demo-cuenta-delete-confirm"
+                className={inputClass}
+                value={deleteConfirmWord}
+                onChange={(event) => setDeleteConfirmWord(event.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <button
+              type="button"
+              className="rounded-md border border-accent px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent hover:text-white disabled:opacity-50"
+              disabled={
+                deleteConfirmWord.trim().toUpperCase() !== expectedDeleteWord ||
+                deleteAccountMutation.isPending
+              }
+              onClick={() => deleteAccountMutation.mutate()}
+            >
+              {t("demo.account.deleteAccountButton")}
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowDeleteConfig(false);
+              setDeleteConfirmWord("");
+              setDeleteError(null);
+            }}
+            className="mt-4 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+          >
+            {t("demo.account.backToPanel")}
+          </button>
+          {deleteError && (
+            <p className="mt-3 text-sm text-accent" role="alert">
+              {deleteError}
+            </p>
+          )}
+        </section>
+      )}
+
+      {sessionOpen && !showDeleteConfig && (
         <AccountPanel
           email={me.data?.email}
           userName={me.data?.nombre}
@@ -772,7 +869,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         />
       )}
 
-      {!profileComplete && (
+      {!profileComplete && !showDeleteConfig && (
         <p
           className="rounded-lg border border-accent-2 bg-surface-2 px-4 py-3 text-sm text-text"
           role="note"
@@ -781,14 +878,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         </p>
       )}
 
-      <div
-        aria-disabled={!profileComplete}
-        className={
-          !profileComplete
-            ? "pointer-events-none opacity-40 select-none"
-            : undefined
-        }
-      >
+      {profileComplete && !showDeleteConfig && (
+      <div>
         <div
           className="flex flex-wrap gap-2"
           role="tablist"
@@ -798,7 +889,6 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
             type="button"
             role="tab"
             aria-selected={sistemaTab === "crear"}
-            disabled={!profileComplete}
             onClick={() => setSistemaTab("crear")}
             className={
               sistemaTab === "crear"
@@ -812,7 +902,6 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
             type="button"
             role="tab"
             aria-selected={sistemaTab === "realizadas"}
-            disabled={!profileComplete}
             onClick={() => setSistemaTab("realizadas")}
             className={
               sistemaTab === "realizadas"
@@ -1164,6 +1253,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

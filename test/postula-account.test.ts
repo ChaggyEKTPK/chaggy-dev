@@ -45,7 +45,7 @@ describe("campos opcionales del perfil de la demo", () => {
     };
     expect(isProfileComplete(complete)).toBe(true);
     expect(isProfileComplete({ ...complete, telefono: " " })).toBe(false);
-    expect(isProfileComplete({ ...complete, resumen: "" })).toBe(false);
+    expect(isProfileComplete({ ...complete, resumen: "" })).toBe(true);
     expect(isProfileComplete({ ...complete, habilidades: "  " })).toBe(false);
   });
 });

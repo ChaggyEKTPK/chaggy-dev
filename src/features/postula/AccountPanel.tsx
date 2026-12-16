@@ -7,12 +7,14 @@ import { z } from "zod";
 import { apiErrorText } from "./AssistedPanels";
 import { POSTULA_API_URL, api } from "./client";
 import { SubmitButton, TextField, inputClass, labelClass } from "./fields";
-import { clearToken, getToken, isDemoAccountEmail } from "./session";
+import {
+  clearToken,
+  getToken,
+  isDemoAccountEmail,
+  setToken,
+} from "./session";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
-
-const dangerButtonClass =
-  "rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent disabled:opacity-50";
 
 interface ProfileValues {
   titulo: string;
@@ -38,13 +40,16 @@ const EMPTY_PROFILE: ProfileValues = {
 
 /**
  * Panel de cuenta (Fase 6): perfil profesional, exportación CSV y, solo en
- * cuentas normales, cambio de contraseña y borrado de cuenta. La detección
- * demo/normal es cosmética por el sufijo del correo (decisión 31); el
- * servidor sigue siendo la autoridad con sus 403.
+ * cuentas normales, cambio de contraseña. El borrado de cuenta vive en
+ * `ApplicationsPanel` como configuración dedicada. La detección demo/normal
+ * es cosmética por el sufijo del correo (decisión 31); el servidor sigue
+ * siendo la autoridad con sus 403.
  */
 export const LANGUAGES_PREFIX = "Idiomas:";
 export const COURSES_PREFIX = "Cursos y certificaciones:";
 export const EXTRA_DATA_PREFIX = "Datos extra:";
+export const CERTIFICATES_PREFIX = "Certificaciones:";
+export const AVAILABILITY_PREFIX = "Disponibilidad:";
 
 /** Separa el texto principal de un sufijo opcional persistido con prefijo. */
 export function splitPrefixedField(
@@ -83,7 +88,7 @@ export function isProfileComplete(values: {
   telefono: string;
   ubicacion: string;
   enlace_portafolio: string;
-  resumen: string;
+  resumen?: string;
   experiencia: string;
   formacion: string;
   habilidades: string;
@@ -92,7 +97,6 @@ export function isProfileComplete(values: {
     values.telefono,
     values.ubicacion,
     values.enlace_portafolio,
-    values.resumen,
     values.experiencia,
     values.formacion,
     values.habilidades,
@@ -124,6 +128,12 @@ export default function AccountPanel({
   const [idiomas, setIdiomas] = useState("");
   const [cursos, setCursos] = useState("");
   const [datosExtra, setDatosExtra] = useState("");
+  const [certificates, setCertificates] = useState<string[]>([]);
+  const [disponibilidad, setDisponibilidad] = useState("");
+  const [titleEditable, setTitleEditable] = useState(false);
+  const [unlockPassword, setUnlockPassword] = useState("");
+  const [unlockError, setUnlockError] = useState(false);
+  const [unlockPending, setUnlockPending] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ["postula", "profile"],
@@ -137,13 +147,21 @@ export default function AccountPanel({
   useEffect(() => {
     if (!profileQuery.data) return;
     const profile = profileQuery.data;
-    const resumenSplit = splitPrefixedField(
+    const disponibilidadSplit = splitPrefixedField(
       profile.resumen,
+      AVAILABILITY_PREFIX,
+    );
+    const resumenSplit = splitPrefixedField(
+      disponibilidadSplit.main,
       EXTRA_DATA_PREFIX,
     );
     const formacionSplit = splitPrefixedField(
       profile.formacion,
       COURSES_PREFIX,
+    );
+    const certificadosSplit = splitPrefixedField(
+      formacionSplit.main,
+      CERTIFICATES_PREFIX,
     );
     const habilidadesSplit = splitPrefixedField(
       profile.habilidades,
@@ -154,14 +172,23 @@ export default function AccountPanel({
       resumen: resumenSplit.main,
       experiencia: profile.experiencia ?? "",
       habilidades: habilidadesSplit.main,
-      formacion: formacionSplit.main,
+      formacion: certificadosSplit.main,
       ubicacion: profile.ubicacion ?? "",
       telefono: profile.telefono ?? "",
       enlace_portafolio: profile.enlace_portafolio ?? "",
     };
     setProfileValues(core);
     setDatosExtra(resumenSplit.extra);
+    setDisponibilidad(disponibilidadSplit.extra);
     setCursos(formacionSplit.extra);
+    setCertificates(
+      certificadosSplit.extra
+        ? certificadosSplit.extra
+            .split("\n")
+            .map((url) => url.trim())
+            .filter(Boolean)
+        : [],
+    );
     setIdiomas(habilidadesSplit.extra);
     onProfileComplete?.(isProfileComplete(core));
   }, [profileQuery.data, onProfileComplete]);
@@ -210,18 +237,33 @@ export default function AccountPanel({
   });
 
   const submitProfile = () => {
+    const formacionConCertificados = composePrefixedField(
+      profileValues.formacion,
+      CERTIFICATES_PREFIX,
+      certificates
+        .map((url) => url.trim())
+        .filter(Boolean)
+        .join("\n"),
+    );
+    const formacionComposed = composePrefixedField(
+      formacionConCertificados,
+      COURSES_PREFIX,
+      cursos,
+    );
+    const resumenConDatos = composePrefixedField(
+      profileValues.resumen,
+      EXTRA_DATA_PREFIX,
+      datosExtra,
+    );
+    const resumenComposed = composePrefixedField(
+      resumenConDatos,
+      AVAILABILITY_PREFIX,
+      disponibilidad.trim(),
+    );
     const composed: ProfileValues = {
       ...profileValues,
-      resumen: composePrefixedField(
-        profileValues.resumen,
-        EXTRA_DATA_PREFIX,
-        datosExtra,
-      ),
-      formacion: composePrefixedField(
-        profileValues.formacion,
-        COURSES_PREFIX,
-        cursos,
-      ),
+      resumen: resumenComposed,
+      formacion: formacionComposed,
       habilidades: composePrefixedField(
         profileValues.habilidades,
         LANGUAGES_PREFIX,
@@ -306,22 +348,26 @@ export default function AccountPanel({
     onError: () => setActionError(t("demo.auth.genericError")),
   });
 
-  // --- Borrado de cuenta (solo cuentas normales) -----------------------------
-  const [confirmWord, setConfirmWord] = useState("");
-  const expectedWord = lang === "es" ? "ELIMINAR" : "DELETE";
-
-  const deleteAccount = useMutation({
-    mutationFn: () => api.DELETE("/me"),
-    onSuccess: ({ error, response }) => {
-      if (error) {
-        setActionError(apiErrorText(response.status, error, t));
+  // --- Desbloqueo de título/resumen con contraseña actual -------------------
+  const verifyTitlePassword = async () => {
+    if (!email || unlockPassword.length === 0) return;
+    setUnlockPending(true);
+    setUnlockError(false);
+    try {
+      const { data, error } = await api.POST("/auth/login", {
+        body: { email, password: unlockPassword },
+      });
+      if (error || !data?.token) {
+        setUnlockError(true);
         return;
       }
-      clearToken();
-      onLogout();
-    },
-    onError: () => setActionError(t("demo.auth.genericError")),
-  });
+      setToken(data.token);
+      setTitleEditable(true);
+      setUnlockPassword("");
+    } finally {
+      setUnlockPending(false);
+    }
+  };
 
   const textAreaField = (
     field: "resumen" | "experiencia" | "habilidades" | "formacion",
@@ -329,6 +375,7 @@ export default function AccountPanel({
     rows: number,
     hint?: string,
     required = false,
+    placeholder?: string,
   ) => (
     <div className="sm:col-span-2">
       <label
@@ -343,6 +390,7 @@ export default function AccountPanel({
         aria-describedby={hint ? `demo-perfil-${field}-hint` : undefined}
         className={inputClass}
         rows={rows}
+        placeholder={placeholder}
         value={profileValues[field]}
         onChange={(event) => setField(field, event.target.value)}
       />
@@ -361,6 +409,7 @@ export default function AccountPanel({
     rows: number,
     value: string,
     onChange: (value: string) => void,
+    placeholder?: string,
   ) => (
     <div className="sm:col-span-2">
       <label htmlFor={id} className={labelClass}>
@@ -371,6 +420,7 @@ export default function AccountPanel({
         aria-describedby={`${id}-hint`}
         className={inputClass}
         rows={rows}
+        placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
@@ -381,10 +431,7 @@ export default function AccountPanel({
   );
 
   return (
-    <section
-      aria-labelledby="demo-account-title"
-      className="card-surface rounded-xl p-5 sm:p-6"
-    >
+    <>
       <div className="flex flex-wrap items-center gap-3">
         <h3
           id="demo-account-title"
@@ -399,16 +446,10 @@ export default function AccountPanel({
         </span>
       </div>
 
-      <p className="mt-2 text-sm text-muted">
-        {isDemo
-          ? t("demo.account.noticeDemo")
-          : t("demo.account.noticeNormal")}
-      </p>
-
-      <h4 className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-primary">
-        {t("demo.account.profileTitle")}
-      </h4>
-
+    <section
+      aria-labelledby="demo-account-title"
+      className="card-surface mt-3 rounded-xl p-5 sm:p-6"
+    >
       {profileQuery.isPending && (
         <p className="mt-2 font-mono text-xs text-muted">
           {t("demo.coldStart")}
@@ -423,150 +464,274 @@ export default function AccountPanel({
           submitProfile();
         }}
       >
-        <div className="sm:col-span-2">
-          <h5 className={labelClass}>{t("demo.account.contactTitle")}</h5>
-          <p className="mt-1 text-xs text-muted">
-            {t("demo.account.contactHint")}
-          </p>
-        </div>
+        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+          <legend className={`${labelClass} mb-3`}>
+            {t("demo.account.contactTitle")}
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="demo-perfil-nombre" className={labelClass}>
+                {t("demo.account.fullName")} *
+              </label>
+              <input
+                id="demo-perfil-nombre"
+                className={inputClass}
+                placeholder={t("demo.account.phFullName")}
+                value={userName ?? ""}
+                disabled
+                readOnly
+              />
+            </div>
 
-        <div>
-          <label htmlFor="demo-perfil-nombre" className={labelClass}>
-            {t("demo.account.fullName")} *
-          </label>
-          <input
-            id="demo-perfil-nombre"
-            className={inputClass}
-            value={userName ?? ""}
-            disabled
-            readOnly
-          />
-        </div>
+            <div>
+              <label htmlFor="demo-perfil-correo" className={labelClass}>
+                {t("demo.account.professionalEmail")} *
+              </label>
+              <input
+                id="demo-perfil-correo"
+                type="email"
+                className={inputClass}
+                placeholder={t("demo.account.phEmail")}
+                value={email ?? ""}
+                disabled
+                readOnly
+              />
+            </div>
 
-        <div>
-          <label htmlFor="demo-perfil-correo" className={labelClass}>
-            {t("demo.account.professionalEmail")} *
-          </label>
-          <input
-            id="demo-perfil-correo"
-            type="email"
-            className={inputClass}
-            value={email ?? ""}
-            disabled
-            readOnly
-          />
-        </div>
+            <div>
+              <label htmlFor="demo-perfil-telefono" className={labelClass}>
+                {t("demo.account.fieldPhone")} *
+              </label>
+              <input
+                id="demo-perfil-telefono"
+                type="tel"
+                className={inputClass}
+                placeholder={t("demo.account.phPhone")}
+                value={profileValues.telefono}
+                onChange={(event) => setField("telefono", event.target.value)}
+              />
+            </div>
 
-        <div>
-          <label htmlFor="demo-perfil-telefono" className={labelClass}>
-            {t("demo.account.fieldPhone")} *
-          </label>
-          <input
-            id="demo-perfil-telefono"
-            type="tel"
-            className={inputClass}
-            value={profileValues.telefono}
-            onChange={(event) => setField("telefono", event.target.value)}
-          />
-        </div>
+            <div>
+              <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
+                {t("demo.panel.location")} *
+              </label>
+              <input
+                id="demo-perfil-ubicacion"
+                className={inputClass}
+                placeholder={t("demo.account.phLocation")}
+                value={profileValues.ubicacion}
+                onChange={(event) => setField("ubicacion", event.target.value)}
+              />
+            </div>
 
-        <div>
-          <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
-            {t("demo.panel.location")} *
-          </label>
-          <input
-            id="demo-perfil-ubicacion"
-            className={inputClass}
-            value={profileValues.ubicacion}
-            onChange={(event) => setField("ubicacion", event.target.value)}
-          />
-        </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="demo-perfil-enlace" className={labelClass}>
+                {t("demo.account.fieldWebsite")} *
+              </label>
+              <input
+                id="demo-perfil-enlace"
+                type="url"
+                className={inputClass}
+                placeholder={t("demo.account.phWebsite")}
+                value={profileValues.enlace_portafolio}
+                onChange={(event) =>
+                  setField("enlace_portafolio", event.target.value)
+                }
+              />
+            </div>
+          </div>
+        </fieldset>
 
-        <div className="sm:col-span-2">
-          <label htmlFor="demo-perfil-enlace" className={labelClass}>
-            {t("demo.account.fieldWebsite")} *
-          </label>
-          <input
-            id="demo-perfil-enlace"
-            type="url"
-            className={inputClass}
-            value={profileValues.enlace_portafolio}
-            onChange={(event) =>
-              setField("enlace_portafolio", event.target.value)
-            }
-          />
-        </div>
+        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+          <legend className={`${labelClass} mb-3`}>
+            {t("demo.account.fieldTitle")} / {t("demo.account.fieldSummary")}
+          </legend>
+          <div>
+            <label htmlFor="demo-perfil-titulo" className={labelClass}>
+              {t("demo.account.fieldTitle")}
+            </label>
+            <input
+              id="demo-perfil-titulo"
+              className={inputClass}
+              disabled={!titleEditable}
+              value={profileValues.titulo}
+              onChange={(event) => setField("titulo", event.target.value)}
+            />
+          </div>
+          <div className="mt-4">
+            <label htmlFor="demo-perfil-resumen" className={labelClass}>
+              {t("demo.account.fieldSummary")}
+            </label>
+            <textarea
+              id="demo-perfil-resumen"
+              className={inputClass}
+              rows={4}
+              disabled={!titleEditable}
+              value={profileValues.resumen}
+              onChange={(event) => setField("resumen", event.target.value)}
+            />
+          </div>
+          {!titleEditable && (
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <div className="min-w-0 flex-1 sm:max-w-64">
+                <label htmlFor="demo-perfil-unlock" className={labelClass}>
+                  {t("demo.account.confirmPasswordLabel")}
+                </label>
+                <input
+                  id="demo-perfil-unlock"
+                  type="password"
+                  className={inputClass}
+                  autoComplete="current-password"
+                  value={unlockPassword}
+                  onChange={(event) => setUnlockPassword(event.target.value)}
+                />
+              </div>
+              <button
+                type="button"
+                className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent disabled:opacity-50"
+                disabled={unlockPending || unlockPassword.length === 0}
+                onClick={() => void verifyTitlePassword()}
+              >
+                {t("demo.account.editButton")}
+              </button>
+              {unlockError && (
+                <p className="text-sm text-accent" role="alert">
+                  {t("demo.account.passwordMismatch")}
+                </p>
+              )}
+            </div>
+          )}
+        </fieldset>
 
-        <div className="sm:col-span-2">
-          <label htmlFor="demo-perfil-titulo" className={labelClass}>
-            {t("demo.account.fieldTitle")} *
-          </label>
-          <input
-            id="demo-perfil-titulo"
-            aria-describedby="demo-perfil-titulo-hint"
-            className={inputClass}
-            value={profileValues.titulo}
-            onChange={(event) => setField("titulo", event.target.value)}
-          />
-          <p id="demo-perfil-titulo-hint" className="mt-1 text-xs text-muted">
-            {t("demo.account.titleHint")}
-          </p>
-        </div>
+        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+          <legend className={`${labelClass} mb-3`}>
+            {t("demo.account.studiesTitle")}
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {textAreaField(
+              "experiencia",
+              t("demo.account.fieldExperience"),
+              6,
+              t("demo.account.experienceHint"),
+              true,
+              t("demo.account.phExperience"),
+            )}
+            {textAreaField(
+              "formacion",
+              t("demo.account.fieldEducation"),
+              4,
+              t("demo.account.educationHint"),
+              true,
+              t("demo.account.phEducation"),
+            )}
+          </div>
+          <div className="mt-4">
+            <span className={labelClass}>{t("demo.account.certificates")}</span>
+            {certificates.map((url, index) => (
+              <div key={index} className="mt-2 flex items-center gap-2">
+                <input
+                  type="url"
+                  aria-label={`${t("demo.account.certificates")} ${index + 1}`}
+                  placeholder={t("demo.account.phCertificate")}
+                  className={inputClass}
+                  value={url}
+                  onChange={(event) =>
+                    setCertificates(
+                      certificates.map((current, i) =>
+                        i === index ? event.target.value : current,
+                      ),
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCertificates(
+                      certificates.filter((_, i) => i !== index),
+                    )
+                  }
+                  className="shrink-0 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent"
+                >
+                  {t("demo.account.removeCertificate")}
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setCertificates([...certificates, ""])}
+              className="mt-2 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+            >
+              + {t("demo.account.addCertificate")}
+            </button>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {textAreaField(
+              "habilidades",
+              t("demo.account.fieldSkills"),
+              3,
+              t("demo.account.skillsHint"),
+              true,
+            )}
+            {extraTextAreaField(
+              "demo-perfil-cursos",
+              t("demo.account.courses"),
+              t("demo.account.coursesHint"),
+              2,
+              cursos,
+              setCursos,
+            )}
+          </div>
+        </fieldset>
 
-        {textAreaField(
-          "resumen",
-          t("demo.account.fieldSummary"),
-          4,
-          t("demo.account.summaryHint"),
-          true,
-        )}
-        {textAreaField(
-          "experiencia",
-          t("demo.account.fieldExperience"),
-          6,
-          t("demo.account.experienceHint"),
-          true,
-        )}
-        {textAreaField(
-          "formacion",
-          t("demo.account.fieldEducation"),
-          4,
-          t("demo.account.educationHint"),
-          true,
-        )}
-        {extraTextAreaField(
-          "demo-perfil-cursos",
-          t("demo.account.courses"),
-          t("demo.account.coursesHint"),
-          2,
-          cursos,
-          setCursos,
-        )}
-        {textAreaField(
-          "habilidades",
-          t("demo.account.fieldSkills"),
-          3,
-          t("demo.account.skillsHint"),
-          true,
-        )}
-        {extraTextAreaField(
-          "demo-perfil-idiomas",
-          t("demo.account.languages"),
-          t("demo.account.languagesHint"),
-          2,
-          idiomas,
-          setIdiomas,
-        )}
-        {extraTextAreaField(
-          "demo-perfil-datos-extra",
-          t("demo.account.extraData"),
-          t("demo.account.extraHint"),
-          2,
-          datosExtra,
-          setDatosExtra,
-        )}
+        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+          <legend className={`${labelClass} mb-3`}>
+            {t("demo.account.extraData")}
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {extraTextAreaField(
+              "demo-perfil-idiomas",
+              t("demo.account.languages"),
+              t("demo.account.languagesHint"),
+              2,
+              idiomas,
+              setIdiomas,
+              t("demo.account.phLanguages"),
+            )}
+            <div>
+              <label htmlFor="demo-perfil-disponibilidad" className={labelClass}>
+                {t("demo.account.availability")}
+              </label>
+              <select
+                id="demo-perfil-disponibilidad"
+                className={inputClass}
+                value={disponibilidad}
+                onChange={(event) => setDisponibilidad(event.target.value)}
+              >
+                <option value="">
+                  {t("demo.account.availabilitySelect")}
+                </option>
+                <option value="hibrido">
+                  {t("demo.account.availHybrid")}
+                </option>
+                <option value="presencial">
+                  {t("demo.account.availOnsite")}
+                </option>
+                <option value="remoto">{t("demo.account.availRemote")}</option>
+              </select>
+            </div>
+            {extraTextAreaField(
+              "demo-perfil-datos-extra",
+              t("demo.account.extraData"),
+              t("demo.account.extraHint"),
+              2,
+              datosExtra,
+              setDatosExtra,
+            )}
+          </div>
+        </fieldset>
 
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+<div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <SubmitButton disabled={saveProfile.isPending}>
             {saveProfile.isPending
               ? t("demo.loading")
@@ -598,12 +763,6 @@ export default function AccountPanel({
           </p>
           <p className="text-sm text-muted">
             {t("demo.account.passwordDemoNote")}
-          </p>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-            {t("demo.account.deleteTitle")}
-          </p>
-          <p className="text-sm text-muted">
-            {t("demo.account.deleteDemoNote")}
           </p>
         </div>
       )}
@@ -648,40 +807,6 @@ export default function AccountPanel({
               </SubmitButton>
             </div>
           </form>
-
-          <div className="mt-6 border-t border-border pt-5">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-              {t("demo.account.deleteTitle")}
-            </p>
-            <p className="mt-2 text-sm text-muted">
-              {t("demo.account.deleteWarning")}
-            </p>
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <div className="min-w-0 flex-1">
-                <label htmlFor="demo-cuenta-delete-confirm" className={labelClass}>
-                  {t("demo.account.typeToConfirm")}
-                </label>
-                <input
-                  id="demo-cuenta-delete-confirm"
-                  className={inputClass}
-                  value={confirmWord}
-                  onChange={(event) => setConfirmWord(event.target.value)}
-                  autoComplete="off"
-                />
-              </div>
-              <button
-                type="button"
-                className={dangerButtonClass}
-                disabled={
-                  confirmWord.trim().toUpperCase() !== expectedWord ||
-                  deleteAccount.isPending
-                }
-                onClick={() => deleteAccount.mutate()}
-              >
-                {t("demo.account.deleteAccount")}
-              </button>
-            </div>
-          </div>
         </>
       )}
 
@@ -691,5 +816,6 @@ export default function AccountPanel({
         </p>
       )}
     </section>
+    </>
   );
 }
