@@ -466,29 +466,6 @@ function ApplicationRow({
   );
 }
 
-function GuidedTour({ t }: { t: Translate }) {
-  return (
-    <section
-      aria-labelledby="demo-guided-title"
-      className="card-surface rounded-xl p-6"
-    >
-      <h3
-        id="demo-guided-title"
-        className="font-sans text-base font-semibold text-text"
-      >
-        {t("demo.guided.title")}
-      </h3>
-      <div className="mt-3 space-y-1 text-sm text-muted">
-        <p>{t("demo.guided.step1")}</p>
-        <p>{t("demo.guided.step2")}</p>
-        <p>{t("demo.guided.step3")}</p>
-        <p>{t("demo.guided.step4")}</p>
-        <p>{t("demo.guided.step5")}</p>
-      </div>
-      <p className="mt-3 font-mono text-xs text-muted">{t("demo.guided.note")}</p>
-    </section>
-  );
-}
 
 export default function ApplicationsPanel({ lang, onLogout }: Props) {
   const t = useTranslations(lang);
@@ -749,8 +726,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
     createApplication.mutate(values);
 
   const handleConverted = (id: string) => {
-    setCreateTab("new");
-    setView("main");
+    setSistemaTab("realizadas");
     setFilterDraft(emptyFilters);
     setAppliedFilters(emptyFilters);
     setHighlightedId(id);
@@ -770,7 +746,11 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       ? deleteApplication.variables
       : undefined;
 
-  const [view, setView] = useState<"main" | "account">("main");
+  const [sessionOpen, setSessionOpen] = useState(true);
+  const [profileComplete, setProfileComplete] = useState(false);
+  const [sistemaTab, setSistemaTab] = useState<"crear" | "realizadas">(
+    "crear",
+  );
   const [createTab, setCreateTab] = useState<"new" | "postings">("new");
 
   return (
@@ -778,25 +758,74 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       <SessionBar
         email={me.data?.email}
         onLogout={onLogout}
-        onSettings={() => setView("account")}
+        onSettings={() => setSessionOpen((open) => !open)}
         t={t}
       />
 
-      {view === "account" ? (
-        <>
+      {sessionOpen && (
+        <AccountPanel
+          email={me.data?.email}
+          userName={me.data?.nombre}
+          lang={lang}
+          onLogout={onLogout}
+          onProfileComplete={setProfileComplete}
+        />
+      )}
+
+      {!profileComplete && (
+        <p
+          className="rounded-lg border border-accent-2 bg-surface-2 px-4 py-3 text-sm text-text"
+          role="note"
+        >
+          {t("demo.account.completeProfileFirst")}
+        </p>
+      )}
+
+      <div
+        aria-disabled={!profileComplete}
+        className={
+          !profileComplete
+            ? "pointer-events-none opacity-40 select-none"
+            : undefined
+        }
+      >
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label={t("demo.tabs.create")}
+        >
           <button
             type="button"
-            onClick={() => setView("main")}
-            className="self-start rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+            role="tab"
+            aria-selected={sistemaTab === "crear"}
+            disabled={!profileComplete}
+            onClick={() => setSistemaTab("crear")}
+            className={
+              sistemaTab === "crear"
+                ? "rounded-md bg-primary px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-white"
+                : "rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary"
+            }
           >
-            {t("demo.account.backToPanel")}
+            {t("demo.tabs.create")}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sistemaTab === "realizadas"}
+            disabled={!profileComplete}
+            onClick={() => setSistemaTab("realizadas")}
+            className={
+              sistemaTab === "realizadas"
+                ? "rounded-md bg-primary px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-white"
+                : "rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary"
+            }
+          >
+            {t("demo.tabs.done")}
+          </button>
+        </div>
 
-          <AccountPanel email={me.data?.email} lang={lang} onLogout={onLogout} />
-        </>
-      ) : (
-        <>
-          <GuidedTour t={t} />
+        {sistemaTab === "crear" ? (
+          <>
 
       <section
         className="card-surface rounded-xl p-6"
@@ -962,7 +991,9 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           <JobPostingsPanel lang={lang} onConverted={handleConverted} />
         )}
       </section>
-
+          </>
+        ) : (
+          <>
       <details className="card-surface rounded-xl p-6">
         <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.16em] text-primary">
           {t("demo.filters.title")}
@@ -1130,8 +1161,9 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       </section>
 
       {stats.data && <StatsCards stats={stats.data} t={t} />}
-        </>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

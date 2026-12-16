@@ -42,14 +42,75 @@ const EMPTY_PROFILE: ProfileValues = {
  * demo/normal es cosmética por el sufijo del correo (decisión 31); el
  * servidor sigue siendo la autoridad con sus 403.
  */
+export const LANGUAGES_PREFIX = "Idiomas:";
+export const COURSES_PREFIX = "Cursos y certificaciones:";
+export const EXTRA_DATA_PREFIX = "Datos extra:";
+
+/** Separa el texto principal de un sufijo opcional persistido con prefijo. */
+export function splitPrefixedField(
+  value: string | null | undefined,
+  prefix: string,
+): { main: string; extra: string } {
+  const text = value ?? "";
+  const marker = `\n${prefix}`;
+  const idx = text.indexOf(marker);
+  if (idx === -1) {
+    const trimmed = text.trim();
+    return trimmed.startsWith(prefix)
+      ? { main: "", extra: trimmed.slice(prefix.length).trim() }
+      : { main: text, extra: "" };
+  }
+  return {
+    main: text.slice(0, idx),
+    extra: text.slice(idx + marker.length).trim(),
+  };
+}
+
+/** Une el texto principal con un sufijo opcional usando el prefijo dado. */
+export function composePrefixedField(
+  main: string,
+  prefix: string,
+  extra: string,
+): string {
+  const mainText = main.trim();
+  const extraText = extra.trim();
+  if (!extraText) return mainText;
+  return mainText ? `${mainText}\n${prefix} ${extraText}` : `${prefix} ${extraText}`;
+}
+
+/** Campos indispensables de la configuración de sesión (gate del sistema). */
+export function isProfileComplete(values: {
+  telefono: string;
+  ubicacion: string;
+  enlace_portafolio: string;
+  resumen: string;
+  experiencia: string;
+  formacion: string;
+  habilidades: string;
+}): boolean {
+  return [
+    values.telefono,
+    values.ubicacion,
+    values.enlace_portafolio,
+    values.resumen,
+    values.experiencia,
+    values.formacion,
+    values.habilidades,
+  ].every((value) => value.trim().length > 0);
+}
+
 export default function AccountPanel({
   email,
+  userName,
   lang,
   onLogout,
+  onProfileComplete,
 }: {
   email?: string;
+  userName?: string;
   lang: Lang;
   onLogout: () => void;
+  onProfileComplete?: (complete: boolean) => void;
 }) {
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
@@ -60,6 +121,9 @@ export default function AccountPanel({
   const [profileValues, setProfileValues] =
     useState<ProfileValues>(EMPTY_PROFILE);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [idiomas, setIdiomas] = useState("");
+  const [cursos, setCursos] = useState("");
+  const [datosExtra, setDatosExtra] = useState("");
 
   const profileQuery = useQuery({
     queryKey: ["postula", "profile"],
@@ -73,17 +137,34 @@ export default function AccountPanel({
   useEffect(() => {
     if (!profileQuery.data) return;
     const profile = profileQuery.data;
-    setProfileValues({
+    const resumenSplit = splitPrefixedField(
+      profile.resumen,
+      EXTRA_DATA_PREFIX,
+    );
+    const formacionSplit = splitPrefixedField(
+      profile.formacion,
+      COURSES_PREFIX,
+    );
+    const habilidadesSplit = splitPrefixedField(
+      profile.habilidades,
+      LANGUAGES_PREFIX,
+    );
+    const core: ProfileValues = {
       titulo: profile.titulo ?? "",
-      resumen: profile.resumen ?? "",
+      resumen: resumenSplit.main,
       experiencia: profile.experiencia ?? "",
-      habilidades: profile.habilidades ?? "",
-      formacion: profile.formacion ?? "",
+      habilidades: habilidadesSplit.main,
+      formacion: formacionSplit.main,
       ubicacion: profile.ubicacion ?? "",
       telefono: profile.telefono ?? "",
       enlace_portafolio: profile.enlace_portafolio ?? "",
-    });
-  }, [profileQuery.data]);
+    };
+    setProfileValues(core);
+    setDatosExtra(resumenSplit.extra);
+    setCursos(formacionSplit.extra);
+    setIdiomas(habilidadesSplit.extra);
+    onProfileComplete?.(isProfileComplete(core));
+  }, [profileQuery.data, onProfileComplete]);
 
   const profileSchema = z.object({
     titulo: z.string().max(120, t("demo.auth.invalidData")),
@@ -129,7 +210,25 @@ export default function AccountPanel({
   });
 
   const submitProfile = () => {
-    const parsed = profileSchema.safeParse(profileValues);
+    const composed: ProfileValues = {
+      ...profileValues,
+      resumen: composePrefixedField(
+        profileValues.resumen,
+        EXTRA_DATA_PREFIX,
+        datosExtra,
+      ),
+      formacion: composePrefixedField(
+        profileValues.formacion,
+        COURSES_PREFIX,
+        cursos,
+      ),
+      habilidades: composePrefixedField(
+        profileValues.habilidades,
+        LANGUAGES_PREFIX,
+        idiomas,
+      ),
+    };
+    const parsed = profileSchema.safeParse(composed);
     if (!parsed.success) {
       setProfileSaved(false);
       setActionError(t("demo.auth.invalidData"));
@@ -228,6 +327,8 @@ export default function AccountPanel({
     field: "resumen" | "experiencia" | "habilidades" | "formacion",
     label: string,
     rows: number,
+    hint?: string,
+    required = false,
   ) => (
     <div className="sm:col-span-2">
       <label
@@ -235,14 +336,47 @@ export default function AccountPanel({
         className={labelClass}
       >
         {label}
+        {required ? " *" : ""}
       </label>
       <textarea
         id={`demo-perfil-${field}`}
+        aria-describedby={hint ? `demo-perfil-${field}-hint` : undefined}
         className={inputClass}
         rows={rows}
         value={profileValues[field]}
         onChange={(event) => setField(field, event.target.value)}
       />
+      {hint && (
+        <p id={`demo-perfil-${field}-hint`} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+
+  const extraTextAreaField = (
+    id: string,
+    label: string,
+    hint: string,
+    rows: number,
+    value: string,
+    onChange: (value: string) => void,
+  ) => (
+    <div className="sm:col-span-2">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <textarea
+        id={id}
+        aria-describedby={`${id}-hint`}
+        className={inputClass}
+        rows={rows}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
+        {hint}
+      </p>
     </div>
   );
 
@@ -290,37 +424,42 @@ export default function AccountPanel({
         }}
       >
         <div className="sm:col-span-2">
-          <label htmlFor="demo-perfil-titulo" className={labelClass}>
-            {t("demo.account.fieldTitle")}
+          <h5 className={labelClass}>{t("demo.account.contactTitle")}</h5>
+          <p className="mt-1 text-xs text-muted">
+            {t("demo.account.contactHint")}
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="demo-perfil-nombre" className={labelClass}>
+            {t("demo.account.fullName")} *
           </label>
           <input
-            id="demo-perfil-titulo"
+            id="demo-perfil-nombre"
             className={inputClass}
-            value={profileValues.titulo}
-            onChange={(event) => setField("titulo", event.target.value)}
+            value={userName ?? ""}
+            disabled
+            readOnly
           />
         </div>
 
-        {textAreaField("resumen", t("demo.account.fieldSummary"), 3)}
-        {textAreaField("experiencia", t("demo.account.fieldExperience"), 4)}
-        {textAreaField("habilidades", t("demo.account.fieldSkills"), 2)}
-        {textAreaField("formacion", t("demo.account.fieldEducation"), 2)}
-
         <div>
-          <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
-            {t("demo.panel.location")}
+          <label htmlFor="demo-perfil-correo" className={labelClass}>
+            {t("demo.account.professionalEmail")} *
           </label>
           <input
-            id="demo-perfil-ubicacion"
+            id="demo-perfil-correo"
+            type="email"
             className={inputClass}
-            value={profileValues.ubicacion}
-            onChange={(event) => setField("ubicacion", event.target.value)}
+            value={email ?? ""}
+            disabled
+            readOnly
           />
         </div>
 
         <div>
           <label htmlFor="demo-perfil-telefono" className={labelClass}>
-            {t("demo.account.fieldPhone")}
+            {t("demo.account.fieldPhone")} *
           </label>
           <input
             id="demo-perfil-telefono"
@@ -331,9 +470,21 @@ export default function AccountPanel({
           />
         </div>
 
+        <div>
+          <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
+            {t("demo.panel.location")} *
+          </label>
+          <input
+            id="demo-perfil-ubicacion"
+            className={inputClass}
+            value={profileValues.ubicacion}
+            onChange={(event) => setField("ubicacion", event.target.value)}
+          />
+        </div>
+
         <div className="sm:col-span-2">
           <label htmlFor="demo-perfil-enlace" className={labelClass}>
-            {t("demo.account.fieldWebsite")}
+            {t("demo.account.fieldWebsite")} *
           </label>
           <input
             id="demo-perfil-enlace"
@@ -345,6 +496,75 @@ export default function AccountPanel({
             }
           />
         </div>
+
+        <div className="sm:col-span-2">
+          <label htmlFor="demo-perfil-titulo" className={labelClass}>
+            {t("demo.account.fieldTitle")} *
+          </label>
+          <input
+            id="demo-perfil-titulo"
+            aria-describedby="demo-perfil-titulo-hint"
+            className={inputClass}
+            value={profileValues.titulo}
+            onChange={(event) => setField("titulo", event.target.value)}
+          />
+          <p id="demo-perfil-titulo-hint" className="mt-1 text-xs text-muted">
+            {t("demo.account.titleHint")}
+          </p>
+        </div>
+
+        {textAreaField(
+          "resumen",
+          t("demo.account.fieldSummary"),
+          4,
+          t("demo.account.summaryHint"),
+          true,
+        )}
+        {textAreaField(
+          "experiencia",
+          t("demo.account.fieldExperience"),
+          6,
+          t("demo.account.experienceHint"),
+          true,
+        )}
+        {textAreaField(
+          "formacion",
+          t("demo.account.fieldEducation"),
+          4,
+          t("demo.account.educationHint"),
+          true,
+        )}
+        {extraTextAreaField(
+          "demo-perfil-cursos",
+          t("demo.account.courses"),
+          t("demo.account.coursesHint"),
+          2,
+          cursos,
+          setCursos,
+        )}
+        {textAreaField(
+          "habilidades",
+          t("demo.account.fieldSkills"),
+          3,
+          t("demo.account.skillsHint"),
+          true,
+        )}
+        {extraTextAreaField(
+          "demo-perfil-idiomas",
+          t("demo.account.languages"),
+          t("demo.account.languagesHint"),
+          2,
+          idiomas,
+          setIdiomas,
+        )}
+        {extraTextAreaField(
+          "demo-perfil-datos-extra",
+          t("demo.account.extraData"),
+          t("demo.account.extraHint"),
+          2,
+          datosExtra,
+          setDatosExtra,
+        )}
 
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <SubmitButton disabled={saveProfile.isPending}>
