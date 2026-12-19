@@ -107,6 +107,43 @@ describe("cliente de Postula", () => {
     window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   });
 
+  it("setToken devuelve false si sessionStorage está bloqueado", () => {
+    const spy = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("bloqueado");
+      });
+
+    expect(setToken("jwt-de-prueba")).toBe(false);
+
+    spy.mockRestore();
+  });
+
+  it("DELETE /me envía la contraseña en el cuerpo (contrato vigente)", async () => {
+    setToken("jwt-de-prueba");
+
+    let method: string | null = null;
+    let authorization: string | null = null;
+    let bodyText: string | null = null;
+    const fetchStub = vi.fn(async (input: Request | string | URL) => {
+      const request = input instanceof Request ? input : new Request(input);
+      method = request.method;
+      authorization = request.headers.get("authorization");
+      bodyText = await request.text();
+      return new Response(null, { status: 204 });
+    });
+
+    const client = createPostulaClient(fetchStub as typeof fetch);
+    const { response } = await client.DELETE("/me", {
+      body: { password: "secreto123" },
+    });
+
+    expect(response.status).toBe(204);
+    expect(method).toBe("DELETE");
+    expect(authorization).toBe("Bearer jwt-de-prueba");
+    expect(JSON.parse(bodyText ?? "{}")).toEqual({ password: "secreto123" });
+  });
+
   it("messageFromApiError extrae el campo error y tolera otros valores", () => {
     expect(messageFromApiError({ error: "Fallo" })).toBe("Fallo");
     expect(messageFromApiError({ error: 42 })).toBeUndefined();

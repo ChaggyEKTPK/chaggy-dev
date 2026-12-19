@@ -11,7 +11,7 @@ import { useTranslations } from "@/i18n/utils";
 
 interface Props {
   lang: Lang;
-  onLogin: (token: string) => void;
+  onLogin: (token: string) => boolean;
 }
 
 type Mode = "login" | "register";
@@ -160,7 +160,11 @@ export default function AuthPanel({ lang, onLogin }: Props) {
         );
         return;
       }
-      onLogin(data.token);
+      if (!onLogin(data.token)) {
+        // El navegador bloquea sessionStorage: sin sitio donde guardar el
+        // token la sesión no puede persistir; mejor avisar que fingir login.
+        setServerError(t("demo.auth.storageBlocked"));
+      }
     } catch {
       setServerError(t("demo.auth.genericError"));
     }

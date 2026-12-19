@@ -17,6 +17,22 @@ interface Props {
 }
 
 /**
+ * Handler del evento de sesión expirada (401). Vacía la caché de queries
+ * además de desmontar el panel: si otra cuenta inicia sesión en esta misma
+ * pestaña, las keys iguales devolverían datos cacheados de la cuenta
+ * anterior. Exportado para poder probarlo sin montar toda la isla.
+ */
+export function createSessionExpiredHandler(
+  queryClient: { clear: () => void },
+  setTokenState: (token: null) => void,
+): () => void {
+  return () => {
+    queryClient.clear();
+    setTokenState(null);
+  };
+}
+
+/**
  * Raíz de la isla de la demo. Decide la vista según el token guardado y
  * escucha el evento de sesión expirada (401) del cliente para volver al
  * login sin recargar la página. TanStack Query vive aquí, una sola vez.
@@ -33,14 +49,18 @@ export default function PostulaDemo({ lang }: Props) {
   const [token, setTokenState] = useState<string | null>(() => getToken());
 
   useEffect(() => {
-    const handleExpired = () => setTokenState(null);
+    const handleExpired = createSessionExpiredHandler(
+      queryClient,
+      setTokenState,
+    );
     window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
-  }, []);
+  }, [queryClient]);
 
-  const handleLogin = (newToken: string) => {
-    setToken(newToken);
-    setTokenState(newToken);
+  const handleLogin = (newToken: string): boolean => {
+    const saved = setToken(newToken);
+    if (saved) setTokenState(newToken);
+    return saved;
   };
 
   const handleLogout = () => {

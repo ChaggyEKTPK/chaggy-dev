@@ -114,14 +114,34 @@ const items = [
   const box = document.getElementById("score-count");
   const sr = document.getElementById("score-count-sr");
   if (box && sr) {
-    fetch(`${apiUrl}/public/counter`)
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+    // Un intento con timeout y un reintento tras una espera: la API puede
+    // estar despertando en frío (Render) en el primer golpe. Si ambos
+    // fallan, el marcador queda en `--` sin romper la página.
+    const tryFetch = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10_000);
+      return fetch(`${apiUrl}/public/counter`, { signal: controller.signal })
+        .then((response) => (response.ok ? response.json() : Promise.reject()))
+        .finally(() => clearTimeout(timer));
+    };
+    tryFetch()
       .then((data) => {
         if (typeof data?.postulaciones === "number") {
           box.textContent = String(data.postulaciones);
           sr.textContent = String(data.postulaciones);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setTimeout(() => {
+          tryFetch()
+            .then((data) => {
+              if (typeof data?.postulaciones === "number") {
+                box.textContent = String(data.postulaciones);
+                sr.textContent = String(data.postulaciones);
+              }
+            })
+            .catch(() => {});
+        }, 2000);
+      });
   }
 </script>

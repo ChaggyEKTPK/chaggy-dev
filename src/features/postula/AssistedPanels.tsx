@@ -31,7 +31,15 @@ const retryButtonClass =
 const smallDangerClass =
   "rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent disabled:opacity-50";
 
-/** Errores de la demo: 403 = límite de la cuenta demo; 422 = sin título legible. */
+/**
+ * Errores de la demo por estado HTTP. La API responde en español (o con
+ * detalle de validación por campo): para la UI inglesa hay que mapear por
+ * estado y no mostrar ese texto crudo. El mensaje del servidor queda solo
+ * como respaldo cuando el estado no tiene traducción propia.
+ * - 403 = límite de la cuenta demo; 422 = sin título legible.
+ * - 400 = datos inválidos; 404 = no existe; 409 = conflicto/idempotencia.
+ * - 429 = rate limit; 502 = fallo al importar desde la URL externa.
+ */
 export function apiErrorText(
   status: number | undefined,
   error: unknown,
@@ -39,7 +47,46 @@ export function apiErrorText(
 ): string {
   if (status === 403) return t("demo.panel.demoLimit");
   if (status === 422) return t("demo.panel.importNoTitle");
+  if (status === 400) return t("demo.auth.invalidData");
+  if (status === 404) return t("demo.error.notFound");
+  if (status === 409) return t("demo.error.conflict");
+  if (status === 429) return t("demo.rateLimited");
+  if (status === 502) return t("demo.error.importFailed");
   return messageFromApiError(error) ?? t("demo.auth.genericError");
+}
+
+/** URL vacía o http/https (espejo de `httpUrlSchema` del servidor). */
+function isHttpUrlValue(v: string): boolean {
+  if (v === "") return true;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/** Fecha de calendario real YYYY-MM-DD (espejo de `fechaCalendarioSchema`). */
+function isCalendarDateValue(v: string): boolean {
+  if (v === "") return true;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** Salario entero en el rango que acepta el servidor (0..1_000_000_000). */
+function isValidSalaryValue(v: string): boolean {
+  if (v === "") return true;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= 1_000_000_000;
 }
 
 function QueryStates({
@@ -103,7 +150,11 @@ export function ChecklistPanel({
   const form = useForm<{ texto: string }>({
     resolver: zodResolver(
       z.object({
-        texto: z.string().trim().min(1, t("demo.auth.invalidData")),
+        texto: z
+          .string()
+          .trim()
+          .min(1, t("demo.auth.invalidData"))
+          .max(200, t("demo.auth.invalidData")),
       }),
     ),
     defaultValues: { texto: "" },
@@ -676,6 +727,14 @@ export function DocumentsPanel({
                   className="mt-3 space-y-3"
                   onSubmit={(event) => {
                     event.preventDefault();
+                    if (
+                      draftTitle.trim().length > 200 ||
+                      draftContent.trim().length > 20000 ||
+                      (draftTitle.trim() === "" && draftContent.trim() === "")
+                    ) {
+                      setServerError(t("demo.auth.invalidData"));
+                      return;
+                    }
                     updateDocument.mutate(doc.id);
                   }}
                 >
@@ -750,13 +809,19 @@ export function DocumentsPanel({
       <form
         className="mt-4 flex flex-wrap items-end gap-3"
         noValidate
-        onSubmit={form.handleSubmit((values) =>
+        onSubmit={form.handleSubmit((values) => {
+          // Topes del servidor: título ≤200, contenido ≤20000. Validar aquí
+          // evita un 400 opaco tras enviar.
+          if (ownTitle.trim().length > 200 || ownContent.trim().length > 20000) {
+            setServerError(t("demo.auth.invalidData"));
+            return;
+          }
           createDocument.mutate({
             tipo: values.tipo,
             ...(ownTitle.trim() ? { titulo: ownTitle.trim() } : {}),
             ...(ownContent.trim() ? { contenido: ownContent.trim() } : {}),
-          }),
-        )}
+          });
+        })}
       >
         <div>
           <label htmlFor={`demo-doc-type-${applicationId}`} className={labelClass}>
@@ -974,7 +1039,24 @@ export function JobPostingsPanel({
 
   const form = useForm<{ url: string }>({
     resolver: zodResolver(
-      z.object({ url: z.url(t("demo.auth.invalidData")) }),
+      z.object({
+        url: z
+          .string()
+          .trim()
+          .max(2048, t("demo.auth.invalidData"))
+          .refine((v) => {
+            try {
+              const u = new URL(v);
+              return (
+                (u.protocol === "http:" || u.protocol === "https:") &&
+                !u.username &&
+                !u.password
+              );
+            } catch {
+              return false;
+            }
+          }, t("demo.auth.invalidData")),
+      }),
     ),
     defaultValues: { url: "" },
   });
@@ -1312,11 +1394,26 @@ export function ContactsPanel({
   }>({
     resolver: zodResolver(
       z.object({
-        nombre: z.string().trim().min(1, t("demo.auth.invalidData")),
-        rol: z.string().trim(),
-        email: z.string().trim(),
-        linkedin: z.string().trim(),
-        notas: z.string().trim(),
+        nombre: z
+          .string()
+          .trim()
+          .min(1, t("demo.auth.invalidData"))
+          .max(120, t("demo.auth.invalidData")),
+        rol: z.string().trim().max(80, t("demo.auth.invalidData")),
+        email: z
+          .string()
+          .trim()
+          .max(254, t("demo.auth.invalidData"))
+          .refine(
+            (v) => v === "" || z.email().safeParse(v).success,
+            t("demo.auth.invalidData"),
+          ),
+        linkedin: z
+          .string()
+          .trim()
+          .max(2048, t("demo.auth.invalidData"))
+          .refine(isHttpUrlValue, t("demo.auth.invalidData")),
+        notas: z.string().trim().max(2000, t("demo.auth.invalidData")),
       }),
     ),
     defaultValues: { nombre: "", rol: "", email: "", linkedin: "", notas: "" },
@@ -1360,10 +1457,12 @@ export function ContactsPanel({
         params: { path: { id: applicationId, contactId } },
         body: {
           nombre: draft.nombre,
-          ...(draft.rol ? { rol: draft.rol } : {}),
-          ...(draft.email ? { email: draft.email } : {}),
-          ...(draft.linkedin ? { linkedin: draft.linkedin } : {}),
-          ...(draft.notas ? { notas: draft.notas } : {}),
+          // null explícito en opcionales: el servidor lo limpia; omitir
+          // conservaría el valor anterior (imposible de borrar al editar).
+          rol: draft.rol ? draft.rol : null,
+          email: draft.email ? draft.email : null,
+          linkedin: draft.linkedin ? draft.linkedin : null,
+          notas: draft.notas ? draft.notas : null,
         },
       }),
     onSuccess: ({ error, response }) => {
@@ -1730,11 +1829,21 @@ export function InterviewsPanel({
   }>({
     resolver: zodResolver(
       z.object({
-        etapa: z.string().trim().min(1, t("demo.auth.invalidData")),
-        fecha: z.string().min(1, t("demo.auth.invalidData")),
+        etapa: z
+          .string()
+          .trim()
+          .min(1, t("demo.auth.invalidData"))
+          .max(80, t("demo.auth.invalidData")),
+        fecha: z
+          .string()
+          .min(1, t("demo.auth.invalidData"))
+          .refine(
+            (v) => !Number.isNaN(Date.parse(v)),
+            t("demo.auth.invalidData"),
+          ),
         modalidad: z.enum(["presencial", "videollamada", "telefonica", "otra", ""]),
-        entrevistador: z.string().trim(),
-        notas: z.string().trim(),
+        entrevistador: z.string().trim().max(120, t("demo.auth.invalidData")),
+        notas: z.string().trim().max(2000, t("demo.auth.invalidData")),
         resultado: z.enum(["pendiente", "paso", "no_paso"]),
       }),
     ),
@@ -1789,9 +1898,11 @@ export function InterviewsPanel({
         body: {
           etapa: draft.etapa,
           fecha: new Date(draft.fecha).toISOString(),
-          ...(draft.modalidad ? { modalidad: draft.modalidad } : {}),
-          ...(draft.entrevistador ? { entrevistador: draft.entrevistador } : {}),
-          ...(draft.notas ? { notas: draft.notas } : {}),
+          // null explícito en opcionales para poder limpiarlos al editar
+          // (omitir conservaría el valor anterior en el servidor).
+          modalidad: draft.modalidad ? draft.modalidad : null,
+          entrevistador: draft.entrevistador ? draft.entrevistador : null,
+          notas: draft.notas ? draft.notas : null,
           resultado: draft.resultado,
         },
       }),
@@ -1865,9 +1976,17 @@ export function InterviewsPanel({
                   className="space-y-3"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (draft.etapa.trim() && draft.fecha) {
-                      updateInterview.mutate(interview.id);
+                    // Sin fecha válida no se llama a toISOString(): lanzaría
+                    // RangeError antes del fetch. Avisamos y no enviamos.
+                    if (
+                      !draft.etapa.trim() ||
+                      !draft.fecha ||
+                      Number.isNaN(Date.parse(draft.fecha))
+                    ) {
+                      setServerError(t("demo.auth.invalidData"));
+                      return;
                     }
+                    updateInterview.mutate(interview.id);
                   }}
                 >
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -2275,32 +2394,30 @@ export function EditApplicationPanel({
           .min(1, t("demo.auth.invalidData"))
           .max(200, t("demo.auth.invalidData")),
         modalidad: z.enum(["remoto", "hibrido", "presencial", ""]),
-        ubicacion: z.string().trim(),
-        url: z.string().trim(),
-        notas: z.string().trim(),
+        ubicacion: z.string().trim().max(200, t("demo.auth.invalidData")),
+        url: z
+          .string()
+          .trim()
+          .max(2048, t("demo.auth.invalidData"))
+          .refine(isHttpUrlValue, t("demo.auth.invalidData")),
+        notas: z.string().trim().max(5000, t("demo.auth.invalidData")),
         salario_min: z
           .string()
           .trim()
-          .refine(
-            (v) => v === "" || Number.isFinite(Number(v)),
-            t("demo.auth.invalidData"),
-          ),
+          .refine(isValidSalaryValue, t("demo.auth.invalidData")),
         salario_max: z
           .string()
           .trim()
-          .refine(
-            (v) => v === "" || Number.isFinite(Number(v)),
-            t("demo.auth.invalidData"),
-          ),
-        moneda: z.string().trim().min(1, t("demo.auth.invalidData")).max(10),
-        fuente: z.string().trim().max(120, t("demo.auth.invalidData")),
+          .refine(isValidSalaryValue, t("demo.auth.invalidData")),
+        moneda: z
+          .string()
+          .trim()
+          .refine((v) => /^[A-Za-z]{3}$/.test(v), t("demo.auth.invalidData")),
+        fuente: z.string().trim().max(100, t("demo.auth.invalidData")),
         aplicado_en: z
           .string()
           .trim()
-          .refine(
-            (v) => v === "" || !Number.isNaN(Date.parse(v)),
-            t("demo.auth.invalidData"),
-          ),
+          .refine(isCalendarDateValue, t("demo.auth.invalidData")),
       }),
     ),
     defaultValues: {
@@ -2347,7 +2464,7 @@ export function EditApplicationPanel({
             values.salario_min === "" ? null : Number(values.salario_min),
           salario_max:
             values.salario_max === "" ? null : Number(values.salario_max),
-          moneda: values.moneda || "MXN",
+          moneda: (values.moneda || "MXN").toUpperCase(),
           fuente: values.fuente === "" ? null : values.fuente,
           aplicado_en: values.aplicado_en === "" ? null : values.aplicado_en,
         },

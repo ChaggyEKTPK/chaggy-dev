@@ -5,9 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiErrorText } from "./AssistedPanels";
-import { POSTULA_API_URL, api } from "./client";
+import { POSTULA_API_URL, api, fetchWithTimeout } from "./client";
 import { SubmitButton, TextField, inputClass, labelClass } from "./fields";
 import {
+  SESSION_EXPIRED_EVENT,
   clearToken,
   getToken,
   isDemoAccountEmail,
@@ -199,10 +200,15 @@ export default function AccountPanel({
     enlace_portafolio: z
       .string()
       .max(2048, t("demo.auth.invalidData"))
-      .refine(
-        (value) => value.trim() === "" || URL.canParse(value.trim()),
-        t("demo.auth.invalidData"),
-      ),
+      .refine((value) => {
+        if (value.trim() === "") return true;
+        try {
+          const u = new URL(value.trim());
+          return u.protocol === "http:" || u.protocol === "https:";
+        } catch {
+          return false;
+        }
+      }, t("demo.auth.invalidData")),
   });
 
   const saveProfile = useMutation({
@@ -284,13 +290,22 @@ export default function AccountPanel({
     setExporting(true);
     setActionError(null);
     try {
-      const response = await fetch(
+      // Este fetch crudo no pasa por el cliente tipado: hay que aplicar a
+      // mano la misma reacción que su middleware ante un 401 (limpiar el
+      // token y avisar) para no quedarse en el panel con sesión muerta.
+      const token = getToken();
+      const response = await fetchWithTimeout(
+        globalThis.fetch.bind(globalThis),
         `${POSTULA_API_URL}/applications/export.csv`,
         {
-          headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         },
       );
       if (!response.ok) {
+        if (response.status === 401) {
+          clearToken();
+          window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        }
         setActionError(apiErrorText(response.status, null, t));
         return;
       }
@@ -300,7 +315,9 @@ export default function AccountPanel({
       anchor.href = url;
       anchor.download = "postula-export.csv";
       anchor.click();
-      URL.revokeObjectURL(url);
+      // Revocar en diferido: revocar justo tras click() puede cancelar la
+      // descarga en algunos navegadores.
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
       setActionError(t("demo.auth.genericError"));
     } finally {
@@ -648,7 +665,16 @@ export default function AccountPanel({
         </fieldset>
 
 <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-          <SubmitButton disabled={saveProfile.isPending}>
+          {/* Deshabilitado también mientras el perfil carga o si la carga
+              falló: guardar con los valores vacíos iniciales enviaría null
+              explícitos que borrarían el perfil guardado. */}
+          <SubmitButton
+            disabled={
+              saveProfile.isPending ||
+              profileQuery.isPending ||
+              profileQuery.isError
+            }
+          >
             {saveProfile.isPending
               ? t("demo.loading")
               : t("demo.account.saveProfile")}

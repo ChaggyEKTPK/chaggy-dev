@@ -484,6 +484,35 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
 
+  // Espejo de las reglas del servidor (applications/schemas): URL solo
+  // http/https, fecha de calendario real YYYY-MM-DD y salario entero acotado.
+  const isHttpUrlValue = (v: string): boolean => {
+    if (v === "") return true;
+    try {
+      const u = new URL(v);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+  const isCalendarDateValue = (v: string): boolean => {
+    if (v === "") return true;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!match) return false;
+    const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  };
+  const isValidSalaryValue = (v: string): boolean => {
+    if (v === "") return true;
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 0 && n <= 1_000_000_000;
+  };
+
   const createSchema = z
     .object({
       empresa: z.string().trim().min(1, t("demo.auth.invalidData")).max(200),
@@ -508,7 +537,8 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       url: z
         .string()
         .trim()
-        .refine((v) => v === "" || URL.canParse(v), t("demo.auth.invalidData"))
+        .max(2048, t("demo.auth.invalidData"))
+        .refine(isHttpUrlValue, t("demo.auth.invalidData"))
         .optional(),
       ubicacion: z
         .string()
@@ -518,24 +548,21 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       salario_min: z
         .string()
         .trim()
-        .refine(
-          (v) => v === "" || Number.isFinite(Number(v)),
-          t("demo.auth.invalidData"),
-        )
+        .refine(isValidSalaryValue, t("demo.auth.invalidData"))
         .optional(),
       salario_max: z
         .string()
         .trim()
-        .refine(
-          (v) => v === "" || Number.isFinite(Number(v)),
-          t("demo.auth.invalidData"),
-        )
+        .refine(isValidSalaryValue, t("demo.auth.invalidData"))
         .optional(),
-      moneda: z.string().trim().min(1, t("demo.auth.invalidData")).max(10),
+      moneda: z
+        .string()
+        .trim()
+        .refine((v) => /^[A-Za-z]{3}$/.test(v), t("demo.auth.invalidData")),
       fuente: z
         .string()
         .trim()
-        .max(120, t("demo.auth.invalidData"))
+        .max(100, t("demo.auth.invalidData"))
         .optional(),
       notas: z
         .string()
@@ -545,10 +572,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
       aplicado_en: z
         .string()
         .trim()
-        .refine(
-          (v) => v === "" || !Number.isNaN(Date.parse(v)),
-          t("demo.auth.invalidData"),
-        )
+        .refine(isCalendarDateValue, t("demo.auth.invalidData"))
         .optional(),
     })
     .superRefine((values, ctx) => {
@@ -657,7 +681,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         body: {
           empresa: values.empresa,
           puesto: values.puesto,
-          moneda: values.moneda || "MXN",
+          moneda: (values.moneda || "MXN").toUpperCase(),
           ...(values.modalidad ? { modalidad: values.modalidad } : {}),
           ...(values.estado ? { estado: values.estado } : {}),
           ...(values.url ? { url: values.url } : {}),
@@ -675,11 +699,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         headers: { "Idempotency-Key": createIdempotencyKey.current },
       });
       if (error || !data) {
-        throw new Error(
-          response?.status === 429
-            ? t("demo.rateLimited")
-            : (messageFromApiError(error) ?? t("demo.auth.genericError")),
-        );
+        throw new Error(apiErrorText(response?.status, error, t));
       }
       return data.application;
     },
@@ -708,11 +728,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         },
       );
       if (error || !data) {
-        throw new Error(
-          response?.status === 429
-            ? t("demo.rateLimited")
-            : (messageFromApiError(error) ?? t("demo.auth.genericError")),
-        );
+        throw new Error(apiErrorText(response?.status, error, t));
       }
       return data.application;
     },
@@ -725,11 +741,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
         params: { path: { id } },
       });
       if (error) {
-        throw new Error(
-          response?.status === 429
-            ? t("demo.rateLimited")
-            : (messageFromApiError(error) ?? t("demo.auth.genericError")),
-        );
+        throw new Error(apiErrorText(response?.status, error, t));
       }
     },
     onSuccess: invalidate,
@@ -767,12 +779,16 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
   const [createTab, setCreateTab] = useState<"new" | "postings">("new");
   const [showDeleteConfig, setShowDeleteConfig] = useState(false);
   const [deleteConfirmWord, setDeleteConfirmWord] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const expectedDeleteWord = lang === "es" ? "ELIMINAR" : "DELETE";
   const isDemoAccount = isDemoAccountEmail(me.data?.email);
 
   const deleteAccountMutation = useMutation({
-    mutationFn: () => api.DELETE("/me"),
+    // La API exige la contraseña actual en el cuerpo (contrato 1.8.0 vigente):
+    // sin ella responde 400 y la cuenta no se borra.
+    mutationFn: (password: string) =>
+      api.DELETE("/me", { body: { password } }),
     onSuccess: ({ error, response }) => {
       if (error) {
         setDeleteError(apiErrorText(response.status, error, t));
@@ -828,14 +844,31 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
                 autoComplete="off"
               />
             </div>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="demo-cuenta-delete-password" className={labelClass}>
+                {t("demo.account.deletePassword")}
+              </label>
+              <input
+                id="demo-cuenta-delete-password"
+                type="password"
+                className={inputClass}
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                autoComplete="current-password"
+              />
+              <p className="mt-1 text-xs text-muted">
+                {t("demo.account.deletePasswordHint")}
+              </p>
+            </div>
             <button
               type="button"
               className="rounded-md border border-accent px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent hover:text-white disabled:opacity-50"
               disabled={
                 deleteConfirmWord.trim().toUpperCase() !== expectedDeleteWord ||
+                deletePassword.length === 0 ||
                 deleteAccountMutation.isPending
               }
-              onClick={() => deleteAccountMutation.mutate()}
+              onClick={() => deleteAccountMutation.mutate(deletePassword)}
             >
               {t("demo.account.deleteAccountButton")}
             </button>
@@ -845,6 +878,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
             onClick={() => {
               setShowDeleteConfig(false);
               setDeleteConfirmWord("");
+              setDeletePassword("");
               setDeleteError(null);
             }}
             className="mt-4 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"

@@ -24,7 +24,7 @@ Contrato verificado contra el OpenAPI desplegado:
 | POST | `/auth/register` | Pública | 201, 400, 409, 429 |
 | POST | `/auth/login` | Pública | 200, 400, 401, 429 |
 | GET | `/me` | JWT | 200, 401 |
-| DELETE | `/me` | JWT | 204, 401, 403 |
+| DELETE | `/me` | JWT + body `{password}` | 204, 400, 401, 403 |
 | GET | `/me/profile` | JWT | 200, 401 |
 | PUT | `/me/profile` | JWT | 200, 400, 401 |
 | POST | `/me/password` | JWT | 204, 400, 401, 403 |

@@ -26,11 +26,20 @@ export function getToken(): string | null {
   }
 }
 
-export function setToken(token: string): void {
+/**
+ * Guarda el token. Devuelve `false` si el almacenamiento no está disponible
+ * (p. ej. `sessionStorage` bloqueado): sin persistencia no hay sesión que
+ * mostrar, y la UI debe avisarlo en vez de montar el panel con un token
+ * fantasma que se pierde al recargar.
+ */
+export function setToken(token: string): boolean {
   try {
-    storage()?.setItem(TOKEN_KEY, token);
+    const store = storage();
+    if (!store) return false;
+    store.setItem(TOKEN_KEY, token);
+    return true;
   } catch {
-    /* sessionStorage bloqueado: la sesión simplemente no persiste. */
+    return false;
   }
 }
 

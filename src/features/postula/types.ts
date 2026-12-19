@@ -117,11 +117,13 @@ export interface paths {
         post?: never;
         /**
          * Eliminar la cuenta actual
-         * @description Elimina el usuario y, en cascada, sus postulaciones, contactos,
-         *     entrevistas e historial de estados. Es irreversible: el token deja de
-         *     ser útil aunque no haya expirado. Las cuentas demo
-         *     (`@demo.postula.local`) no pueden eliminarse por API (403): la de
-         *     entrevista la retira el dueño con `npm run db:demo-interview:delete`.
+         * @description Exige la contraseña actual en el cuerpo: un token robado ya no basta
+         *     para destruir la cuenta. Elimina el usuario y, en cascada, sus
+         *     postulaciones, contactos, entrevistas e historial de estados. Es
+         *     irreversible: el token deja de ser útil aunque no haya expirado. Las
+         *     cuentas demo (`@demo.postula.local`) no pueden eliminarse por API
+         *     (403): la de entrevista la retira el dueño con
+         *     `npm run db:demo-interview:delete`.
          */
         delete: operations["deleteMe"];
         options?: never;
@@ -142,8 +144,9 @@ export interface paths {
          * Cambiar la contraseña actual
          * @description Exige la contraseña actual y la reemplaza por la nueva (hasheada con
          *     bcrypt). Las cuentas demo no pueden cambiarla por API (403). Los JWT
-         *     ya emitidos siguen válidos hasta expirar: inicia sesión de nuevo con
-         *     la contraseña nueva si quieres un token fresco.
+         *     ya emitidos quedan invalidados en el acto (versión de token en la
+         *     base de datos): hay que iniciar sesión de nuevo con la contraseña
+         *     nueva en todos los dispositivos.
          */
         post: operations["changePassword"];
         delete?: never;
@@ -1064,8 +1067,6 @@ export interface components {
         JobPosting: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            user_id: string;
             /**
              * Format: uri
              * @description URL normalizada indicada por el cliente (sin fragmento).
@@ -1223,6 +1224,13 @@ export interface components {
              * @description Debe cumplir las mismas reglas que la contraseña de registro.
              */
             password_nueva: string;
+        };
+        DeleteMeRequest: {
+            /**
+             * Format: password
+             * @description Contraseña actual de la cuenta; sin ella el borrado se rechaza.
+             */
+            password: string;
         };
         DocumentVersion: {
             /** Format: uuid */
@@ -1592,7 +1600,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMeRequest"];
+            };
+        };
         responses: {
             /** @description Cuenta eliminada. La respuesta no tiene cuerpo. */
             204: {
@@ -1601,6 +1613,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };
@@ -2618,7 +2631,6 @@ export interface operations {
                      * @example {
                      *       "jobPosting": {
                      *         "id": "22222222-2222-4222-8222-222222222222",
-                     *         "user_id": "11111111-1111-4111-8111-111111111111",
                      *         "url": "https://empleos.example.com/vacantes/123",
                      *         "final_url": "https://empleos.example.com/vacantes/123",
                      *         "title": "Backend Developer",
