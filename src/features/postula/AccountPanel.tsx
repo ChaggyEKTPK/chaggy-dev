@@ -11,7 +11,6 @@ import {
   clearToken,
   getToken,
   isDemoAccountEmail,
-  setToken,
 } from "./session";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -130,10 +129,6 @@ export default function AccountPanel({
   const [datosExtra, setDatosExtra] = useState("");
   const [certificates, setCertificates] = useState<string[]>([]);
   const [disponibilidad, setDisponibilidad] = useState("");
-  const [titleEditable, setTitleEditable] = useState(false);
-  const [unlockPassword, setUnlockPassword] = useState("");
-  const [unlockError, setUnlockError] = useState(false);
-  const [unlockPending, setUnlockPending] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ["postula", "profile"],
@@ -348,27 +343,6 @@ export default function AccountPanel({
     onError: () => setActionError(t("demo.auth.genericError")),
   });
 
-  // --- Desbloqueo de título/resumen con contraseña actual -------------------
-  const verifyTitlePassword = async () => {
-    if (!email || unlockPassword.length === 0) return;
-    setUnlockPending(true);
-    setUnlockError(false);
-    try {
-      const { data, error } = await api.POST("/auth/login", {
-        body: { email, password: unlockPassword },
-      });
-      if (error || !data?.token) {
-        setUnlockError(true);
-        return;
-      }
-      setToken(data.token);
-      setTitleEditable(true);
-      setUnlockPassword("");
-    } finally {
-      setUnlockPending(false);
-    }
-  };
-
   const textAreaField = (
     field: "resumen" | "experiencia" | "habilidades" | "formacion",
     label: string,
@@ -545,67 +519,6 @@ export default function AccountPanel({
 
         <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
           <legend className={`${labelClass} mb-3`}>
-            {t("demo.account.fieldTitle")} / {t("demo.account.fieldSummary")}
-          </legend>
-          <div>
-            <label htmlFor="demo-perfil-titulo" className={labelClass}>
-              {t("demo.account.fieldTitle")}
-            </label>
-            <input
-              id="demo-perfil-titulo"
-              className={inputClass}
-              disabled={!titleEditable}
-              value={profileValues.titulo}
-              onChange={(event) => setField("titulo", event.target.value)}
-            />
-          </div>
-          <div className="mt-4">
-            <label htmlFor="demo-perfil-resumen" className={labelClass}>
-              {t("demo.account.fieldSummary")}
-            </label>
-            <textarea
-              id="demo-perfil-resumen"
-              className={inputClass}
-              rows={4}
-              disabled={!titleEditable}
-              value={profileValues.resumen}
-              onChange={(event) => setField("resumen", event.target.value)}
-            />
-          </div>
-          {!titleEditable && (
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <div className="min-w-0 flex-1 sm:max-w-64">
-                <label htmlFor="demo-perfil-unlock" className={labelClass}>
-                  {t("demo.account.confirmPasswordLabel")}
-                </label>
-                <input
-                  id="demo-perfil-unlock"
-                  type="password"
-                  className={inputClass}
-                  autoComplete="current-password"
-                  value={unlockPassword}
-                  onChange={(event) => setUnlockPassword(event.target.value)}
-                />
-              </div>
-              <button
-                type="button"
-                className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent disabled:opacity-50"
-                disabled={unlockPending || unlockPassword.length === 0}
-                onClick={() => void verifyTitlePassword()}
-              >
-                {t("demo.account.editButton")}
-              </button>
-              {unlockError && (
-                <p className="text-sm text-accent" role="alert">
-                  {t("demo.account.passwordMismatch")}
-                </p>
-              )}
-            </div>
-          )}
-        </fieldset>
-
-        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
-          <legend className={`${labelClass} mb-3`}>
             {t("demo.account.studiesTitle")}
           </legend>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -672,6 +585,7 @@ export default function AccountPanel({
               3,
               t("demo.account.skillsHint"),
               true,
+              t("demo.account.phSkills"),
             )}
             {extraTextAreaField(
               "demo-perfil-cursos",
@@ -680,6 +594,7 @@ export default function AccountPanel({
               2,
               cursos,
               setCursos,
+              t("demo.account.phCourses"),
             )}
           </div>
         </fieldset>
@@ -727,6 +642,7 @@ export default function AccountPanel({
               2,
               datosExtra,
               setDatosExtra,
+              t("demo.account.phExtraData"),
             )}
           </div>
         </fieldset>
