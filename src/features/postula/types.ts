@@ -171,8 +171,9 @@ export interface paths {
         get: operations["getProfile"];
         /**
          * Crear o reemplazar el perfil profesional
-         * @description Reemplazo completo (PUT): los campos omitidos o vacíos se guardan
-         *     como `null`. Debe venir al menos un campo.
+         * @description Contrato parcial: los campos omitidos o vacíos ("") conservan su
+         *     valor actual; un `null` explícito borra el campo. Debe venir al
+         *     menos un campo presente (incluido un `null` explícito).
          */
         put: operations["putProfile"];
         post?: never;
