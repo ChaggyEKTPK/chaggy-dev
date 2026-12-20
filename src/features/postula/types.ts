@@ -605,6 +605,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-postings/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear un borrador de vacante a mano
+         * @description Crea un borrador sin descargar nada: para portales que bloquean la
+         *     descarga (Indeed, LinkedIn, Glassdoor…). La URL de referencia es
+         *     opcional y solo se guarda como enlace; con URL, repetir el alta
+         *     actualiza el borrador existente (`200`) en vez de duplicarlo.
+         */
+        post: operations["createManualJobPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-postings/import-pasted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar una vacante desde contenido pegado
+         * @description Extrae título, empresa, modalidad, salario y descripción desde el
+         *     HTML o texto que el usuario pegó (por ejemplo, el código fuente de
+         *     la página con su JSON-LD), sin descargar nada. Si no se encuentra
+         *     título en el contenido responde `422`.
+         */
+        post: operations["importPastedJobPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-postings": {
         parameters: {
             query?: never;
@@ -1070,9 +1116,9 @@ export interface components {
             id: string;
             /**
              * Format: uri
-             * @description URL normalizada indicada por el cliente (sin fragmento).
+             * @description URL normalizada indicada por el cliente (sin fragmento), o `null` en borradores manuales o pegados sin referencia.
              */
-            url: string;
+            url: string | null;
             /**
              * Format: uri
              * @description URL final tras seguir los redirects.
@@ -1094,7 +1140,7 @@ export interface components {
              * @description Fuente de datos usada al extraer la vacante.
              * @enum {string}
              */
-            origin: "json-ld" | "open-graph";
+            origin: "json-ld" | "open-graph" | "manual" | "pasted";
             /**
              * Format: date-time
              * @description Cuándo se convirtió en postulación, o `null` si sigue siendo borrador.
@@ -1111,6 +1157,29 @@ export interface components {
              * @description URL pública http/https de la vacante, sin credenciales.
              */
             url: string;
+        };
+        JobPostingManualCreate: {
+            title: string;
+            company?: string | null;
+            location?: string | null;
+            /** @enum {string|null} */
+            modality?: "remoto" | "hibrido" | "presencial" | null;
+            employment_type?: string | null;
+            description?: string | null;
+            /**
+             * Format: uri
+             * @description URL pública http/https de referencia, sin credenciales; no se descarga.
+             */
+            sourceUrl?: string | null;
+        };
+        JobPostingPastedImport: {
+            /** @description HTML o texto pegado por el usuario (por ejemplo, el código fuente con su JSON-LD). */
+            content: string;
+            /**
+             * Format: uri
+             * @description URL pública http/https de referencia, sin credenciales; no se descarga.
+             */
+            sourceUrl?: string | null;
         };
         JobPostingResponse: {
             jobPosting: components["schemas"]["JobPosting"];
@@ -2659,6 +2728,138 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             502: components["responses"]["BadGateway"];
+        };
+    };
+    createManualJobPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Backend Developer",
+                 *       "company": "Acme",
+                 *       "location": "CDMX",
+                 *       "modality": "remoto"
+                 *     }
+                 */
+                "application/json": components["schemas"]["JobPostingManualCreate"];
+            };
+        };
+        responses: {
+            /** @description Borrador actualizado (esa URL ya estaba guardada). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Borrador creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "jobPosting": {
+                     *         "id": "22222222-2222-4222-8222-222222222222",
+                     *         "url": null,
+                     *         "final_url": null,
+                     *         "title": "Backend Developer",
+                     *         "company": "Acme",
+                     *         "location": "CDMX",
+                     *         "modality": "remoto",
+                     *         "employment_type": null,
+                     *         "description": null,
+                     *         "salary_min": null,
+                     *         "salary_max": null,
+                     *         "currency": null,
+                     *         "posted_at": null,
+                     *         "origin": "manual",
+                     *         "converted_at": null,
+                     *         "created_at": "2026-12-11T12:00:00.000Z",
+                     *         "updated_at": "2026-12-11T12:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    importPastedJobPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "content": "<html><head><title>Backend Developer</title></head></html>"
+                 *     }
+                 */
+                "application/json": components["schemas"]["JobPostingPastedImport"];
+            };
+        };
+        responses: {
+            /** @description Borrador actualizado (esa URL ya estaba guardada). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Borrador creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "jobPosting": {
+                     *         "id": "22222222-2222-4222-8222-222222222222",
+                     *         "url": null,
+                     *         "final_url": null,
+                     *         "title": "Backend Developer",
+                     *         "company": "Acme",
+                     *         "location": "CDMX",
+                     *         "modality": "remoto",
+                     *         "employment_type": "FULL_TIME",
+                     *         "description": "Buscamos backend con Node.",
+                     *         "salary_min": null,
+                     *         "salary_max": null,
+                     *         "currency": null,
+                     *         "posted_at": null,
+                     *         "origin": "pasted",
+                     *         "converted_at": null,
+                     *         "created_at": "2026-12-11T12:00:00.000Z",
+                     *         "updated_at": "2026-12-11T12:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     listJobPostings: {

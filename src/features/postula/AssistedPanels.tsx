@@ -1491,14 +1491,16 @@ export function JobPostingsPanel({
                       : ""}
                   </p>
                 </div>
-                <a
-                  href={postingUrl(posting)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-xs uppercase tracking-[0.14em] text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
-                >
-                  {t("demo.jobpostings.view")} <span aria-hidden="true">↗</span>
-                </a>
+                {postingUrl(posting) && (
+                  <a
+                    href={postingUrl(posting) ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-xs uppercase tracking-[0.14em] text-primary underline-offset-4 transition-colors hover:text-accent hover:underline"
+                  >
+                    {t("demo.jobpostings.view")} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
                 {!posting.converted_at && (
                   <button
                     type="button"
