@@ -54,7 +54,7 @@ const es = {
   "postula.meta.description":
     "Arquitectura, modelo de datos y decisiones de Postula, API REST desplegada en Render.",
   "postula.eyebrow": "Caso de estudio",
-  "postula.version": "Versión desplegada: 1.8.0",
+  "postula.version": "Versión desplegada: 1.9.0",
   "postula.context.title": "Contexto",
   "postula.architecture.title": "Arquitectura",
   "postula.data.title": "Modelo de datos",
@@ -468,7 +468,7 @@ const en: Record<keyof typeof es, string> = {
   "postula.meta.description":
     "Architecture, data model, and decisions of Postula, a REST API deployed on Render.",
   "postula.eyebrow": "Case study",
-  "postula.version": "Deployed version: 1.8.0",
+  "postula.version": "Deployed version: 1.9.0",
   "postula.context.title": "Context",
   "postula.architecture.title": "Architecture",
   "postula.data.title": "Data model",

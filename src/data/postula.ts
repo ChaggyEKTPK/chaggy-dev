@@ -3,10 +3,10 @@ import type { Localized, LocalizedList } from "@/data/profile";
 /**
  * Contenido del caso de estudio de Postula (Fase 2).
  *
- * Documenta la API 1.8.0 realmente desplegada en Render, sincronizada con
+ * Documenta la API 1.9.0 realmente desplegada en Render, sincronizada con
  * el repositorio (incluye `DELETE /me`, el historial de estados, documentos
- * y checklist por postulación, importación de vacantes y el contador
- * público). Ver `docs/POSTULA-API.md`.
+ * y checklist por postulación, importación de vacantes —por URL, a mano o
+ * pegando su contenido— y el contador público). Ver `docs/POSTULA-API.md`.
  */
 export const postulaBaseUrl = "https://postula-gnrq.onrender.com";
 export const postulaSpecUrl = `${postulaBaseUrl}/openapi.json`;
@@ -94,9 +94,9 @@ export interface PostulaContractGroup {
   routes: string[];
 }
 
-/** Las 43 operaciones del OpenAPI 1.8.0 desplegado, agrupadas por recurso. */
+/** Las 45 operaciones del OpenAPI 1.9.0 desplegado, agrupadas por recurso. */
 /**
- * Postulación asistida (1.8.0): documentos con plantillas del servidor,
+ * Postulación asistida (1.9.0): documentos con plantillas del servidor,
  * checklist por postulación e importación de vacantes con protecciones
  * anti-SSRF. Sin IA: las plantillas se rellenan con datos ya guardados.
  */
@@ -104,12 +104,12 @@ export const postulaAssisted: LocalizedList = {
   es: [
     "Cada postulación puede llevar documentos generados en el servidor (CV, carta de presentación u otro): al crearlos, la API rellena una plantilla determinista con los datos ya guardados —empresa, puesto, modalidad y el extracto de la vacante importada— sin usar IA ni inventar experiencia. Lo que falta queda marcado con huecos como «[Completa: …]» para que la persona lo revise y complete; después puede editar el título y el contenido. En la cuenta demo el tope es de 5 documentos por postulación.",
     "El checklist convierte el seguimiento en pasos concretos por postulación: crearlos, marcarlos como completados y borrarlos, siempre dentro de la cuenta dueña de la postulación. En la demo caben hasta 20 ítems por postulación. Documentos y checklist son recursos anidados con propiedad en dos niveles: si la postulación no es tuya, la API responde 404 y no revela que exista.",
-    "Las vacantes se importan desde una URL pública sin ejecutar el JavaScript de la página: el servidor descarga el HTML con protecciones anti-SSRF —solo http/https sin credenciales embebidas, resolución DNS rechazando cualquier IP privada, de loopback o reservada, redirecciones manuales revalidadas (máx. 3), timeout de 8 segundos y tope de 512 KB— y extrae el título con JSON-LD `JobPosting`, OpenGraph o el `<title>`; si no encuentra título, responde 422. La ventana residual de DNS rebinding queda reconocida en el código. La vacante guardada (máx. 20 en la demo) se convierte en postulación con un clic, sin duplicar si ya estaba convertida.",
+    "Las vacantes se importan desde una URL pública sin ejecutar el JavaScript de la página: el servidor descarga el HTML con protecciones anti-SSRF —solo http/https sin credenciales embebidas, resolución DNS rechazando cualquier IP privada, de loopback o reservada, redirecciones manuales revalidadas (máx. 3), timeout de 8 segundos y tope de 512 KB— y extrae el título con JSON-LD `JobPosting`, OpenGraph o el `<title>`; si no encuentra título, responde 422. La ventana residual de DNS rebinding queda reconocida en el código. La vacante guardada (máx. 20 en la demo) se convierte en postulación con un clic, sin duplicar si ya estaba convertida. Si el portal bloquea la descarga, el borrador también puede crearse a mano (sin descargar nada) o pegando el HTML/JSON-LD de la página, que se parsea con el mismo extractor; ambas vías comparten el tope de 20 vacantes de la cuenta demo.",
   ],
   en: [
     "Each application can carry server-generated documents (résumé, cover letter, or other): when creating them, the API fills a deterministic template with already stored data — company, role, modality, and the imported posting excerpt — without using AI or inventing experience. Whatever is missing is flagged with gaps like “[Completa: …]” for the person to review and complete; the title and content can then be edited. On the demo account the limit is 5 documents per application.",
     "The checklist turns follow-up into concrete steps per application: create them, mark them as completed, and delete them, always within the account that owns the application. The demo allows up to 20 items per application. Documents and checklist are nested resources with two-level ownership: if the application is not yours, the API answers 404 and does not reveal it exists.",
-    "Job postings are imported from a public URL without running the page's JavaScript: the server downloads the HTML with anti-SSRF protections — http/https only with no embedded credentials, DNS resolution rejecting any private, loopback, or reserved IP, re-validated manual redirects (max. 3), an 8-second timeout, and a 512 KB cap — and extracts the title from JSON-LD `JobPosting`, OpenGraph, or the `<title>`; if it finds no title, it answers 422. The residual DNS-rebinding window is acknowledged in the code. The stored posting (max. 20 on the demo) converts into an application with one click, without duplicating if it was already converted.",
+    "Job postings are imported from a public URL without running the page's JavaScript: the server downloads the HTML with anti-SSRF protections — http/https only with no embedded credentials, DNS resolution rejecting any private, loopback, or reserved IP, re-validated manual redirects (max. 3), an 8-second timeout, and a 512 KB cap — and extracts the title from JSON-LD `JobPosting`, OpenGraph, or the `<title>`; if it finds no title, it answers 422. The residual DNS-rebinding window is acknowledged in the code. The stored posting (max. 20 on the demo) converts into an application with one click, without duplicating if it was already converted. If the portal blocks the download, the draft can also be created manually (downloading nothing) or by pasting the page's HTML/JSON-LD, parsed with the same extractor; both paths share the demo account's cap of 20 postings.",
   ],
 };
 
@@ -194,6 +194,8 @@ export const postulaContract: PostulaContractGroup[] = [
     auth: { es: "JWT", en: "JWT" },
     routes: [
       "POST /job-postings/import-url",
+      "POST /job-postings/manual",
+      "POST /job-postings/import-pasted",
       "GET /job-postings",
       "GET /job-postings/{id}",
       "POST /job-postings/{id}/applications",
@@ -314,13 +316,13 @@ export const postulaOps: LocalizedList = {
 
 export const postulaNext: LocalizedList = {
   es: [
-    "Esta página documenta la versión 1.8.0 desplegada (30 rutas y 43 operaciones). Tanto `/public/stats` como `/public/counter` se acotan a la cuenta fijada en el servidor (`COUNTER_USER_EMAIL`); sin esa variable, muestran el total general; ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
+    "Esta página documenta la versión 1.9.0 desplegada (32 rutas y 45 operaciones). Tanto `/public/stats` como `/public/counter` se acotan a la cuenta fijada en el servidor (`COUNTER_USER_EMAIL`); sin esa variable, muestran el total general; ya sincronizada con el repositorio: incluye `DELETE /me` (borrado de cuenta con cascada de datos), el historial de estados y el contador público.",
     "El contador de la home se alimenta de `GET /public/counter`: devuelve el total de postulaciones, o el de una sola cuenta si el servidor fija `COUNTER_USER_EMAIL`. El correo nunca aparece en la respuesta.",
-    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.8.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
+    "La demo interactiva (Fase 3) vive en `/proyectos/postula/demo/`: registro, login y panel de postulaciones contra la API real, con el mismo contrato 1.9.0 consumido desde el navegador con `openapi-fetch` y TanStack Query. Avisa de que los datos son reales y persistentes.",
   ],
   en: [
-    "This page documents the deployed 1.8.0 release (30 paths and 43 operations). Both `/public/stats` and `/public/counter` are scoped to the account pinned on the server (`COUNTER_USER_EMAIL`); without that variable, they show the overall total; now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
+    "This page documents the deployed 1.9.0 release (32 paths and 45 operations). Both `/public/stats` and `/public/counter` are scoped to the account pinned on the server (`COUNTER_USER_EMAIL`); without that variable, they show the overall total; now in sync with the repository: it includes `DELETE /me` (account deletion cascading to its data), the status history, and the public counter.",
     "The home counter is fed by `GET /public/counter`: it returns the total number of applications, or that of a single account when the server sets `COUNTER_USER_EMAIL`. The email never appears in the response.",
-    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.8.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
+    "The interactive demo (Phase 3) lives at `/en/projects/postula/demo/`: registration, login, and an applications panel against the real API, consuming the same 1.9.0 contract from the browser with `openapi-fetch` and TanStack Query. It warns that the data is real and persisted.",
   ],
 };
