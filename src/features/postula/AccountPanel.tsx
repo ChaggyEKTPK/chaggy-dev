@@ -6,7 +6,13 @@ import { z } from "zod";
 
 import { apiErrorText } from "./AssistedPanels";
 import { POSTULA_API_URL, api, fetchWithTimeout } from "./client";
-import { SubmitButton, TextField, inputClass, labelClass } from "./fields";
+import {
+  SubmitButton,
+  TextField,
+  errorClass,
+  inputClass,
+  labelClass,
+} from "./fields";
 import {
   SESSION_EXPIRED_EVENT,
   clearToken,
@@ -17,8 +23,6 @@ import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
 interface ProfileValues {
-  titulo: string;
-  resumen: string;
   experiencia: string;
   habilidades: string;
   formacion: string;
@@ -28,8 +32,6 @@ interface ProfileValues {
 }
 
 const EMPTY_PROFILE: ProfileValues = {
-  titulo: "",
-  resumen: "",
   experiencia: "",
   habilidades: "",
   formacion: "",
@@ -88,7 +90,6 @@ export function isProfileComplete(values: {
   telefono: string;
   ubicacion: string;
   enlace_portafolio: string;
-  resumen?: string;
   experiencia: string;
   formacion: string;
   habilidades: string;
@@ -130,6 +131,13 @@ export default function AccountPanel({
   const [datosExtra, setDatosExtra] = useState("");
   const [certificates, setCertificates] = useState<string[]>([]);
   const [disponibilidad, setDisponibilidad] = useState("");
+  // Texto principal del resumen guardado (sin prefijos): se conserva oculto
+  // para no borrarlo al componer Datos extra/Disponibilidad al guardar.
+  const [resumenMain, setResumenMain] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<keyof ProfileValues, string>>
+  >({});
+  const [certificatesError, setCertificatesError] = useState<string | null>(null);
 
   const profileQuery = useQuery({
     queryKey: ["postula", "profile"],
@@ -164,8 +172,6 @@ export default function AccountPanel({
       LANGUAGES_PREFIX,
     );
     const core: ProfileValues = {
-      titulo: profile.titulo ?? "",
-      resumen: resumenSplit.main,
       experiencia: profile.experiencia ?? "",
       habilidades: habilidadesSplit.main,
       formacion: certificadosSplit.main,
@@ -174,15 +180,16 @@ export default function AccountPanel({
       enlace_portafolio: profile.enlace_portafolio ?? "",
     };
     setProfileValues(core);
+    setResumenMain(resumenSplit.main);
     setDatosExtra(resumenSplit.extra);
     setDisponibilidad(disponibilidadSplit.extra);
     setCursos(formacionSplit.extra);
     setCertificates(
       certificadosSplit.extra
         ? certificadosSplit.extra
-            .split("\n")
-            .map((url) => url.trim())
-            .filter(Boolean)
+          .split("\n")
+          .map((url) => url.trim())
+          .filter(Boolean)
         : [],
     );
     setIdiomas(habilidadesSplit.extra);
@@ -190,39 +197,57 @@ export default function AccountPanel({
   }, [profileQuery.data, onProfileComplete]);
 
   const profileSchema = z.object({
-    titulo: z.string().max(120, t("demo.auth.invalidData")),
-    resumen: z.string().max(2000, t("demo.auth.invalidData")),
-    experiencia: z.string().max(5000, t("demo.auth.invalidData")),
-    habilidades: z.string().max(2000, t("demo.auth.invalidData")),
-    formacion: z.string().max(2000, t("demo.auth.invalidData")),
-    ubicacion: z.string().max(200, t("demo.auth.invalidData")),
-    telefono: z.string().max(30, t("demo.auth.invalidData")),
+    experiencia: z
+      .string()
+      .trim()
+      .min(1, t("demo.account.reqExperience"))
+      .max(5000, t("demo.auth.invalidData")),
+    habilidades: z
+      .string()
+      .trim()
+      .min(1, t("demo.account.reqSkills"))
+      .max(2000, t("demo.auth.invalidData")),
+    formacion: z
+      .string()
+      .trim()
+      .min(1, t("demo.account.reqEducation"))
+      .max(2000, t("demo.auth.invalidData")),
+    ubicacion: z
+      .string()
+      .trim()
+      .min(1, t("demo.account.reqLocation"))
+      .max(200, t("demo.auth.invalidData")),
+    telefono: z
+      .string()
+      .trim()
+      .min(1, t("demo.account.reqPhone"))
+      .max(30, t("demo.auth.invalidData")),
     enlace_portafolio: z
       .string()
+      .trim()
+      .min(1, t("demo.account.reqWebsite"))
       .max(2048, t("demo.auth.invalidData"))
       .refine((value) => {
-        if (value.trim() === "") return true;
         try {
           const u = new URL(value.trim());
           return u.protocol === "http:" || u.protocol === "https:";
         } catch {
           return false;
         }
-      }, t("demo.auth.invalidData")),
+      }, t("demo.account.invalidUrl")),
   });
 
   const saveProfile = useMutation({
-    mutationFn: (values: ProfileValues) =>
+    mutationFn: (values: ProfileValues & { resumen?: string }) =>
       api.PUT("/me/profile", {
         body: {
-          titulo: values.titulo.trim() || null,
-          resumen: values.resumen.trim() || null,
-          experiencia: values.experiencia.trim() || null,
-          habilidades: values.habilidades.trim() || null,
-          formacion: values.formacion.trim() || null,
-          ubicacion: values.ubicacion.trim() || null,
-          telefono: values.telefono.trim() || null,
-          enlace_portafolio: values.enlace_portafolio.trim() || null,
+          experiencia: values.experiencia.trim(),
+          habilidades: values.habilidades.trim(),
+          formacion: values.formacion.trim(),
+          ubicacion: values.ubicacion.trim(),
+          telefono: values.telefono.trim(),
+          enlace_portafolio: values.enlace_portafolio.trim(),
+          ...(values.resumen?.trim() ? { resumen: values.resumen.trim() } : {}),
         },
       }),
     onSuccess: ({ error, response }) => {
@@ -238,6 +263,25 @@ export default function AccountPanel({
   });
 
   const submitProfile = () => {
+    // Las certificaciones se validan como URL antes de tocar el resto:
+    // una fila con texto no válido no debe guardar el perfil a medias.
+    const invalidCertificate = certificates.some((url) => {
+      const text = url.trim();
+      if (!text) return false;
+      try {
+        const parsedUrl = new URL(text);
+        return parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:";
+      } catch {
+        return true;
+      }
+    });
+    if (invalidCertificate) {
+      setCertificatesError(t("demo.account.invalidUrl"));
+      setProfileSaved(false);
+      return;
+    }
+    setCertificatesError(null);
+
     const formacionConCertificados = composePrefixedField(
       profileValues.formacion,
       CERTIFICATES_PREFIX,
@@ -251,8 +295,11 @@ export default function AccountPanel({
       COURSES_PREFIX,
       cursos,
     );
+    // Título/Resumen no existen en la vista: el resumen principal guardado
+    // vive oculto en resumenMain y aquí se recompone con Datos extra y
+    // Disponibilidad para no borrarlos al guardar.
     const resumenConDatos = composePrefixedField(
-      profileValues.resumen,
+      resumenMain,
       EXTRA_DATA_PREFIX,
       datosExtra,
     );
@@ -263,7 +310,6 @@ export default function AccountPanel({
     );
     const composed: ProfileValues = {
       ...profileValues,
-      resumen: resumenComposed,
       formacion: formacionComposed,
       habilidades: composePrefixedField(
         profileValues.habilidades,
@@ -273,16 +319,31 @@ export default function AccountPanel({
     };
     const parsed = profileSchema.safeParse(composed);
     if (!parsed.success) {
+      // Sin «Algo salió mal»: el mensaje va bajo la casilla que falta.
+      const nextErrors: Partial<Record<keyof ProfileValues, string>> = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0] as keyof ProfileValues | undefined;
+        if (field && !nextErrors[field]) nextErrors[field] = issue.message;
+      }
+      setFieldErrors(nextErrors);
       setProfileSaved(false);
-      setActionError(t("demo.auth.invalidData"));
       return;
     }
+    setFieldErrors({});
+    setActionError(null);
     setProfileSaved(false);
-    saveProfile.mutate(parsed.data);
+    saveProfile.mutate({ ...parsed.data, resumen: resumenComposed });
   };
 
-  const setField = (field: keyof ProfileValues, value: string) =>
+  const setField = (field: keyof ProfileValues, value: string) => {
     setProfileValues((current) => ({ ...current, [field]: value }));
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
 
   // --- Exportación CSV -------------------------------------------------------
   const [exporting, setExporting] = useState(false);
@@ -361,37 +422,56 @@ export default function AccountPanel({
   });
 
   const textAreaField = (
-    field: "resumen" | "experiencia" | "habilidades" | "formacion",
+    field: "experiencia" | "habilidades" | "formacion",
     label: string,
     rows: number,
     hint?: string,
     required = false,
     placeholder?: string,
-  ) => (
-    <div className="sm:col-span-2">
-      <label
-        htmlFor={`demo-perfil-${field}`}
-        className={labelClass}
-      >
-        {label}
-        {required ? " *" : ""}
-      </label>
-      <textarea
-        id={`demo-perfil-${field}`}
-        aria-describedby={hint ? `demo-perfil-${field}-hint` : undefined}
-        className={inputClass}
-        rows={rows}
-        placeholder={placeholder}
-        value={profileValues[field]}
-        onChange={(event) => setField(field, event.target.value)}
-      />
-      {hint && (
-        <p id={`demo-perfil-${field}-hint`} className="mt-1 text-xs text-muted">
-          {hint}
-        </p>
-      )}
-    </div>
-  );
+  ) => {
+    const error = fieldErrors[field];
+    const describedBy = [
+      hint ? `demo-perfil-${field}-hint` : null,
+      error ? `demo-perfil-${field}-error` : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return (
+      <div className="sm:col-span-2">
+        <label
+          htmlFor={`demo-perfil-${field}`}
+          className={labelClass}
+        >
+          {label}
+          {required ? " *" : ""}
+        </label>
+        <textarea
+          id={`demo-perfil-${field}`}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={!!error}
+          className={inputClass}
+          rows={rows}
+          placeholder={placeholder}
+          value={profileValues[field]}
+          onChange={(event) => setField(field, event.target.value)}
+        />
+        {hint && (
+          <p id={`demo-perfil-${field}-hint`} className="mt-1 text-xs text-muted">
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p
+            id={`demo-perfil-${field}-error`}
+            className={errorClass}
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   const extraTextAreaField = (
     id: string,
@@ -437,327 +517,383 @@ export default function AccountPanel({
         </span>
       </div>
 
-    <section
-      aria-labelledby="demo-account-title"
-      className="card-surface mt-3 rounded-xl p-5 sm:p-6"
-    >
-      {profileQuery.isPending && (
-        <p className="mt-2 font-mono text-xs text-muted">
-          {t("demo.coldStart")}
-        </p>
-      )}
-
-      <form
-        className="mt-4 grid gap-4 sm:grid-cols-2"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          submitProfile();
-        }}
+      <section
+        aria-labelledby="demo-account-title"
+        className="card-surface mt-3 rounded-xl p-5 sm:p-6"
       >
-        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
-          <legend className={`${labelClass} mb-3`}>
-            {t("demo.account.contactTitle")}
-          </legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="demo-perfil-nombre" className={labelClass}>
-                {t("demo.account.fullName")} *
-              </label>
-              <input
-                id="demo-perfil-nombre"
-                className={inputClass}
-                placeholder={t("demo.account.phFullName")}
-                value={userName ?? ""}
-                disabled
-                readOnly
-              />
-            </div>
+        {profileQuery.isPending && (
+          <p className="mt-2 font-mono text-xs text-muted">
+            {t("demo.coldStart")}
+          </p>
+        )}
 
-            <div>
-              <label htmlFor="demo-perfil-correo" className={labelClass}>
-                {t("demo.account.professionalEmail")} *
-              </label>
-              <input
-                id="demo-perfil-correo"
-                type="email"
-                className={inputClass}
-                placeholder={t("demo.account.phEmail")}
-                value={email ?? ""}
-                disabled
-                readOnly
-              />
-            </div>
-
-            <div>
-              <label htmlFor="demo-perfil-telefono" className={labelClass}>
-                {t("demo.account.fieldPhone")} *
-              </label>
-              <input
-                id="demo-perfil-telefono"
-                type="tel"
-                className={inputClass}
-                placeholder={t("demo.account.phPhone")}
-                value={profileValues.telefono}
-                onChange={(event) => setField("telefono", event.target.value)}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
-                {t("demo.panel.location")} *
-              </label>
-              <input
-                id="demo-perfil-ubicacion"
-                className={inputClass}
-                placeholder={t("demo.account.phLocation")}
-                value={profileValues.ubicacion}
-                onChange={(event) => setField("ubicacion", event.target.value)}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="demo-perfil-enlace" className={labelClass}>
-                {t("demo.account.fieldWebsite")} *
-              </label>
-              <input
-                id="demo-perfil-enlace"
-                type="url"
-                className={inputClass}
-                placeholder={t("demo.account.phWebsite")}
-                value={profileValues.enlace_portafolio}
-                onChange={(event) =>
-                  setField("enlace_portafolio", event.target.value)
-                }
-              />
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
-          <legend className={`${labelClass} mb-3`}>
-            {t("demo.account.studiesTitle")}
-          </legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {textAreaField(
-              "experiencia",
-              t("demo.account.fieldExperience"),
-              6,
-              t("demo.account.experienceHint"),
-              true,
-              t("demo.account.phExperience"),
-            )}
-            {textAreaField(
-              "formacion",
-              t("demo.account.fieldEducation"),
-              4,
-              t("demo.account.educationHint"),
-              true,
-              t("demo.account.phEducation"),
-            )}
-          </div>
-          <div className="mt-4">
-            <span className={labelClass}>{t("demo.account.certificates")}</span>
-            {certificates.map((url, index) => (
-              <div key={index} className="mt-2 flex items-center gap-2">
+        <form
+          className="mt-4 grid gap-4 sm:grid-cols-2"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitProfile();
+          }}
+        >
+          <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+            <legend className={`${labelClass} mb-3`}>
+              {t("demo.account.contactTitle")}
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="demo-perfil-nombre" className={labelClass}>
+                  {t("demo.account.fullName")} *
+                </label>
                 <input
-                  type="url"
-                  aria-label={`${t("demo.account.certificates")} ${index + 1}`}
-                  placeholder={t("demo.account.phCertificate")}
+                  id="demo-perfil-nombre"
                   className={inputClass}
-                  value={url}
+                  placeholder={t("demo.account.phFullName")}
+                  value={userName ?? ""}
+                  disabled
+                  readOnly
+                />
+              </div>
+
+              <div>
+                <label htmlFor="demo-perfil-correo" className={labelClass}>
+                  {t("demo.account.professionalEmail")} *
+                </label>
+                <input
+                  id="demo-perfil-correo"
+                  type="email"
+                  className={inputClass}
+                  placeholder={t("demo.account.phEmail")}
+                  value={email ?? ""}
+                  disabled
+                  readOnly
+                />
+              </div>
+
+              <div>
+                <label htmlFor="demo-perfil-telefono" className={labelClass}>
+                  {t("demo.account.fieldPhone")} *
+                </label>
+                <input
+                  id="demo-perfil-telefono"
+                  type="tel"
+                  className={inputClass}
+                  placeholder={t("demo.account.phPhone")}
+                  aria-invalid={!!fieldErrors.telefono}
+                  aria-describedby={
+                    fieldErrors.telefono
+                      ? "demo-perfil-telefono-error"
+                      : undefined
+                  }
+                  value={profileValues.telefono}
+                  onChange={(event) => setField("telefono", event.target.value)}
+                />
+                {fieldErrors.telefono && (
+                  <p
+                    id="demo-perfil-telefono-error"
+                    className={errorClass}
+                    role="alert"
+                  >
+                    {fieldErrors.telefono}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="demo-perfil-ubicacion" className={labelClass}>
+                  {t("demo.panel.location")} *
+                </label>
+                <input
+                  id="demo-perfil-ubicacion"
+                  className={inputClass}
+                  placeholder={t("demo.account.phLocation")}
+                  aria-invalid={!!fieldErrors.ubicacion}
+                  aria-describedby={
+                    fieldErrors.ubicacion
+                      ? "demo-perfil-ubicacion-error"
+                      : undefined
+                  }
+                  value={profileValues.ubicacion}
+                  onChange={(event) => setField("ubicacion", event.target.value)}
+                />
+                {fieldErrors.ubicacion && (
+                  <p
+                    id="demo-perfil-ubicacion-error"
+                    className={errorClass}
+                    role="alert"
+                  >
+                    {fieldErrors.ubicacion}
+                  </p>
+                )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="demo-perfil-enlace" className={labelClass}>
+                  {t("demo.account.fieldWebsite")} *
+                </label>
+                <input
+                  id="demo-perfil-enlace"
+                  type="url"
+                  className={inputClass}
+                  placeholder={t("demo.account.phWebsite")}
+                  aria-invalid={!!fieldErrors.enlace_portafolio}
+                  aria-describedby={
+                    fieldErrors.enlace_portafolio
+                      ? "demo-perfil-enlace-error"
+                      : undefined
+                  }
+                  value={profileValues.enlace_portafolio}
                   onChange={(event) =>
-                    setCertificates(
-                      certificates.map((current, i) =>
-                        i === index ? event.target.value : current,
-                      ),
-                    )
+                    setField("enlace_portafolio", event.target.value)
                   }
                 />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCertificates(
-                      certificates.filter((_, i) => i !== index),
-                    )
-                  }
-                  className="shrink-0 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent"
-                >
-                  {t("demo.account.removeCertificate")}
-                </button>
+                {fieldErrors.enlace_portafolio && (
+                  <p
+                    id="demo-perfil-enlace-error"
+                    className={errorClass}
+                    role="alert"
+                  >
+                    {fieldErrors.enlace_portafolio}
+                  </p>
+                )}
               </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => setCertificates([...certificates, ""])}
-              className="mt-2 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
-            >
-              + {t("demo.account.addCertificate")}
-            </button>
-          </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {textAreaField(
-              "habilidades",
-              t("demo.account.fieldSkills"),
-              3,
-              t("demo.account.skillsHint"),
-              true,
-              t("demo.account.phSkills"),
-            )}
-            {extraTextAreaField(
-              "demo-perfil-cursos",
-              t("demo.account.courses"),
-              t("demo.account.coursesHint"),
-              2,
-              cursos,
-              setCursos,
-              t("demo.account.phCourses"),
-            )}
-          </div>
-        </fieldset>
-
-        <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
-          <legend className={`${labelClass} mb-3`}>
-            {t("demo.account.extraData")}
-          </legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {extraTextAreaField(
-              "demo-perfil-idiomas",
-              t("demo.account.languages"),
-              t("demo.account.languagesHint"),
-              2,
-              idiomas,
-              setIdiomas,
-              t("demo.account.phLanguages"),
-            )}
-            <div>
-              <label htmlFor="demo-perfil-disponibilidad" className={labelClass}>
-                {t("demo.account.availability")}
-              </label>
-              <select
-                id="demo-perfil-disponibilidad"
-                className={inputClass}
-                value={disponibilidad}
-                onChange={(event) => setDisponibilidad(event.target.value)}
-              >
-                <option value="">
-                  {t("demo.account.availabilitySelect")}
-                </option>
-                <option value="hibrido">
-                  {t("demo.account.availHybrid")}
-                </option>
-                <option value="presencial">
-                  {t("demo.account.availOnsite")}
-                </option>
-                <option value="remoto">{t("demo.account.availRemote")}</option>
-              </select>
             </div>
-            {extraTextAreaField(
-              "demo-perfil-datos-extra",
-              t("demo.account.extraData"),
-              t("demo.account.extraHint"),
-              2,
-              datosExtra,
-              setDatosExtra,
-              t("demo.account.phExtraData"),
-            )}
-          </div>
-        </fieldset>
+          </fieldset>
 
-<div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-          {/* Deshabilitado también mientras el perfil carga o si la carga
+          <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+            <legend className={`${labelClass} mb-3`}>
+              {t("demo.account.studiesTitle")}
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {textAreaField(
+                "experiencia",
+                t("demo.account.fieldExperience"),
+                6,
+                t("demo.account.experienceHint"),
+                true,
+                t("demo.account.phExperience"),
+              )}
+              {textAreaField(
+                "formacion",
+                t("demo.account.fieldEducation"),
+                4,
+                t("demo.account.educationHint"),
+                true,
+                t("demo.account.phEducation"),
+              )}
+            </div>
+            <div className="mt-4">
+              <span className={labelClass}>{t("demo.account.certificates")}</span>
+              {certificates.map((url, index) => (
+                <div key={index} className="mt-2 flex items-center gap-2">
+                  <input
+                    type="url"
+                    aria-label={`${t("demo.account.certificates")} ${index + 1}`}
+                    aria-invalid={!!certificatesError}
+                    placeholder={t("demo.account.phCertificate")}
+                    className={inputClass}
+                    value={url}
+                    onChange={(event) => {
+                      setCertificatesError(null);
+                      setCertificates(
+                        certificates.map((current, i) =>
+                          i === index ? event.target.value : current,
+                        ),
+                      );
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCertificatesError(null);
+                      setCertificates(
+                        certificates.filter((_, i) => i !== index),
+                      );
+                    }}
+                    className="shrink-0 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent"
+                  >
+                    {t("demo.account.removeCertificate")}
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setCertificatesError(null);
+                  setCertificates([...certificates, ""]);
+                }}
+                className="mt-2 rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary hover:text-accent"
+              >
+                + {t("demo.account.addCertificate")}
+              </button>
+              {certificatesError && (
+                <p className={errorClass} role="alert">
+                  {certificatesError}
+                </p>
+              )}
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {textAreaField(
+                "habilidades",
+                t("demo.account.fieldSkills"),
+                3,
+                t("demo.account.skillsHint"),
+                true,
+                t("demo.account.phSkills"),
+              )}
+              {extraTextAreaField(
+                "demo-perfil-cursos",
+                t("demo.account.courses"),
+                t("demo.account.coursesHint"),
+                2,
+                cursos,
+                setCursos,
+                t("demo.account.phCourses"),
+              )}
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border border-border p-4 sm:col-span-2">
+            <legend className={`${labelClass} mb-3`}>
+              {t("demo.account.extraData")}
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {extraTextAreaField(
+                "demo-perfil-idiomas",
+                t("demo.account.languages"),
+                t("demo.account.languagesHint"),
+                2,
+                idiomas,
+                setIdiomas,
+                t("demo.account.phLanguages"),
+              )}
+              <div>
+                <label htmlFor="demo-perfil-disponibilidad" className={labelClass}>
+                  {t("demo.account.availability")}
+                </label>
+                <select
+                  id="demo-perfil-disponibilidad"
+                  className={inputClass}
+                  value={disponibilidad}
+                  onChange={(event) => setDisponibilidad(event.target.value)}
+                >
+                  <option value="">
+                    {t("demo.account.availabilitySelect")}
+                  </option>
+                  <option value="hibrido">
+                    {t("demo.account.availHybrid")}
+                  </option>
+                  <option value="presencial">
+                    {t("demo.account.availOnsite")}
+                  </option>
+                  <option value="remoto">{t("demo.account.availRemote")}</option>
+                </select>
+              </div>
+              {extraTextAreaField(
+                "demo-perfil-datos-extra",
+                t("demo.account.extraData"),
+                t("demo.account.extraHint"),
+                2,
+                datosExtra,
+                setDatosExtra,
+                t("demo.account.phExtraData"),
+              )}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            {/* Deshabilitado también mientras el perfil carga o si la carga
               falló: guardar con los valores vacíos iniciales enviaría null
               explícitos que borrarían el perfil guardado. */}
-          <SubmitButton
-            disabled={
-              saveProfile.isPending ||
-              profileQuery.isPending ||
-              profileQuery.isError
-            }
-          >
-            {saveProfile.isPending
-              ? t("demo.loading")
-              : t("demo.account.saveProfile")}
-          </SubmitButton>
-          {profileSaved && (
-            <p className="text-sm text-muted" role="status">
-              {t("demo.account.profileSaved")}
-            </p>
-          )}
-        </div>
-      </form>
-
-      <div className="mt-6 border-t border-border pt-5">
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
-          disabled={exporting}
-          onClick={downloadCsv}
-        >
-          {t("demo.account.exportCsv")}
-        </button>
-      </div>
-
-      {isDemo && (
-        <div className="mt-6 space-y-2 border-t border-border pt-5">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-            {t("demo.account.passwordTitle")}
-          </p>
-          <p className="text-sm text-muted">
-            {t("demo.account.passwordDemoNote")}
-          </p>
-        </div>
-      )}
-
-      {!isDemo && (
-        <>
-          <form
-            className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2"
-            noValidate
-            onSubmit={passwordForm.handleSubmit((values) =>
-              changePassword.mutate(values),
+            <SubmitButton
+              disabled={
+                saveProfile.isPending ||
+                profileQuery.isPending ||
+                profileQuery.isError
+              }
+            >
+              {saveProfile.isPending
+                ? t("demo.loading")
+                : t("demo.account.saveProfile")}
+            </SubmitButton>
+            {profileSaved && (
+              <p className="text-sm text-muted" role="status">
+                {t("demo.account.profileSaved")}
+              </p>
             )}
+          </div>
+        </form>
+
+        <div className="mt-6 border-t border-border pt-5">
+          <button
+            type="button"
+            className="rounded-md border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-primary disabled:opacity-50"
+            disabled={exporting}
+            onClick={downloadCsv}
           >
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary sm:col-span-2">
+            {t("demo.account.exportCsv")}
+          </button>
+        </div>
+
+        {isDemo && (
+          <div className="mt-6 space-y-2 border-t border-border pt-5">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
               {t("demo.account.passwordTitle")}
             </p>
-            <TextField
-              id="demo-cuenta-password-actual"
-              label={t("demo.account.currentPassword")}
-              type="password"
-              autoComplete="current-password"
-              error={passwordForm.formState.errors.password_actual?.message}
-              fieldProps={passwordForm.register("password_actual")}
-            />
-            <TextField
-              id="demo-cuenta-password-nueva"
-              label={t("demo.account.newPassword")}
-              type="password"
-              autoComplete="new-password"
-              error={passwordForm.formState.errors.password_nueva?.message}
-              fieldProps={passwordForm.register("password_nueva")}
-            />
-            <div className="sm:col-span-2">
-              <SubmitButton
-                disabled={
-                  passwordForm.formState.isSubmitting || changePassword.isPending
-                }
-              >
-                {changePassword.isPending
-                  ? t("demo.loading")
-                  : t("demo.account.changePassword")}
-              </SubmitButton>
-            </div>
-          </form>
-        </>
-      )}
+            <p className="text-sm text-muted">
+              {t("demo.account.passwordDemoNote")}
+            </p>
+          </div>
+        )}
 
-      {actionError && (
-        <p className="mt-4 text-sm text-accent" role="alert">
-          {actionError}
-        </p>
-      )}
-    </section>
+        {!isDemo && (
+          <>
+            <form
+              className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2"
+              noValidate
+              onSubmit={passwordForm.handleSubmit((values) =>
+                changePassword.mutate(values),
+              )}
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary sm:col-span-2">
+                {t("demo.account.passwordTitle")}
+              </p>
+              <TextField
+                id="demo-cuenta-password-actual"
+                label={t("demo.account.currentPassword")}
+                type="password"
+                autoComplete="current-password"
+                error={passwordForm.formState.errors.password_actual?.message}
+                fieldProps={passwordForm.register("password_actual")}
+              />
+              <TextField
+                id="demo-cuenta-password-nueva"
+                label={t("demo.account.newPassword")}
+                type="password"
+                autoComplete="new-password"
+                error={passwordForm.formState.errors.password_nueva?.message}
+                fieldProps={passwordForm.register("password_nueva")}
+              />
+              <div className="sm:col-span-2">
+                <SubmitButton
+                  disabled={
+                    passwordForm.formState.isSubmitting || changePassword.isPending
+                  }
+                >
+                  {changePassword.isPending
+                    ? t("demo.loading")
+                    : t("demo.account.changePassword")}
+                </SubmitButton>
+              </div>
+            </form>
+          </>
+        )}
+
+        {actionError && (
+          <p className="mt-4 text-sm text-accent" role="alert">
+            {actionError}
+          </p>
+        )}
+      </section>
     </>
   );
 }

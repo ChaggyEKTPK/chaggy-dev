@@ -38,14 +38,12 @@ describe("campos opcionales del perfil de la demo", () => {
       telefono: "55 1234 5678",
       ubicacion: "CDMX, México",
       enlace_portafolio: "https://example.dev",
-      resumen: "Desarrollador backend",
       experiencia: "Backend en Acme",
       formacion: "Ingeniería en Sistemas",
       habilidades: "TypeScript",
     };
     expect(isProfileComplete(complete)).toBe(true);
     expect(isProfileComplete({ ...complete, telefono: " " })).toBe(false);
-    expect(isProfileComplete({ ...complete, resumen: "" })).toBe(true);
     expect(isProfileComplete({ ...complete, habilidades: "  " })).toBe(false);
   });
 });
