@@ -9,14 +9,26 @@ import {
 } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { api, messageFromApiError } from "./client";
 import {
+  POSTULA_API_URL,
+  api,
+  fetchWithTimeout,
+  messageFromApiError,
+} from "./client";
+import {
+  SelectField,
   SubmitButton,
   TextField,
+  errorClass,
   inputClass,
   isSalaryRangeInvalid,
   labelClass,
 } from "./fields";
+import {
+  SESSION_EXPIRED_EVENT,
+  clearToken,
+  getToken,
+} from "./session";
 import type { components } from "./types";
 import type { Lang, UIKey } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -978,6 +990,105 @@ function JobPostingDetailBody({
   );
 }
 
+/**
+ * Ejemplos de vacantes reales verificadas con JSON-LD (origen `json-ld`).
+ * Son URLs públicas individuales de backend que el importador puede leer.
+ */
+const JOB_POSTING_EXAMPLES: Array<{ url: string; label: string }> = [
+  {
+    url: "https://stripe.com/jobs/search?gh_jid=6176758",
+    label: "Backend/API Engineer, Money as a Service — Stripe",
+  },
+  {
+    url: "https://stripe.com/jobs/search?gh_jid=6042172",
+    label: "Backend Engineer, Core Technology — Stripe",
+  },
+  {
+    url: "https://jobs.ashbyhq.com/openai/a90cdb7c-1c33-4fca-9a96-26c236006f14",
+    label: "Backend Software Engineer, Gov — OpenAI",
+  },
+  {
+    url: "https://jobs.ashbyhq.com/openai/b398e1c6-0c32-4464-bb34-6ccda901b688",
+    label: "Backend Software Engineer, Applied Foundations — OpenAI",
+  },
+  {
+    url: "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
+    label: "Tech Lead Full-Stack Rails Engineer — Mitre Media",
+  },
+  {
+    url: "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165",
+    label: "Full-Stack Developer — Fluence International",
+  },
+];
+
+type ManualPostingValues = {
+  title: string;
+  company: string;
+  location: string;
+  modality: "" | "remoto" | "hibrido" | "presencial";
+  employmentType: string;
+  description: string;
+  sourceUrl: string;
+};
+
+type PastedPostingValues = {
+  content: string;
+  sourceUrl: string;
+};
+
+/**
+ * POST a los endpoints de vacantes aún no presentes en `types.ts`
+ * (`/job-postings/manual` e `/import-pasted`, Fase A/B). Como `types.ts` se
+ * genera desde el OpenAPI desplegado, aquí se usa fetch directo con tipos
+ * locales mínimos; al desplegar el servidor se regenerará con
+ * `npm run api:types`. Ante 401 replica la sesión del cliente tipado.
+ */
+async function postJobPostingDraft(
+  path: "/job-postings/manual" | "/job-postings/import-pasted",
+  body: Record<string, unknown>,
+): Promise<{ status: number; error: unknown }> {
+  const token = getToken();
+  const response = await fetchWithTimeout(
+    globalThis.fetch.bind(globalThis),
+    `${POSTULA_API_URL}${path}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  let error: unknown = null;
+  try {
+    error = await response.json();
+  } catch {
+    error = null;
+  }
+  if (response.status === 401) {
+    clearToken();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
+  }
+  return { status: response.status, error };
+}
+
+/** Valida URL http/https sin credenciales; reusado por los formularios de vacantes. */
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return (
+      (u.protocol === "http:" || u.protocol === "https:") &&
+      !u.username &&
+      !u.password
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function JobPostingsPanel({
   lang,
   onConverted,
@@ -1061,17 +1172,139 @@ export function JobPostingsPanel({
     defaultValues: { url: "" },
   });
 
+  const [showFallback, setShowFallback] = useState(false);
+
   const importPosting = useMutation({
     mutationFn: (url: string) =>
       api.POST("/job-postings/import-url", { body: { url } }),
-    onSuccess: ({ error, response }) => {
+    onSuccess: ({ error, response }, url) => {
       if (error) {
+        // 422 (sin título legible), 403 (límite demo no: páginas que bloquean
+        // bots devuelven 502) y 502 (fallo al descargar) abren el respaldo
+        // manual/pegado sin tocar el portal de origen.
+        if ([422, 403, 502].includes(response.status)) {
+          setShowFallback(true);
+          manualForm.setValue("sourceUrl", url);
+          pasteForm.setValue("sourceUrl", url);
+          setServerError(null);
+          return;
+        }
         setServerError(apiErrorText(response.status, error, t));
         return;
       }
       setServerError(null);
+      setShowFallback(false);
+      manualForm.reset();
+      pasteForm.reset();
       form.reset();
       queryClient.invalidateQueries({ queryKey });
+    },
+    onError: () => setServerError(t("demo.auth.genericError")),
+  });
+
+  const manualForm = useForm<ManualPostingValues>({
+    resolver: zodResolver(
+      z.object({
+        title: z
+          .string()
+          .trim()
+          .min(1, t("demo.auth.invalidData"))
+          .max(300, t("demo.auth.invalidData")),
+        company: z.string().trim().max(200, t("demo.auth.invalidData")),
+        location: z.string().trim().max(200, t("demo.auth.invalidData")),
+        modality: z.enum(["", "remoto", "hibrido", "presencial"] as const),
+        employmentType: z
+          .string()
+          .trim()
+          .max(80, t("demo.auth.invalidData")),
+        description: z
+          .string()
+          .trim()
+          .max(5000, t("demo.auth.invalidData")),
+        sourceUrl: z
+          .string()
+          .trim()
+          .max(2048, t("demo.auth.invalidData"))
+          .refine((v) => v === "" || isValidHttpUrl(v), t("demo.auth.invalidData")),
+      }),
+    ),
+    defaultValues: {
+      title: "",
+      company: "",
+      location: "",
+      modality: "",
+      employmentType: "",
+      description: "",
+      sourceUrl: "",
+    },
+  });
+
+  const pasteForm = useForm<PastedPostingValues>({
+    resolver: zodResolver(
+      z.object({
+        content: z
+          .string()
+          .min(1, t("demo.auth.invalidData"))
+          .max(50_000, t("demo.auth.invalidData")),
+        sourceUrl: z
+          .string()
+          .trim()
+          .max(2048, t("demo.auth.invalidData"))
+          .refine((v) => v === "" || isValidHttpUrl(v), t("demo.auth.invalidData")),
+      }),
+    ),
+    defaultValues: { content: "", sourceUrl: "" },
+  });
+
+  const onFallbackSuccess = () => {
+    setServerError(null);
+    setShowFallback(false);
+    manualForm.reset();
+    pasteForm.reset();
+    queryClient.invalidateQueries({ queryKey });
+  };
+
+  const createManualPosting = useMutation({
+    mutationFn: (values: ManualPostingValues) =>
+      postJobPostingDraft("/job-postings/manual", {
+        title: values.title.trim(),
+        ...(values.company.trim() ? { company: values.company.trim() } : {}),
+        ...(values.location.trim() ? { location: values.location.trim() } : {}),
+        ...(values.modality ? { modality: values.modality } : {}),
+        ...(values.employmentType.trim()
+          ? { employmentType: values.employmentType.trim() }
+          : {}),
+        ...(values.description.trim()
+          ? { description: values.description.trim() }
+          : {}),
+        ...(values.sourceUrl.trim()
+          ? { sourceUrl: values.sourceUrl.trim() }
+          : {}),
+      }),
+    onSuccess: ({ status, error }) => {
+      if (status >= 200 && status < 300) {
+        onFallbackSuccess();
+        return;
+      }
+      setServerError(apiErrorText(status, error, t));
+    },
+    onError: () => setServerError(t("demo.auth.genericError")),
+  });
+
+  const importPastedPosting = useMutation({
+    mutationFn: (values: PastedPostingValues) =>
+      postJobPostingDraft("/job-postings/import-pasted", {
+        content: values.content,
+        ...(values.sourceUrl.trim()
+          ? { sourceUrl: values.sourceUrl.trim() }
+          : {}),
+      }),
+    onSuccess: ({ status, error }) => {
+      if (status >= 200 && status < 300) {
+        onFallbackSuccess();
+        return;
+      }
+      setServerError(apiErrorText(status, error, t));
     },
     onError: () => setServerError(t("demo.auth.genericError")),
   });
@@ -1095,7 +1328,11 @@ export function JobPostingsPanel({
     onError: () => setServerError(t("demo.auth.genericError")),
   });
 
-  const busy = importPosting.isPending || convertPosting.isPending;
+  const busy =
+    importPosting.isPending ||
+    convertPosting.isPending ||
+    createManualPosting.isPending ||
+    importPastedPosting.isPending;
   const postingUrl = (posting: JobPosting) => posting.final_url ?? posting.url;
 
   return (
@@ -1306,6 +1543,29 @@ export function JobPostingsPanel({
               error={form.formState.errors.url?.message}
               fieldProps={form.register("url")}
             />
+            <p className="mt-1 text-xs text-muted">
+              {t("demo.jobpostings.urlExamples")}
+            </p>
+            <ul className="mt-1 space-y-0.5 text-xs">
+              {JOB_POSTING_EXAMPLES.map((example) => (
+                <li key={example.url}>
+                  <a
+                    href={example.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary underline underline-offset-4 hover:text-accent"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      form.setValue("url", example.url, {
+                        shouldValidate: true,
+                      });
+                    }}
+                  >
+                    {example.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <SubmitButton disabled={form.formState.isSubmitting || busy}>
             {form.formState.isSubmitting
@@ -1313,6 +1573,151 @@ export function JobPostingsPanel({
               : t("demo.jobpostings.import")}
           </SubmitButton>
         </form>
+
+        {showFallback && (
+          <div className="mt-5 rounded-lg border border-border p-4">
+            <h4 className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+              {t("demo.jobpostings.fallbackTitle")}
+            </h4>
+            <p className="mt-2 text-sm text-muted">
+              {t("demo.jobpostings.fallbackHint")}
+            </p>
+
+            <form
+              className="mt-4 grid gap-4 sm:grid-cols-2"
+              noValidate
+              onSubmit={manualForm.handleSubmit((values) =>
+                createManualPosting.mutate(values),
+              )}
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary sm:col-span-2">
+                {t("demo.jobpostings.manualTitle")}
+              </p>
+              <TextField
+                id="demo-jobposting-manual-title"
+                label={t("demo.jobpostings.postingTitle")}
+                error={manualForm.formState.errors.title?.message}
+                fieldProps={manualForm.register("title")}
+              />
+              <TextField
+                id="demo-jobposting-manual-company"
+                label={t("demo.panel.company")}
+                error={manualForm.formState.errors.company?.message}
+                fieldProps={manualForm.register("company")}
+              />
+              <TextField
+                id="demo-jobposting-manual-location"
+                label={t("demo.panel.location")}
+                error={manualForm.formState.errors.location?.message}
+                fieldProps={manualForm.register("location")}
+              />
+              <SelectField
+                id="demo-jobposting-manual-modality"
+                label={t("demo.dashboard.byModality")}
+                error={manualForm.formState.errors.modality?.message}
+                fieldProps={manualForm.register("modality")}
+              >
+                <option value="">{t("demo.dashboard.unspecified")}</option>
+                <option value="remoto">{t("demo.modalidad.remoto")}</option>
+                <option value="hibrido">{t("demo.modalidad.hibrido")}</option>
+                <option value="presencial">
+                  {t("demo.modalidad.presencial")}
+                </option>
+              </SelectField>
+              <TextField
+                id="demo-jobposting-manual-employment"
+                label={t("demo.jobpostings.employmentType")}
+                error={manualForm.formState.errors.employmentType?.message}
+                fieldProps={manualForm.register("employmentType")}
+              />
+              <TextField
+                id="demo-jobposting-manual-source-url"
+                label={t("demo.jobpostings.sourceUrl")}
+                type="url"
+                error={manualForm.formState.errors.sourceUrl?.message}
+                fieldProps={manualForm.register("sourceUrl")}
+              />
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="demo-jobposting-manual-description"
+                  className={labelClass}
+                >
+                  {t("demo.jobpostings.description")}
+                </label>
+                <textarea
+                  id="demo-jobposting-manual-description"
+                  className={inputClass}
+                  rows={4}
+                  aria-invalid={
+                    !!manualForm.formState.errors.description?.message
+                  }
+                  {...manualForm.register("description")}
+                />
+                {manualForm.formState.errors.description?.message && (
+                  <p className={errorClass} role="alert">
+                    {manualForm.formState.errors.description?.message}
+                  </p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <SubmitButton disabled={busy}>
+                  {t("demo.jobpostings.manualSubmit")}
+                </SubmitButton>
+              </div>
+            </form>
+
+            <form
+              className="mt-6 grid gap-4 border-t border-border pt-5"
+              noValidate
+              onSubmit={pasteForm.handleSubmit((values) =>
+                importPastedPosting.mutate(values),
+              )}
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary sm:col-span-2">
+                {t("demo.jobpostings.pasteTitle")}
+              </p>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="demo-jobposting-paste-content"
+                  className={labelClass}
+                >
+                  {t("demo.jobpostings.content")}
+                </label>
+                <textarea
+                  id="demo-jobposting-paste-content"
+                  className={inputClass}
+                  rows={6}
+                  aria-invalid={!!pasteForm.formState.errors.content?.message}
+                  aria-describedby="demo-jobposting-paste-content-hint"
+                  {...pasteForm.register("content")}
+                />
+                <p
+                  id="demo-jobposting-paste-content-hint"
+                  className="mt-1 text-xs text-muted"
+                >
+                  {t("demo.jobpostings.contentHint")}
+                </p>
+                {pasteForm.formState.errors.content?.message && (
+                  <p className={errorClass} role="alert">
+                    {pasteForm.formState.errors.content?.message}
+                  </p>
+                )}
+              </div>
+              <TextField
+                id="demo-jobposting-paste-source-url"
+                label={t("demo.jobpostings.sourceUrl")}
+                type="url"
+                error={pasteForm.formState.errors.sourceUrl?.message}
+                fieldProps={pasteForm.register("sourceUrl")}
+              />
+              <div className="flex items-end">
+                <SubmitButton disabled={busy}>
+                  {t("demo.jobpostings.pasteSubmit")}
+                </SubmitButton>
+              </div>
+            </form>
+          </div>
+        )}
 
         {serverError && (
           <p className="mt-3 text-sm text-accent" role="alert">
