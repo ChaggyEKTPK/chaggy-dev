@@ -110,12 +110,14 @@ export default function AccountPanel({
   lang,
   onLogout,
   onProfileComplete,
+  onProfileSaved,
 }: {
   email?: string;
   userName?: string;
   lang: Lang;
   onLogout: () => void;
   onProfileComplete?: (complete: boolean) => void;
+  onProfileSaved?: () => void;
 }) {
   const t = useTranslations(lang);
   const queryClient = useQueryClient();
@@ -250,7 +252,7 @@ export default function AccountPanel({
           ...(values.resumen?.trim() ? { resumen: values.resumen.trim() } : {}),
         },
       }),
-    onSuccess: ({ error, response }) => {
+    onSuccess: ({ error, response }, variables) => {
       if (error) {
         setActionError(apiErrorText(response.status, error, t));
         return;
@@ -258,6 +260,13 @@ export default function AccountPanel({
       setActionError(null);
       setProfileSaved(true);
       queryClient.invalidateQueries({ queryKey: ["postula", "profile"] });
+      // Avisar el gate con los valores ya validados ANTES de cerrar: al
+      // desmontar este panel, el refetch de arriba puede no alcanzar a correr
+      // el efecto que normalmente lo anuncia, y el sistema quedaría oculto.
+      onProfileComplete?.(isProfileComplete(variables));
+      // Con el perfil guardado, la edición se cierra sola: la sesión queda
+      // compacta en la barra y el sistema de postulación ocupa la vista.
+      onProfileSaved?.();
     },
     onError: () => setActionError(t("demo.auth.genericError")),
   });

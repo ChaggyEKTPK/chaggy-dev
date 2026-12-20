@@ -900,6 +900,7 @@ export default function ApplicationsPanel({ lang, onLogout }: Props) {
           lang={lang}
           onLogout={onLogout}
           onProfileComplete={setProfileComplete}
+          onProfileSaved={() => setSessionOpen(false)}
         />
       )}
 
