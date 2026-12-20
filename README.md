@@ -7,7 +7,8 @@ construido con Astro, React y Tailwind CSS 4.
 > de Postula (1.8.0), demo interactiva y QA en verde. Sitio **publicado** en
 > `https://chaggy-dev.pages.dev` (10 dic 2026), sin analítica ni tracking.
 >
-> Actualizado el 13 dic 2026. La demo cubre las 43 operaciones de la API.
+> Actualizado el 20 dic 2026. La demo cubre las 45 operaciones de la API
+> (incluye la creación manual y el pegado de contenido de vacantes).
 
 ## Stack
 
@@ -180,6 +181,9 @@ fecha y enlace de verificación.
 | 5 — Demo completa (1.6.0) | ✅ Hecha | Paridad UI con Postula: filtros, detalle, dashboard, checklist/documentos, vacantes y ruta guiada |
 | 6 — Cuenta y uso propio | ✅ Hecha | Panel de cuenta (perfil profesional, CSV, contraseña) contra la API 1.7.0, con aviso demo/normal |
 | 7 — Potencial y proveedores | 🟡 Parcial | Versionado de documentos e `Idempotency-Key` realizados (1.8.0, costo $0); correo con proveedor y refresh tokens fuera por costo/alcance |
+| Ajustes demo dic 2026 | ✅ Hecha | Reestructura por recuadros (contacto, estudios/experiencia, extras), «Eliminar Cuenta» dedicado con contraseña, mensajes «Rellena \<campo\> antes de continuar», edición de perfil que se oculta al guardar, ejemplos de vacantes verificables y fallback manual/pegar contenido cuando la URL no se puede importar |
+
+Verificado en producción el 20 dic 2026: los endpoints nuevos responden (401 sin sesión), la migración `011` de Postula está aplicada en Neon y el guardado de perfil funciona de punta a punta; la prueba E2E con cuenta desechable creó una vacante manual, otra pegada (OG y JSON-LD) y otra importada por URL, y la cuenta se eliminó al terminar.
 
 Los criterios de aceptación de cada fase están en [`docs/FASES.md`](docs/FASES.md).
 
@@ -213,15 +217,16 @@ El sitio está **publicado** en `https://chaggy-dev.pages.dev` (10 dic 2026); ca
   método de pago. Al tenerlo se añade como dominio personalizado y se cambia
   `SITE_URL`.
 - CORS de Postula: `https://chaggy-dev.pages.dev` ya está en `CORS_ORIGINS`
-  de Render (verificado en producción). `http://localhost:4321` solo hace falta
-  para probar la demo en desarrollo local.
+  de Render (verificado en producción, incluido el método `PUT` que usa el
+  guardado de perfil). `http://localhost:4321` solo hace falta para probar la
+  demo en desarrollo local.
 
 ## API de Postula
 
-La demo (Fase 3, ya construida) consume `https://postula-gnrq.onrender.com` y cubre las 43 operaciones de la API: postulaciones (crear, editar, cambiar estado y borrar), contactos, entrevistas, documentos, checklist, historial de eventos y vacantes importadas (importar por URL, listar y convertir). El contrato
+La demo consume `https://postula-gnrq.onrender.com` y cubre las 45 operaciones de la API: postulaciones (crear, editar, cambiar estado y borrar), contactos, entrevistas, documentos, checklist, historial de eventos y vacantes (importar por URL, crear a mano, pegar HTML/JSON-LD, listar y convertir). Bajo el campo «URL de la vacante» hay un subtexto con ejemplos verificables; si la URL no se puede importar (422/403/502), la demo muestra el fallback manual y de pegado sin descargar nada de portales que bloquean bots. El contrato
 verificado, los límites y el flujo de autenticación están en
 [`docs/POSTULA-API.md`](docs/POSTULA-API.md). Los tipos se generan con
-`npm run api:types` en `src/features/postula/types.ts`.
+`npm run api:types` en `src/features/postula/types.ts` (los endpoints `manual`/`import-pasted` se llaman hoy con fetch tipado local hasta regenerar tras el despliegue del servidor).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/postula-arquitectura-dark.svg">
