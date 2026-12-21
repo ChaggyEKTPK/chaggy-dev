@@ -27,3 +27,4 @@ pnpm-debug.log*
 # instrucciones locales de agentes/asistentes (no forman parte del sitio)
 AGENTS.md
 .archify/
+.playwright-mcp/
