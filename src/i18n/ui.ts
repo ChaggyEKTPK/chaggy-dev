@@ -77,7 +77,7 @@ const es = {
   "education.eyebrow": "Formación",
   "education.title": "Formación y certificaciones",
   "education.lead":
-    "Cuatro certificados de freeCodeCamp completados y AWS Cloud Practitioner Essentials en curso.",
+    "Cuatro certificados de freeCodeCamp completados y AWS Certified Cloud Practitioner (diciembre de 2026).",
   "education.certs.title": "Certificaciones",
   "education.courses.title": "Cursos en curso",
   "education.languages.title": "Idiomas",
@@ -491,7 +491,7 @@ const en: Record<keyof typeof es, string> = {
   "education.eyebrow": "Education",
   "education.title": "Education and certifications",
   "education.lead":
-    "Four completed freeCodeCamp certificates and AWS Cloud Practitioner Essentials in progress.",
+    "Four completed freeCodeCamp certificates and AWS Certified Cloud Practitioner (December 2026).",
   "education.certs.title": "Certifications",
   "education.courses.title": "Ongoing courses",
   "education.languages.title": "Languages",

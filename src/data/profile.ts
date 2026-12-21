@@ -98,8 +98,8 @@ export const profile: Profile = {
     en: "Junior backend developer with self-taught training and freeCodeCamp certifications in web development, JavaScript, Python, and relational databases. I built REST APIs with TypeScript, Express, and PostgreSQL, including JWT authentication, Zod validation, OpenAPI documentation, and automated tests. Focused on maintainable services and well-modeled data.",
   },
   longBio: {
-    es: "Mi formación en desarrollo ha sido autodidacta. Empecé con los certificados de freeCodeCamp —diseño web responsive, JavaScript, Python y bases de datos relacionales— y los complementé con proyectos propios. Postula, mi proyecto principal, es una API REST en TypeScript y Express sobre PostgreSQL para organizar postulaciones de empleo: incluye autenticación JWT, validación con Zod, documentación OpenAPI, rate limiting y despliegue en Render. También he construido un chat en tiempo real con WebSockets, microservicios con tests y varios proyectos de bases de datos con PostgreSQL y Bash. Actualmente profundizo en AWS.\n\nMi enfoque está en el diseño de APIs mantenibles, el modelado de datos y las pruebas automatizadas. Este portafolio reúne los proyectos que he construido mientras aprendo, con el código y la documentación disponibles en GitHub.",
-    en: "My training has been self-taught. I started with freeCodeCamp certifications in responsive web design, JavaScript, Python, and relational databases, and complemented them with personal projects. Postula, my main project, is a REST API built with TypeScript and Express on PostgreSQL to track job applications: it includes JWT authentication, Zod validation, OpenAPI documentation, rate limiting, and deployment on Render. I have also built a real-time chat with WebSockets, microservices with tests, and several PostgreSQL and Bash database projects. I am currently deepening my AWS knowledge.\n\nMy focus is on maintainable API design, data modeling, and automated testing. This portfolio collects the projects I have built while learning, with code and documentation available on GitHub.",
+    es: "Mi formación en desarrollo ha sido autodidacta. Empecé con los certificados de freeCodeCamp —diseño web responsive, JavaScript, Python y bases de datos relacionales— y los complementé con proyectos propios. Postula, mi proyecto principal, es una API REST en TypeScript y Express sobre PostgreSQL para organizar postulaciones de empleo: incluye autenticación JWT, validación con Zod, documentación OpenAPI, rate limiting y despliegue en Render. También he construido un chat en tiempo real con WebSockets, microservicios con tests y varios proyectos de bases de datos con PostgreSQL y Bash. En diciembre de 2026 aprobé la certificación AWS Certified Cloud Practitioner y sigo profundizando en la nube.\n\nMi enfoque está en el diseño de APIs mantenibles, el modelado de datos y las pruebas automatizadas. Este portafolio reúne los proyectos que he construido mientras aprendo, con el código y la documentación disponibles en GitHub.",
+    en: "My training has been self-taught. I started with freeCodeCamp certifications in responsive web design, JavaScript, Python, and relational databases, and complemented them with personal projects. Postula, my main project, is a REST API built with TypeScript and Express on PostgreSQL to track job applications: it includes JWT authentication, Zod validation, OpenAPI documentation, rate limiting, and deployment on Render. I have also built a real-time chat with WebSockets, microservices with tests, and several PostgreSQL and Bash database projects. I earned the AWS Certified Cloud Practitioner certification in December 2026 and keep deepening my cloud knowledge.\n\nMy focus is on maintainable API design, data modeling, and automated testing. This portfolio collects the projects I have built while learning, with code and documentation available on GitHub.",
   },
   cvOther: {
     es: "También: Prime Number Checker (Node.js), cinco proyectos de PostgreSQL y Bash, y siete laboratorios de Python.",
@@ -154,10 +154,10 @@ export const profile: Profile = {
     },
     {
       label: { es: "Cloud", en: "Cloud" },
-      items: ["AWS Cloud Practitioner Essentials", "Render"],
+      items: ["AWS Certified Cloud Practitioner", "Render"],
       note: {
-        es: "Certificación de AWS en curso.",
-        en: "AWS certification in progress.",
+        es: "Certificación aprobada el 16 de diciembre de 2026.",
+        en: "Certification earned on December 16, 2026.",
       },
     },
   ],
@@ -353,9 +353,11 @@ export const profile: Profile = {
     },
     {
       slug: "aws-cloud-practitioner-essentials",
-      name: "AWS Cloud Practitioner Essentials",
-      issuer: "AWS",
-      status: "in-progress",
+      name: "AWS Certified Cloud Practitioner",
+      issuer: "Amazon Web Services",
+      date: "2026-12-16",
+      url: "https://www.credly.com/badges/a4b9ef3d-f564-4fbf-a4d7-61160085a466/public_url",
+      status: "completed",
     },
   ],
   education: [],

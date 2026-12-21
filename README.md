@@ -196,7 +196,7 @@ El contenido personal vive en `src/data/profile.ts`. Lo que ya está resuelto:
 - [x] Bio corta y bio larga (ES/EN).
 - [x] Email público, GitHub y LinkedIn.
 - [x] Proyectos reales con descripción y stack.
-- [x] Certificaciones de freeCodeCamp y AWS Essentials en curso.
+- [x] Certificaciones de freeCodeCamp y AWS Certified Cloud Practitioner (aprobada el 16 dic 2026; credencial en Credly enlazada desde `profile.ts`).
 - [x] Formación e idiomas.
 
 - [x] PDF del CV en español y en inglés, en `public/cv/`.
